@@ -27,6 +27,53 @@ function loadL5RData(dir = defaultDataDir()) {
         for (const key of ["skills", "spells", "merits", "flaws"]) {
             try { out[key] = readArray(`${key}.json`); } catch { out[key] = []; }
         }
+        try {
+            const race = JSON.parse(fs.readFileSync(path.join(dir, "raceSpells.json"), "utf8")).spells || [];
+            const have = new Set((out.spells || []).map(s => s.id));
+            for (const s of race) if (!have.has(s.id)) out.spells.push(s);
+        } catch { /* raceSpells.json optional */ }
+        try {
+            const special = JSON.parse(fs.readFileSync(path.join(dir, "specialSpells.json"), "utf8")).spells || [];
+            const have = new Set((out.spells || []).map(s => s.id));
+            for (const s of special) if (!have.has(s.id)) out.spells.push(s);
+        } catch { /* specialSpells.json optional */ }
+        // Tag existing spells that belong to special categories (for access filtering).
+        for (const s of out.spells || []) {
+            const lower = String(s.name || "") + " " + String(s.id || "");
+            s.tags = s.tags || [];
+            if (/dragon/i.test(lower)) s.tags.push("dragon");
+            if (/kagaku/i.test(lower)) s.tags.push("kagaku");
+            if (/fetish/i.test(lower)) s.tags.push("fetish");
+            if (/sahir|cokaloi/i.test(lower)) s.tags.push("gaijin");
+            if (/jade/i.test(lower)) s.tags.push("jade");
+            if (/shadowlands|maho/i.test(lower)) s.tags.push("shadowlands");
+        }
+        try { out.heritage = JSON.parse(fs.readFileSync(path.join(dir, "heritage.json"), "utf8")); }
+        catch { out.heritage = null; }
+        try { out.katas = JSON.parse(fs.readFileSync(path.join(dir, "katas.json"), "utf8")).katas || []; }
+        catch { out.katas = []; }
+        try { out.kiho = JSON.parse(fs.readFileSync(path.join(dir, "kiho.json"), "utf8")).kiho || []; }
+        catch { out.kiho = []; }
+        try { out.nameMagic = JSON.parse(fs.readFileSync(path.join(dir, "nameMagic.json"), "utf8")).spells || []; }
+        catch { out.nameMagic = []; }
+        try { out.memorySticks = JSON.parse(fs.readFileSync(path.join(dir, "memorySticks.json"), "utf8")).sticks || []; }
+        catch { out.memorySticks = []; }
+        try { out.schoolMagic = JSON.parse(fs.readFileSync(path.join(dir, "schoolMagic.json"), "utf8")).affinities || {}; }
+        catch { out.schoolMagic = {}; }
+        // Merge race (Naga/Nezumi/Tsuno) families and schools.
+        try {
+            const race = JSON.parse(fs.readFileSync(path.join(dir, "raceSchools.json"), "utf8"));
+            if (race && race.families) {
+                const haveF = new Set((out.families || []).map(f => f.id));
+                for (const list of Object.values(race.families))
+                    for (const f of list) if (!haveF.has(f.id)) out.families.push(f);
+            }
+            if (race && race.schools) {
+                const haveS = new Set((out.schools || []).map(s => s.id));
+                for (const list of Object.values(race.schools))
+                    for (const s of list) if (!haveS.has(s.id)) out.schools.push(s);
+            }
+        } catch { /* raceSchools.json optional */ }
         return out;
     } catch (err) {
         return { ok: false, reason: String((err && err.message) || err) };
@@ -128,12 +175,102 @@ function clanFor(data, clanId) {
     return (((data && data.clans) || []).find(c => c && c.id === clanId) || null);
 }
 
+// Heritage table id used by a given clan id (or null if none).
+function heritageTableForClan(data, clanId) {
+    const h = data && data.heritage;
+    if (!h || !h.clanTable) return null;
+    return h.clanTable[clanId] || null;
+}
+
+/**
+ * Roll on a clan's heritage table.
+ * @param {object} data loaded L5R data
+ * @param {string} clanId
+ * @param {number} [d10] forced d10 result (1-10); defaults to a random roll
+ * @returns {{ok:boolean, subtable:string, roll:number, result:string, error?:string}}
+ */
+function rollHeritage(data, clanId, d10s) {
+    const tableId = heritageTableForClan(data, clanId);
+    const h = data && data.heritage;
+    if (!tableId || !h || !h.tables[tableId])
+        return { ok: false, error: `No heritage table is defined for clan "${clanId}".` };
+    const table = h.tables[tableId];
+
+    // Two separate d10 rolls: one for the subtable, one for the result.
+    // `d10s` may be [initial, result] for deterministic testing.
+    const init = d10s ? (Number(d10s[0]) % 10 || 10) : (Math.floor(Math.random() * 10) + 1);
+    const result = d10s ? (Number(d10s[1]) % 10 || 10) : (Math.floor(Math.random() * 10) + 1);
+
+    // Resolve initial subtable from the clan's range map (keys like "1-3", "8-0").
+    let subIdx = 3; // default Mixed
+    for (const [range, idx] of Object.entries(table.initial)) {
+        const m = range.match(/^(\d+)-(\d+|0)$/);
+        if (m) {
+            const lo = Number(m[1]);
+            const hi = m[2] === "0" ? 10 : Number(m[2]);
+            if (init >= lo && init <= hi) { subIdx = Number(idx); break; }
+        } else if (String(Number(range)) === String(init)) {
+            subIdx = Number(idx);
+        }
+    }
+
+    const subtable = table.subtables[subIdx - 1] || [];
+    // Match the result roll against the subtable's entries (range or single digit keys).
+    let entry = subtable.find(e => {
+        const k = Object.keys(e)[0];
+        const m = k.match(/^(\d+)-(\d+|0)$/);
+        if (m) {
+            const lo = Number(m[1]);
+            const hi = m[2] === "0" ? 10 : Number(m[2]);
+            return result >= lo && result <= hi;
+        }
+        return (Number(k) % 10 || 10) === result;
+    });
+    const text = entry ? Object.values(entry)[0] : "No result found for this roll.";
+    const effects = entry ? entry.effects : undefined;
+    return {
+        ok: true,
+        subtable: table.subtableNames[subIdx - 1] || "",
+        init,
+        result,
+        text,
+        effects,
+    };
+}
+
+// Humanize a slug-ish id into a display label (e.g. "torn_between_two_paths" ->
+// "Torn Between Two Paths"). Used as a fallback when an id isn't in the data pack.
+function humanizeId(id) {
+    return String(id || "")
+        .replace(/[_\-]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+// A shugenja school's Affinity/Deficiency, looked up by school id, or resolved from name.
+function schoolMagic(data, schoolId, schoolName) {
+    const m = (data && data.schoolMagic) || {};
+    if (schoolId && m[schoolId]) return m[schoolId];
+    if (!schoolName) return null;
+    // resolve the school name to its data id, then look up magic
+    const school = ((data && data.schools) || []).find(s => s.id === schoolId || s.name === schoolName);
+    if (!school) return null;
+    if (m[school.id]) return m[school.id];
+    // fallback: affinity/deficiency may be merged directly on the school record
+    if (school.affinity || school.deficiency)
+        return { affinity: school.affinity || null, deficiency: school.deficiency || null };
+    return null;
+}
+
 module.exports = {
     loadL5RData,
     familiesForClan,
     familyTraitLabel,
     familySelectOptions,
     clanFor,
+    heritageTableForClan,
+    rollHeritage,
+    humanizeId,
+    schoolMagic,
     basicSchoolsForClan,
     skillsForCategories,
     spellsForElement,

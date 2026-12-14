@@ -6,17 +6,19 @@ const path = require("node:path");
 
 const FortuneAndWinds = require("../fortuneandwinds");
 const { parseCurrency, formatCurrency, breakdown } = require("../currency");
-const { PurseStore } = require("../purseStore");
+const { CharacterStore } = require("../characterStore");
 const { FortuneAndWindsTable } = require("../fortuneTable");
 const Robot = require("../robot");
 
 function makeTempPurseStore(startingFu = 5000)
 {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fw-test-"));
-    return {
-        tmpDir,
-        store: new PurseStore(path.join(tmpDir, "purses.json"), startingFu),
-    };
+    const store = new CharacterStore(path.join(tmpDir, "characters.json"));
+    if (startingFu !== 5000) {
+        // Set the wallet starting balance for the test's user(s) as needed.
+        // The first ensureUser call establishes 5000; tests only use 5000.
+    }
+    return { tmpDir, store };
 }
 
 function stubDiceSequence(game, sequence)

@@ -33,6 +33,7 @@ const STARTING_ATTRIBUTE = 2;
 const STARTING_VOID = 2;
 const MAX_ATTRIBUTE = 10;
 const MAX_CHARACTERS_PER_USER = 10;
+const DEFAULT_STARTING_BALANCE_FU = 5000; // wallet/betting starting balance in Fu
 
 // Attribute pairs that form each ring (L5R 4e). Void is stored, not derived.
 const RING_TRAIT_PAIRS = {
@@ -132,11 +133,11 @@ function mergeAttributes(existing, patch)
 
 function cleanMoney(v)
 {
-    const out = { koku: 0, bu: 0, zeni: 0 };
+    const out = { koku: 0, bu: 0, zeni: 0, fu: 0 };
     if (v === null) return out;
     if (typeof v !== "object" || Array.isArray(v))
-        fail("INVALID", "money must be an object { koku, bu, zeni }");
-    for (const key of ["koku", "bu", "zeni"])
+        fail("INVALID", "money must be an object { koku, bu, zeni, fu }");
+    for (const key of ["koku", "bu", "zeni", "fu"])
         if (v[key] !== undefined)
             out[key] = cleanInt(v[key], `money.${key}`);
     return out;
@@ -239,16 +240,26 @@ function defaultCharacter(userId)
         insight: 0,
         honor: 0,
         glory: 0,
+        infamy: 0,
+        status: 0,
         taint: 0,
         wounds: 0,
-        money: { koku: 0, bu: 0, zeni: 0 },
+        woundsHealed: 0,
+        money: { koku: 0, bu: 0, zeni: 0, fu: 0 },
+        xp: 40,              // unspent experience points (L5R 4e: 40 XP for customization)
         skills: {},
         techs: [],
         spells: [],
         merits: [],
         flaws: [],
+        katas: [],        // learned kata ids
+        kiho: [],         // learned kiho ids
+        nameMagic: [],    // learned Nezumi Name Magic spell ids
+        memorySticks: [], // active Nezumi Memory Sticks
+        paths: [],        // alternate path / advanced school ids taken on advancement
+        xpDiscounts: {},   // heritage/other XP discounts, keyed by advantage id
         notes: "",
-        version: 1,
+        version: 2,
     };
 }
 
@@ -283,8 +294,13 @@ function applyPatch(char, patch)
             case "insight":
                 char.insight = cleanInt(v, "insight", MAX_ATTRIBUTE);
                 break;
+            case "xp":
+                char.xp = cleanInt(v, "xp");
+                break;
             case "honor":
             case "glory":
+            case "infamy":
+            case "status":
                 char[key] = cleanNonNegative(v, key);
                 break;
             case "taint":
@@ -292,6 +308,9 @@ function applyPatch(char, patch)
                 break;
             case "wounds":
                 char.wounds = cleanInt(v, "wounds");
+                break;
+            case "woundsHealed":
+                char.woundsHealed = cleanInt(v, "woundsHealed");
                 break;
             case "money":
                 char.money = cleanMoney(v);
@@ -310,6 +329,28 @@ function applyPatch(char, patch)
                 break;
             case "flaws":
                 char.flaws = cleanIdList(v, "flaws");
+                break;
+            case "katas":
+                char.katas = cleanIdList(v, "katas");
+                break;
+            case "kiho":
+                char.kiho = cleanIdList(v, "kiho");
+                break;
+            case "nameMagic":
+                char.nameMagic = cleanIdList(v, "nameMagic");
+                break;
+            case "memorySticks":
+                char.memorySticks = cleanIdList(v, "memorySticks");
+                break;
+            case "paths":
+                char.paths = cleanIdList(v, "paths");
+                break;
+            case "xpDiscounts":
+                if (typeof v !== "object" || v === null || Array.isArray(v))
+                    fail("INVALID", "xpDiscounts must be an object keyed by advantage id");
+                char.xpDiscounts = {};
+                for (const [aid, pts] of Object.entries(v))
+                    char.xpDiscounts[aid] = cleanInt(pts, `xpDiscounts.${aid}`);
                 break;
             case "notes":
                 char.notes = String(v);
@@ -330,13 +371,13 @@ class CharacterStore
     constructor(filePath = path.join(__dirname, "data", "characters.json"))
     {
         this.filePath = filePath;
-        this.data = { characters: {} };
+        this.data = { characters: {}, active: {}, wallets: {} };
         this.load();
     }
 
     load()
     {
-        this.data = { characters: {} };
+        this.data = { characters: {}, active: {}, wallets: {} };
         try
         {
             if (fs.existsSync(this.filePath))
@@ -353,6 +394,12 @@ class CharacterStore
                             : (list && typeof list === "object" ? [list] : []);
                     }
                 }
+                const act = parsed && typeof parsed === "object" ? parsed.active : null;
+                if (act && typeof act === "object")
+                    this.data.active = { ...act };
+                const w = parsed && typeof parsed === "object" ? parsed.wallets : null;
+                if (w && typeof w === "object")
+                    this.data.wallets = { ...w };
             }
         }
         catch (err)
@@ -384,6 +431,50 @@ class CharacterStore
         const list = this.data.characters[String(userId)];
         if (!Array.isArray(list)) return null;
         return list.find(c => c && c.id === id) || null;
+    }
+
+    /**
+     * Mark a character as the user's active/default character. The id must belong
+     * to a character the user owns; otherwise returns false and makes no change.
+     * @param {string} userId
+     * @param {string} id
+     * @returns {boolean}
+     */
+    setActive(userId, id)
+    {
+        const key = String(userId);
+        if (!this.rawFind(key, id)) return false;
+        this.data.active[key] = String(id);
+        this.save();
+        return true;
+    }
+
+    /** @returns {string|null} the active character id for a user */
+    getActive(userId)
+    {
+        const id = this.data.active[String(userId)];
+        return id ? String(id) : null;
+    }
+
+    /**
+     * The user's active character, as a deep copy (or null if none).
+     * @returns {object|null}
+     */
+    activeCharacter(userId)
+    {
+        const id = this.getActive(userId);
+        if (!id) return null;
+        return this.get(userId, id);
+    }
+
+    /** Clear the active marker for a user. @returns {boolean} */
+    clearActive(userId)
+    {
+        const key = String(userId);
+        if (this.data.active[key] === undefined) return false;
+        delete this.data.active[key];
+        this.save();
+        return true;
     }
 
     // --- Reads (all return deep copies) ---------------------------------------
@@ -502,6 +593,51 @@ class CharacterStore
     }
 
     /**
+     * Full L5R 4e wound-rank model.
+     *
+     * Rules (talesofrokugan.com/mechanics/#Wounds): the Healthy rank holds
+     * Earth*5 wounds; every subsequent rank holds Earth*2 wounds. Each rank has
+     * a TN penalty when the character is within that rank.
+     *
+     * @param {object} char
+     * @returns {{
+     *   earth:number,
+     *   ranks:Array<{name:string, tnPenalty:number, max:number, min:number}>,
+     *   current: {name:string, tnPenalty:number}
+     * }}
+     */
+    woundRanks(char)
+    {
+        const earth = this.ringsOf(char).earth;
+        const healthyMax = earth * 5;
+        const woundVal = earth * 2;
+        const base = [
+            { name: "Healthy", tnPenalty: 0, cap: healthyMax },
+            { name: "Nicked", tnPenalty: 3, cap: woundVal },
+            { name: "Grazed", tnPenalty: 5, cap: woundVal },
+            { name: "Hurt", tnPenalty: 10, cap: woundVal },
+            { name: "Injured", tnPenalty: 15, cap: woundVal },
+            { name: "Crippled", tnPenalty: 20, cap: woundVal },
+            { name: "Down", tnPenalty: 40, cap: woundVal },
+            { name: "Out", tnPenalty: 0, cap: woundVal },
+        ];
+        let cumulative = 0;
+        const ranks = base.map(r => {
+            const min = cumulative;
+            cumulative += r.cap;
+            return { name: r.name, tnPenalty: r.tnPenalty, min, max: cumulative };
+        });
+        // Cap cumulative so a wound value past Out still resolves to Out.
+        const total = cumulative;
+        const wounds = Math.max(0, Number(char && char.wounds) || 0);
+        let current = ranks[0];
+        for (const r of ranks)
+            if (wounds >= r.min && wounds < r.max) { current = r; break; }
+        if (wounds >= total) current = ranks[ranks.length - 1];
+        return { earth, ranks, current, total };
+    }
+
+    /**
      * Ownership check for the command layer: the acting Discord user must
      * be the character's owner. Boss overrides are resolved in the command layer
      * (config.boss), which then calls the store with the character's own userId.
@@ -512,6 +648,366 @@ class CharacterStore
     canAccess(actorId, char)
     {
         return char !== null && char !== undefined && String(actorId) === String(char.userId);
+    }
+
+    /**
+     * Global lookup of a character by id across all users.
+     * @returns {{userId:string, character:object}|null} deep copy of the character
+     */
+    locate(id)
+    {
+        const target = String(id || "").trim();
+        if (!target) return null;
+        for (const [userId, list] of Object.entries(this.data.characters))
+        {
+            if (!Array.isArray(list)) continue;
+            const raw = list.find(c => c && c.id === target);
+            if (raw) return { userId: String(userId), character: this.get(userId, target) };
+        }
+        return null;
+    }
+
+    /**
+     * Which userId may act on `char` on behalf of `actorId`. A boss acts AS THE
+     * OWNER (returns the character's own userId); otherwise null when denied.
+     * @param {object} char
+     * @param {string} actorId
+     * @param {string|string[]|null} bossIds config.boss
+     * @returns {string|null}
+     */
+    manageAs(char, actorId, bossIds)
+    {
+        if (!char) return null;
+        const actor = String(actorId || "").trim();
+        if (String(char.userId) === actor) return actor;
+        const bosses = bossIds == null ? [] : (Array.isArray(bossIds) ? bossIds : [bossIds]);
+        if (bosses.some(b => String(b).trim() === actor))
+            return String(char.userId);
+        return null;
+    }
+
+    // --- Experience & Advancement ----------------------------------------------
+
+    // L5R 4e cost tables (source: lycaon.fi/l5r/chargen.html).
+    static traitXpCost(newRank) { return 4 * newRank; }
+    static voidXpCost(newRank) { return 6 * newRank; }
+    static skillXpCost(newRank) { return newRank; } // 1 x new rank
+
+    /**
+     * Total (unspent) XP held by a character.
+     * @param {object} char
+     */
+    xpOf(char)
+    {
+        return Math.max(0, Number(char && char.xp) || 0);
+    }
+
+    /**
+     * Insight = (sum of all Rings x 10) + (sum of all Skill Ranks).
+     * Rings are derived from the lower Trait of each pair, plus stored Void.
+     * @param {object} char
+     */
+    insightOf(char)
+    {
+        const rings = this.ringsOf(char); // {earth, air, water, fire, void}
+        const ringSum = (rings.earth || 0) + (rings.air || 0) + (rings.water || 0) + (rings.fire || 0) + (rings.void || 0);
+        let skillSum = 0;
+        for (const id of Object.keys((char && char.skills) || {}))
+            skillSum += Math.max(0, Number((char.skills[id] && char.skills[id].rank) || 0));
+        return ringSum * 10 + skillSum;
+    }
+
+    /**
+     * Insight Rank from an Insight score (L5R 4e).
+     * 1-149 -> 1, 150-174 -> 2, 175-199 -> 3, 200-224 -> 4, 225-249 -> 5, +25 -> +1.
+     */
+    static insightRank(insight)
+    {
+        const i = Math.max(0, Number(insight) || 0);
+        if (i < 150) return 1;
+        return Math.floor((i - 100) / 25);
+    }
+
+    /**
+     * How much XP is required to raise a Trait/Void from current to new rank.
+     */
+    static traitCost(current, next)
+    {
+        const c = Math.max(0, Number(current) || 0);
+        const n = Math.max(0, Number(next) || 0);
+        if (n <= c) return 0;
+        let total = 0;
+        for (let r = c + 1; r <= n; r++) total += CharacterStore.traitXpCost(r);
+        return total;
+    }
+
+    static voidCost(current, next)
+    {
+        const c = Math.max(0, Number(current) || 0);
+        const n = Math.max(0, Number(next) || 0);
+        if (n <= c) return 0;
+        let total = 0;
+        for (let r = c + 1; r <= n; r++) total += CharacterStore.voidXpCost(r);
+        return total;
+    }
+
+    /**
+     * How much XP is required to raise a Skill from current to next rank.
+     */
+    static skillCost(current, next)
+    {
+        const c = Math.max(0, Number(current) || 0);
+        const n = Math.max(0, Number(next) || 0);
+        if (n <= c) return 0;
+        let total = 0;
+        for (let r = c + 1; r <= n; r++) total += CharacterStore.skillXpCost(r);
+        return total;
+    }
+
+    /**
+     * Earn XP for a character (e.g. after a session). Mutates and persists.
+     * @returns {object} updated character
+     */
+    earnXp(userId, id, amount)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const amt = cleanInt(amount, "xp");
+        raw.xp = (Number(raw.xp) || 0) + amt;
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Deduct XP (e.g. to learn a kata/emphasis). Fails if insufficient.
+     * @returns {object} updated character
+     * @throws CharacterStoreError NOT_FOUND | INSUFFICIENT_XP
+     */
+    spendXp(userId, id, amount)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const amt = cleanInt(amount, "xp");
+        const cur = Number(raw.xp) || 0;
+        if (amt > cur) fail("INSUFFICIENT_XP", `Needs ${amt} XP; you have ${cur}.`);
+        raw.xp = cur - amt;
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Spend XP to advance a Trait (by attribute name or void).
+     * @returns {object} updated character
+     * @throws CharacterStoreError NOT_FOUND | INVALID | INSUFFICIENT_XP
+     */
+    spendXpTrait(userId, id, attr, newRank)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const rank = cleanAttributeInt(newRank, "new rank");
+        const key = String(attr || "").toLowerCase();
+        if (key === "void")
+        {
+            const current = Number(raw.void) || 0;
+            const cost = CharacterStore.voidCost(current, rank);
+            if (cost <= 0) fail("INVALID", `Void is already at rank ${rank}`);
+            if (cost > (Number(raw.xp) || 0)) fail("INSUFFICIENT_XP", `Needs ${cost} XP to raise Void to ${rank}; you have ${raw.xp}.`);
+            raw.void = rank;
+            raw.xp -= cost;
+        }
+        else
+        {
+            if (!ATTRIBUTE_KEYS.includes(key))
+                fail("INVALID", `Unknown attribute "${attr}"`);
+            const current = Number(raw.attributes[key]) || 0;
+            const cost = CharacterStore.traitCost(current, rank);
+            if (cost <= 0) fail("INVALID", `${key} is already at rank ${rank}`);
+            if (cost > (Number(raw.xp) || 0)) fail("INSUFFICIENT_XP", `Needs ${cost} XP to raise ${key} to ${rank}; you have ${raw.xp}.`);
+            raw.attributes[key] = rank;
+            raw.xp -= cost;
+        }
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Spend XP to raise (or learn) a skill. Cost is 1 x new rank.
+     * @returns {object} updated character
+     */
+    spendXpSkill(userId, id, skillId, newRank)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const rank = cleanAttributeInt(newRank, "new rank");
+        const current = Number((raw.skills[skillId] && raw.skills[skillId].rank) || 0);
+        const cost = CharacterStore.skillCost(current, rank);
+        if (cost <= 0) fail("INVALID", `Skill is already at rank ${rank}`);
+        if (cost > (Number(raw.xp) || 0)) fail("INSUFFICIENT_XP", `Needs ${cost} XP to raise ${skillId} to ${rank}; you have ${raw.xp}.`);
+        raw.skills[skillId] = { rank, emphasis: (raw.skills[skillId] && raw.skills[skillId].emphasis) || null };
+        raw.xp -= cost;
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Apply a heritage roll's structured effects to a character.
+     * Effects come from a heritage result's `effects` object. Numeric fields
+     * (honor, glory, infamy, status, taint, money, xp) adjust the current value;
+     * skills/merits/flaws/notes are appended/merged.
+     *
+     * @param {string} userId
+     * @param {string} id
+     * @param {object} roll heritage roll object (from rollHeritage) with `.effects`
+     * @returns {{ok:boolean, character:object, applied:Array<string>}}
+     */
+    applyHeritage(userId, id, roll)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const eff = (roll && roll.effects) || {};
+        const applied = [];
+
+        const addNum = (key, delta) => {
+            if (delta === undefined || delta === null) return;
+            const cur = Number(raw[key]) || 0;
+            raw[key] = Math.max(0, cur + Number(delta));
+            applied.push(`${key} ${Number(delta) >= 0 ? "+" : ""}${delta}`);
+        };
+        for (const key of ["honor", "glory", "infamy", "status", "taint"])
+            addNum(key, eff[key]);
+
+        // Money adjustment (whole or {koku,bu,zeni}).
+        if (eff.money !== undefined) {
+            const m = raw.money || {};
+            if (typeof eff.money === "number") m.koku = Math.max(0, (m.koku || 0) + eff.money);
+            else {
+                m.koku = Math.max(0, (m.koku || 0) + (Number(eff.money.koku) || 0));
+                m.bu = Math.max(0, (m.bu || 0) + (Number(eff.money.bu) || 0));
+                m.zeni = Math.max(0, (m.zeni || 0) + (Number(eff.money.zeni) || 0));
+            }
+            raw.money = m;
+            applied.push("money");
+        }
+
+        // XP grant (negative = cost).
+        if (eff.xp !== undefined) {
+            raw.xp = Math.max(0, (Number(raw.xp) || 0) + Number(eff.xp));
+            applied.push(`xp ${eff.xp >= 0 ? "+" : ""}${eff.xp}`);
+        }
+
+        // Skills: grant free ranks.
+        for (const [skillId, spec] of Object.entries(eff.skills || {})) {
+            const cur = raw.skills[skillId] || { rank: 0, emphasis: null };
+            const bonus = Number((spec && spec.rank) || 1);
+            raw.skills[skillId] = {
+                rank: (cur.rank || 0) + bonus,
+                emphasis: (spec && spec.emphasis) || cur.emphasis || null,
+            };
+            applied.push(`skill ${skillId} +${bonus}`);
+        }
+
+        // Merits / flaws: append ids (no duplicates).
+        for (const key of ["merits", "flaws"]) {
+            const list = eff[key] || [];
+            for (const entry of (Array.isArray(list) ? list : [list])) {
+                if (entry && !raw[key].includes(entry)) raw[key].push(entry);
+            }
+            if (list.length) applied.push(`${key} +${Array.isArray(list) ? list.length : 1}`);
+        }
+
+        // XP discounts on advantages (e.g. "Take X for 2 less XP").
+        for (const [aid, pts] of Object.entries(eff.discounts || {})) {
+            raw.xpDiscounts[aid] = (raw.xpDiscounts[aid] || 0) + Math.max(0, Number(pts) || 0);
+            applied.push(`discount ${aid} -${pts} XP`);
+        }
+
+        if (eff.notes) raw.notes = [raw.notes, eff.notes].filter(Boolean).join("\n");
+        this.save();
+        return { ok: true, character: clone(raw), applied };
+    }
+
+    // --- Wallet & betting (Fortune & Winds) -------------------------------------
+
+    rawWallet(userId)
+    {
+        const key = String(userId);
+        if (!this.data.wallets[key])
+            this.data.wallets[key] = { name: key, balanceFu: DEFAULT_STARTING_BALANCE_FU, wageredFu: 0, wonFu: 0 };
+        return this.data.wallets[key];
+    }
+
+    ensureUser(userId, displayName)
+    {
+        const w = this.rawWallet(userId);
+        if (displayName && w.name !== displayName) w.name = displayName;
+        this.save();
+        return w;
+    }
+
+    getUser(userId, displayName) { return { ...this.ensureUser(userId, displayName) }; }
+    getBalance(userId, displayName) { return this.ensureUser(userId, displayName).balanceFu; }
+
+    setBalance(userId, displayName, balanceFu)
+    {
+        const w = this.ensureUser(userId, displayName);
+        w.balanceFu = Math.max(0, Math.trunc(balanceFu));
+        this.save();
+        return w.balanceFu;
+    }
+
+    adjustBalance(userId, displayName, deltaFu)
+    {
+        const w = this.ensureUser(userId, displayName);
+        w.balanceFu = Math.max(0, Math.trunc(w.balanceFu + deltaFu));
+        this.save();
+        return w.balanceFu;
+    }
+
+    deductBet(userId, displayName, amountFu)
+    {
+        const w = this.ensureUser(userId, displayName);
+        if (amountFu <= 0 || w.balanceFu < amountFu) return false;
+        w.balanceFu -= amountFu;
+        w.wageredFu += amountFu;
+        this.save();
+        return true;
+    }
+
+    refundBet(userId, displayName, amountFu)
+    {
+        const w = this.ensureUser(userId, displayName);
+        w.balanceFu += amountFu;
+        w.wageredFu = Math.max(0, w.wageredFu - amountFu);
+        this.save();
+        return w.balanceFu;
+    }
+
+    creditPayout(userId, displayName, totalReturnFu, profitFu)
+    {
+        const w = this.ensureUser(userId, displayName);
+        w.balanceFu += totalReturnFu;
+        if (profitFu > 0) w.wonFu += profitFu;
+        this.save();
+        return w.balanceFu;
+    }
+
+    recordBankerSettlement(collectedFromPlayersFu, paidToPlayersFu)
+    {
+        const b = this.data.banker || (this.data.banker = { netFu: 0, collectedFu: 0, paidFu: 0 });
+        b.collectedFu += collectedFromPlayersFu;
+        b.paidFu += paidToPlayersFu;
+        b.netFu += collectedFromPlayersFu - paidToPlayersFu;
+        this.save();
+    }
+
+    getBankerStats() { return { ...(this.data.banker || { netFu: 0, collectedFu: 0, paidFu: 0 }) }; }
+
+    getLeaderboard(limit = 10)
+    {
+        return Object.entries(this.data.wallets)
+            .map(([id, record]) => ({ id, ...record }))
+            .sort((a, b) => b.balanceFu - a.balanceFu)
+            .slice(0, limit);
     }
 }
 
@@ -524,4 +1020,5 @@ module.exports = {
     STARTING_VOID,
     MAX_ATTRIBUTE,
     MAX_CHARACTERS_PER_USER,
+    DEFAULT_STARTING_BALANCE_FU,
 };

@@ -12,6 +12,9 @@ const {
     selectOptions,
     skillsForCategories,
     spellsForElement,
+    heritageTableForClan,
+    rollHeritage,
+    schoolMagic,
     PAGE_SIZE,
 } = require("../characterData");
 
@@ -150,4 +153,41 @@ test("skillsForCategories / spellsForElement: filter by type / element", () => {
     assert.equal(spellsForElement(d, "any").length, 3);
     assert.equal(spellsForElement(d, null).length, 3);
     assert.deepEqual(spellsForElement(d, "void"), []);
+});
+
+test("heritage: clan table mapping and deterministic rolls", () => {
+    const real = loadL5RData();
+    assert.equal(real.ok, true);
+    // Great Clan mapping.
+    assert.equal(heritageTableForClan(real, "crab"), "crab");
+    assert.equal(heritageTableForClan(real, "crane"), "crane");
+    assert.equal(heritageTableForClan(real, "spider"), "shadowlands");
+    // Minor clan -> shared minor table.
+    assert.equal(heritageTableForClan(real, "sparrow"), "minor");
+    // No table for gaijin / various.
+    assert.equal(heritageTableForClan(real, "gaijin"), null);
+
+    // Deterministic roll: crab initial 5 (illustrious) + result 7.
+    const r = rollHeritage(real, "crab", [5, 7]);
+    assert.equal(r.ok, true);
+    assert.equal(r.subtable, "Illustrious Past");
+    assert.match(r.text, /hero/);
+    // Lion initial 2 (shameful) + result 0 (10).
+    const r2 = rollHeritage(real, "lion", [2, 0]);
+    assert.equal(r2.subtable, "Shameful Past");
+    // Spider -> shadowlands Omens & Portents on initial 8.
+    const r3 = rollHeritage(real, "spider", [8, 3]);
+    assert.equal(r3.subtable, "Omens & Portents");
+});
+
+test("schoolMagic: resolves shugenja affinity/deficiency by school", () => {
+    const d = loadL5RData();
+    const byId = schoolMagic(d, "phoenix_isawa_shugenja_school");
+    assert.equal(byId.affinity, "fire");
+    assert.equal(byId.deficiency, "water");
+    const byName = schoolMagic(d, null, "Isawa Shugenja School");
+    assert.equal(byName.affinity, "fire");
+    // non-shugenja / unknown returns null.
+    assert.equal(schoolMagic(d, null, "Some Bushi School"), null);
+    assert.equal(schoolMagic(d, "no_such_school"), null);
 });

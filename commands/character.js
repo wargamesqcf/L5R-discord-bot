@@ -10,6 +10,7 @@ const {
 } = require("discord.js");
 const { CharacterStore, MAX_CHARACTERS_PER_USER } = require("../characterStore");
 const l5r = require("../characterData");
+const { skillIdForToken, ATTR_ALIASES } = require("../charRoll");
 
 const NS = "ch";
 
@@ -18,6 +19,35 @@ module.exports = (robot) => {
     const store = new CharacterStore();
 
     const pending = new Map();
+    const panelMessages = new Map(); // userId -> { msg, name } the original ~character Message object + owner name
+
+    // Edit (or create) the original ~character panel message for a user.
+    async function editPanel(interaction, userId, payload) {
+        const entry = panelMessages.get(String(userId));
+        const msg = entry && entry.msg;
+        // Clear any existing embeds if the new payload doesn't include them,
+        // otherwise a previous embed (e.g. the heritage result) stays stuck.
+        const next = { ...payload };
+        if (!('embeds' in payload)) next.embeds = [];
+        if (!('components' in payload)) next.components = [];
+        try {
+            if (msg) {
+                await msg.edit(next);
+            } else if (interaction.channel && interaction.channel.send) {
+                const m = await interaction.channel.send({ ...next, flags: undefined });
+                panelMessages.set(String(userId), { msg: m, name: (entry && entry.name) || String(userId) });
+            } else {
+                await interaction.editReply(next);
+            }
+        } catch (err) {
+            console.error("editPanel failed:", err && err.message);
+            try { await interaction.followUp({ ...next, ephemeral: true }); } catch {}
+        }
+    }
+    function panelOwnerName(userId) {
+        const entry = panelMessages.get(String(userId));
+        return (entry && entry.name) || String(userId);
+    }
     let cachedData = null;
 
     function data() {
@@ -94,47 +124,95 @@ module.exports = (robot) => {
         }
     }
 
-    function renderSelect(interaction, st) {
+    // After heritage (roll or skip), advance to family/school selection.
+    function continueAfterHeritage(interaction, userId, st, d) {
+        if (l5r.familiesForClan(d, st.clanId).length === 0) {
+            st.familyId = null;
+            st.familyName = null;
+            st.step = "school";
+        } else {
+            st.step = "family";
+        }
+        st.page = 1;
+        if (st.step === "school" && l5r.basicSchoolsForClan(d, st.clanId).length === 0) {
+            clearPending(interaction.user.id);
+            editPanel(interaction, userId, { content: `No basic schools are listed for **${st.clanName}**. Start over: \`~character\` → **New Character**.` });
+            return;
+        }
+        renderSelect(interaction, userId, st, d);
+    }
+
+    function renderSelect(interaction, userId, st) {
         const step = selectStepFor(st);
         if (!step || step.items.length === 0) {
             clearPending(interaction.user.id);
-            interaction.editReply({ content: "No options are available for that selection, so creation was cancelled." });
+            editPanel(interaction, userId, { content: "No options are available for that selection, so creation was cancelled." });
             return;
         }
 
         const view = l5r.pageOf(step.items, st.page || 1);
         st.page = view.page;
 
-        const menu = new StringSelectMenuBuilder()
-            .setCustomId(`${NS}:create:${step.ctx}`)
-            .setPlaceholder(view.count > 1 ? `Page ${view.page}/${view.count} - pick one…` : "Pick one…")
-            .addOptions(step.ctx === "family"
-                ? l5r.familySelectOptions(view.options)
-                : l5r.selectOptions(view.options));
-
-        // A select menu must live in its own ActionRow; buttons go in a second
-        // row (Discord allows only one component type per row).
-        const rows = [new ActionRowBuilder().addComponents(menu)];
-        const btnRow = new ActionRowBuilder();
-        if (view.count > 1) {
-            btnRow.addComponents(
-                new ButtonBuilder().setCustomId(`${NS}:create:page:${step.ctx}:${view.page - 1}`).setLabel("‹ Prev").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasPrev),
-                new ButtonBuilder().setCustomId(`${NS}:create:page:${step.ctx}:${view.page + 1}`).setLabel("Next ›").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasNext),
-            );
-        }
-        btnRow.addComponents(cancelButton());
-        rows.push(btnRow);
-
-        // For the clan step, surface the selected clan's lore as a footer/context
-        // line once one has been chosen (we only know the description after pick).
+        let rows = [];
         let context = step.title;
         const d = data();
-        if (st.clanId && st.clanName) {
-            const clan = l5r.clanFor(d, st.clanId);
-            if (clan && clan.description) context += `\n\n_${clan.description}_`;
+
+        if (step.ctx === "clan") {
+            // Group clans by category, one select per group (each visible at once).
+            const great = ["crab", "crane", "dragon", "lion", "mantis", "phoenix", "scorpion", "unicorn"];
+            const minor = ["badger", "bat", "boar", "dragonfly", "falcon", "fox", "hare", "monkey", "oriole", "ox", "snake", "sparrow", "tiger", "tortoise"];
+            const imperial = ["imperial"];
+            const ronin = ["ronin"];
+            const groups = [
+                { key: "great", label: "Great Clans", ids: great },
+                { key: "minor", label: "Minor Clans", ids: minor },
+                { key: "imperial", label: "Imperial & Ronin", ids: [...imperial, ...ronin] },
+                { key: "other", label: "Other", ids: step.items.map(c => c.id).filter(x => !great.includes(x) && !minor.includes(x) && !imperial.includes(x) && !ronin.includes(x)) },
+            ];
+            rows = [];
+            for (const g of groups) {
+                const items = g.ids
+                    .map(id => step.items.find(c => c.id === id))
+                    .filter(Boolean);
+                if (!items.length) continue;
+                const menu = new StringSelectMenuBuilder()
+                    .setCustomId(`${NS}:create:clan:${g.key}`)
+                    .setPlaceholder(`${g.label}…`)
+                    .addOptions(items.map(c => ({ value: String(c.id), label: String(c.name).slice(0, 100), description: c.description ? String(c.description).slice(0, 100) : undefined })));
+                rows.push(new ActionRowBuilder().addComponents(menu));
+            }
+            rows.push(new ActionRowBuilder().addComponents(cancelButton()));
+            context = "**Choose a Clan** — pick from the group below. Each group lists its clans.";
+        } else {
+            const menu = new StringSelectMenuBuilder()
+                .setCustomId(`${NS}:create:${step.ctx}`)
+                .setPlaceholder(view.count > 1 ? `Page ${view.page}/${view.count} - pick one…` : "Pick one…")
+                .addOptions(step.ctx === "family"
+                    ? l5r.familySelectOptions(view.options)
+                    : l5r.selectOptions(view.options));
+
+            // A select menu must live in its own ActionRow; buttons go in a second
+            // row (Discord allows only one component type per row).
+            rows = [new ActionRowBuilder().addComponents(menu)];
+            const btnRow = new ActionRowBuilder();
+            if (view.count > 1) {
+                btnRow.addComponents(
+                    new ButtonBuilder().setCustomId(`${NS}:create:page:${step.ctx}:${view.page - 1}`).setLabel("‹ Prev").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasPrev),
+                    new ButtonBuilder().setCustomId(`${NS}:create:page:${step.ctx}:${view.page + 1}`).setLabel("Next ›").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasNext),
+                );
+            }
+            btnRow.addComponents(cancelButton());
+            rows.push(btnRow);
+
+            // For the clan step, surface the selected clan's lore as a footer/context
+            // line once one has been chosen (we only know the description after pick).
+            if (st.clanId && st.clanName) {
+                const clan = l5r.clanFor(d, st.clanId);
+                if (clan && clan.description) context += `\n\n_${clan.description}_`;
+            }
         }
 
-        interaction.editReply({
+        editPanel(interaction, userId, {
             content: `${context}\n${progressLine(st)}\n_Pick one, or **Cancel** to start over._`,
             components: rows,
         });
@@ -177,7 +255,7 @@ module.exports = (robot) => {
         const d = data();
         if (!d.ok) {
             clearPending(userId);
-            interaction.editReply({ content: dataNotice() });
+            editPanel(interaction, userId, { content: dataNotice() });
             return;
         }
         st.step = "done";
@@ -187,16 +265,20 @@ module.exports = (robot) => {
         st.queue = buildPostQueue(st, d);
         st.queueIndex = 0;
         st.postPage = 1;
-        renderPostCreation(interaction, st, d);
+        renderPostCreation(interaction, userId, st, d);
     }
 
     // Render ONE post-creation slot (skill or spell), or the save screen at the end.
-    function renderPostCreation(interaction, st, d) {
+    function renderPostCreation(interaction, userId, st, d) {
         const queue = st.queue || [];
         const idx = st.queueIndex || 0;
 
         if (idx >= queue.length) {
-            renderSaveScreen(interaction, st);
+            if (st.xpPrompted) {
+                renderSaveScreen(interaction, userId, st);
+            } else {
+                renderXpPrompt(interaction, userId, st);
+            }
             return;
         }
 
@@ -245,18 +327,18 @@ module.exports = (robot) => {
             ? `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}\n_No matching entry found. **Custom…** to type your own, **Skip slot**, or **Finish & Save**._`
             : `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}`;
 
-        interaction.editReply({ content, components: rows });
+        editPanel(interaction, userId, { content, components: rows });
     }
 
     // Advance past the current slot without choosing anything.
-    function advancePost(interaction, st, d) {
+    function advancePost(interaction, userId, st, d) {
         st.queueIndex = (st.queueIndex || 0) + 1;
         st.postPage = 1;
-        renderPostCreation(interaction, st, d);
+        renderPostCreation(interaction, userId, st, d);
     }
 
     // The final confirmation screen before writing the character to disk.
-    function renderSaveScreen(interaction, st) {
+    function renderSaveScreen(interaction, userId, st) {
         const skillNames = (st.customSkills || []).map(s => {
             if (s && s.name) return s.name;
             const def = (data().skills || []).find(x => x.id === s.id);
@@ -266,15 +348,31 @@ module.exports = (robot) => {
         const lines = [];
         lines.push(`**Name:** ${st.name}`);
         lines.push(`**Clan:** ${st.clanName || "—"} · **Family:** ${st.familyName || "—"} · **School:** ${st.schoolName || "—"}`);
+        if (st.heritage && st.heritage.subtable)
+            lines.push(`**Heritage (${st.heritage.subtable}):** ${st.heritage.text}`);
         if (skillNames.length) lines.push(`**Bonus skills:** ${skillNames.join(", ")}`);
         if (spellNames.length) lines.push(`**Bonus spells:** ${spellNames.join(", ")}`);
-        if (!skillNames.length && !spellNames.length) lines.push("_(no bonus selections)_");
+        if (st.xpSpendResult) lines.push(`\n${st.xpSpendResult}`);
+        if (!skillNames.length && !spellNames.length && !st.heritage && !st.xpSpendResult) lines.push("_(no bonus selections)_");
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId(`${NS}:post:save`).setLabel("Save Character").setStyle(ButtonStyle.Success),
             cancelButton()
         );
-        interaction.editReply({ content: `**Ready to save ${st.name}?**\n${lines.join("\n")}`, components: [row] });
+        editPanel(interaction, userId, { content: `**Ready to save ${st.name}?**\n${lines.join("\n")}`, components: [row] });
+    }
+
+    // Ask whether the player wants to spend their XP before finalizing the character.
+    function renderXpPrompt(interaction, userId, st) {
+        const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`${NS}:post:xp:yes`).setLabel("Yes, spend XP").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId(`${NS}:post:xp:no`).setLabel("No, save").setStyle(ButtonStyle.Success),
+            cancelButton()
+        );
+        editPanel(interaction, userId, {
+            content: `**${st.name}** is ready to be created.\nYou have **40 XP** to spend on traits, skills, or other advancements.\nWould you like to spend XP before saving?`,
+            components: [row],
+        });
     }
 
     // Free-text modal for a skill slot: lets the player type in any skill they want.
@@ -321,6 +419,15 @@ module.exports = (robot) => {
                 emphasis: (base ? base.emphasis : null) ?? cs.emphasis ?? null,
             };
         }
+        // Skills purchased during the creation XP step override the base rank.
+        for (const [sid, sspec] of Object.entries(st.skills || {})) {
+            spec.skills[sid] = { rank: Number(sspec.rank) || 1, emphasis: sspec.emphasis || (spec.skills[sid] && spec.skills[sid].emphasis) || null };
+        }
+        // Attributes / void purchased during the creation XP step.
+        for (const [k, v] of Object.entries(st.attributes || {})) {
+            if (v != null && ATTRIBUTE_KEYS.includes(k)) spec.attributes[k] = v;
+        }
+        if (st.void != null) spec.void = st.void;
 
         // Base school spells + bonus spells.
         const allSpells = d.spells || [];
@@ -339,7 +446,36 @@ module.exports = (robot) => {
 
         // Starting purse from the school's outfit.
         const o = (school && school.outfit) || {};
-        spec.money = { koku: Number(o.koku) || 0, bu: Number(o.bu) || 0, zeni: Number(o.zeni) || 0 };
+        spec.money = { koku: Number(o.koku) || 0, bu: Number(o.bu) || 0, zeni: Number(o.zeni) || 0, fu: 0 };
+
+        // Apply heritage roll effects (honor/glory/infamy/status/taint/money/skills/merits/flaws).
+        const eff = (st.heritage && st.heritage.effects) || {};
+        if (Object.keys(eff).length) {
+            const adj = (key, delta) => {
+                if (delta === undefined || delta === null) return;
+                spec[key] = Math.max(0, (Number(spec[key]) || 0) + Number(delta));
+            };
+            for (const key of ["honor", "glory", "infamy", "status", "taint"])
+                adj(key, eff[key]);
+            if (typeof eff.money === "number") {
+                spec.money.koku = Math.max(0, spec.money.koku + eff.money);
+            } else if (eff.money) {
+                spec.money.koku = Math.max(0, spec.money.koku + (Number(eff.money.koku) || 0));
+                spec.money.bu = Math.max(0, spec.money.bu + (Number(eff.money.bu) || 0));
+                spec.money.zeni = Math.max(0, spec.money.zeni + (Number(eff.money.zeni) || 0));
+            }
+            for (const [sid, sspec] of Object.entries(eff.skills || {})) {
+                const base = spec.skills[sid];
+                spec.skills[sid] = {
+                    rank: (base ? base.rank : 0) + (Number((sspec && sspec.rank) || 1) || 0),
+                    emphasis: base ? base.emphasis : (sspec && sspec.emphasis) || null,
+                };
+            }
+            spec.merits = [].concat(spec.merits || [], eff.merits || []);
+            spec.flaws = [].concat(spec.flaws || [], eff.flaws || []);
+            if (eff.discounts) spec.xpDiscounts = { ...(spec.xpDiscounts || {}), ...eff.discounts };
+            if (eff.notes) spec.notes = String(spec.notes || "") + (spec.notes ? "\n" : "") + eff.notes;
+        }
 
         let char;
         try {
@@ -352,19 +488,725 @@ module.exports = (robot) => {
                     ? `You already have a character named "${st.name}".`
                     : `Could not save the character: ${(err && err.message) || err}`;
             clearPending(userId);
-            interaction.editReply({ content: `❌ ${msg}` });
+            editPanel(interaction, userId, { content: `❌ ${msg}` });
             return;
         }
         clearPending(userId);
-        interaction.editReply({ content: `✅ **${char.name}** saved!` });
+        editPanel(interaction, userId, { content: `✅ **${char.name}** saved!` });
+        // Close the panel shortly after saving.
+        const pmsg = panelMessages.get(String(userId));
+        if (pmsg && pmsg.msg) setTimeout(() => { try { pmsg.msg.delete().catch(() => {}); } catch {} }, 2500);
+    }
+
+    // --- Step 4: Editing & Deletion -------------------------------------------
+
+    function bossIds() {
+        return robot.config ? robot.config.boss : undefined;
+    }
+
+    // Resolve who may act on a character id.
+    function resolveChar(userId, charId) {
+        const hit = store.locate(charId);
+        if (!hit)
+            return { ok: false, reason: "Character not found. It may have been deleted." };
+        const target = store.manageAs(hit.character, String(userId), bossIds());
+        if (target === null)
+            return { ok: false, reason: "Character belongs to someone else. Only its owner or an admin can manage it." };
+        return { ok: true, userId: target, character: hit.character, asBoss: target !== String(userId) };
+    }
+
+    function charSheet(char) {
+        const a = char.attributes || {};
+        const rings = store.ringsOf(char);
+        const m = char.money || {};
+        const insight = store.insightOf(char);
+        const iRank = CharacterStore.insightRank(insight);
+        return new EmbedBuilder()
+            .setColor(0x7a1f1f)
+            .setTitle(char.name)
+            .setDescription(`**Clan** ${char.clan || "—"} · **Family** ${char.family || "—"} · **School** ${char.school || "—"}`)
+            .addFields(
+                { name: "Attributes", value: `Sta ${a.stamina ?? 0} · Will ${a.willpower ?? 0} · Ref ${a.reflexes ?? 0} · Awa ${a.awareness ?? 0}\nStr ${a.strength ?? 0} · Per ${a.perception ?? 0} · Agi ${a.agility ?? 0} · Int ${a.intelligence ?? 0}`, inline: true },
+                { name: "Rings", value: `Earth ${rings.earth} · Air ${rings.air} · Water ${rings.water} · Fire ${rings.fire} · Void ${rings.void}`, inline: true },
+                { name: "Insight", value: `Insight ${insight} (Rank ${iRank}) · **XP ${store.xpOf(char)}**`, inline: true },
+                { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0} · Wounds ${char.wounds ?? 0} taken / ${char.woundsHealed ?? 0} healed`, inline: true },
+                { name: "Money", value: `${m.koku ?? 0} koku · ${m.bu ?? 0} bu · ${m.zeni ?? 0} zeni · ${m.fu ?? 0} fu`, inline: true },
+                ...(() => {
+                    const mi = magicInfo(char, data());
+                    return mi ? [{ name: "Magic", value: mi, inline: false }] : [];
+                })(),
+                ...(() => {
+                    const mast = masterySummary(char, data());
+                    return mast.length
+                        ? [{ name: "Mastery Abilities", value: mast.slice(0, 25).join("\n"), inline: false }]
+                        : [];
+                })(),
+                ...(() => {
+                    const ps = pathsSummary(char, data());
+                    return ps ? [{ name: "Paths", value: ps, inline: false }] : [];
+                })(),
+                ...(Object.keys(char.xpDiscounts || {}).length
+                    ? [{ name: "XP Discounts", value: Object.entries(char.xpDiscounts).map(([a, p]) => `${a} (−${p} XP)`).join("\n"), inline: false }]
+                    : [])
+            );
+    }
+
+    // Compact mastery-ability summary for the sheet (all qualifying abilities).
+    function masterySummary(char, d) {
+        const out = [];
+        for (const [sid, spec] of Object.entries(char.skills || {})) {
+            const def = (d.skills || []).find(x => x.id === sid);
+            const mast = masteryFor(def, (spec && spec.rank) || 0);
+            for (const [mr, mtxt] of mast)
+                out.push(`${def ? def.name : l5r.humanizeId(sid)} R${mr}: ${mtxt}`);
+        }
+        return out;
+    }
+
+    // A character's Ring value by ring name.
+    function ringValue(char, ring) {
+        return store.ringsOf(char)[ring] || 0;
+    }
+
+    // Whether a character is eligible for a given kata (school + ring requirement).
+    function kataEligible(char, kata, d) {
+        if (!kata) return { ok: false, reason: "Kata not found." };
+        const ring = String(kata.ring || "").toLowerCase();
+        let req = Number(kata.mastery) || 0;
+        // Mirumoto and Kakita bushi reduce the Ring requirement by 1 for the special katas.
+        const school = String(char.school || "").toLowerCase();
+        if (kata.special && (/mirumoto/i.test(school) || /kakita/i.test(school)))
+            req = Math.max(1, req - 1);
+        const rv = ringValue(char, ring);
+        if (rv < req)
+            return { ok: false, reason: `Requires ${ring.charAt(0).toUpperCase() + ring.slice(1)} ${req}; you have ${rv}.` };
+
+        const schools = (kata.schools || []).map(s => String(s).toLowerCase());
+        if (schools.includes("any")) return { ok: true, reason: "" };
+        // clan-generic eligibility ("Any Crab Bushi", "Any bushi School", etc.)
+        if (schools.some(s => /any crab/i.test(s) && /crab/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any crane/i.test(s) && /crane/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any dragon/i.test(s) && /dragon/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any lion/i.test(s) && /lion/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any mantis/i.test(s) && /mantis/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any phoenix/i.test(s) && /phoenix/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any scorpion/i.test(s) && /scorpion/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any unicorn/i.test(s) && /unicorn/i.test(school)))
+            return { ok: true, reason: "" };
+        if (schools.some(s => /any spider/i.test(s) && /spider/i.test(school)))
+            return { ok: true, reason: "" };
+        // explicit school name match
+        if (schools.some(s => school.includes(s) || s.includes(school)))
+            return { ok: true, reason: "" };
+        return { ok: false, reason: `Not eligible for this kata (school must be one of: ${(kata.schools || []).join(", ")}).` };
+    }
+
+    // Render a character's kata list.
+    function kataSheet(char, d) {
+        const owned = char.katas || [];
+        if (!owned.length) return "_(no kata learned)_";
+        const lines = [];
+        for (const kid of owned) {
+            const k = (d.katas || []).find(x => x.id === kid);
+            const name = k ? k.name : l5r.humanizeId(kid);
+            const req = k ? `${k.ring} ${k.mastery}` : "";
+            lines.push(`**${name}** (${req})${k && k.special ? ` · ${k.special}` : ""}\n\u2003${k ? k.effect : ""}`);
+        }
+        return lines.join("\n");
+    }
+
+    // Kiho cost multiplier by character type (Brotherhood monk 1x, tattoo monk 1.5x, shugenja 2x).
+    function kihoCostMultiplier(char) {
+        const school = String(char.school || "").toLowerCase();
+        const isBrotherhood = /monk/i.test(school) || /brotherhood/i.test(school);
+        if (/shugenja/i.test(school) && !isBrotherhood) return 2;
+        if (/monk/i.test(school)) return 1;
+        return 1; // default
+    }
+
+    // Whether a character is eligible to learn a kiho (School Rank + Ring vs Mastery, or Ring only for non-monks).
+    function kihoEligible(char, kiho, d) {
+        if (!kiho) return { ok: false, reason: "Kiho not found." };
+        const ring = String(kiho.ring || "").toLowerCase();
+        const req = Number(kiho.mastery) || 0;
+        const school = String(char.school || "").toLowerCase();
+        const isBrotherhood = /brotherhood|monk/i.test(school);
+        const rv = ringValue(char, ring);
+        let total;
+        if (isBrotherhood) {
+            const schoolRank = CharacterStore.insightRank(store.insightOf(char));
+            total = schoolRank + rv;
+        } else {
+            total = rv; // shugenja/non-monks use only their Ring
+        }
+        if (total < req)
+            return { ok: false, reason: `Requires ${ring.charAt(0).toUpperCase() + ring.slice(1)} ${req}${isBrotherhood ? " (School Rank + Ring)" : ""}; you have ${total}.` };
+        return { ok: true, reason: "" };
+    }
+
+    // Actual XP cost to learn a kiho (Mastery x multiplier).
+    function kihoCost(char, kiho) {
+        const mult = kihoCostMultiplier(char);
+        return Math.round((Number(kiho && kiho.mastery) || 0) * mult);
+    }
+
+    // Render a character's kiho list.
+    function kihoSheet(char, d) {
+        const owned = char.kiho || [];
+        if (!owned.length) return "_(no kiho learned)_";
+        const lines = [];
+        for (const kid of owned) {
+            const k = (d.kiho || []).find(x => x.id === kid);
+            const name = k ? k.name : l5r.humanizeId(kid);
+            const req = k ? `${k.ring} ${k.mastery}` : "";
+            lines.push(`**${name}** (${req}, ${k ? k.type : ""})${k && k.atemi ? " · atemi" : ""}\n\u2003${k ? k.effect : ""}`);
+        }
+        return lines.join("\n");
+    }
+
+    // Available spells for a character, filtered by their school's element allowance
+    // (affinity/deficiency). If the school has no spell data, return all non-maho spells.
+    function spellsForSchool(char, d) {
+        const schoolId = (d.schools || []).find(s => s.id === char.schoolId || s.name === char.school) || null;
+        const allowed = new Set();
+        const specialTags = new Set();
+        if (schoolId) {
+            for (const sp of (schoolId.spells || [])) allowed.add(sp.element || "any");
+            for (const pc of (schoolId.spellsPC || [])) allowed.add(pc.element || "any");
+            for (const t of (schoolId.spellTags || [])) specialTags.add(t);
+        }
+        let all = (d.spells || []).filter(s => !/^\[MAHO\]/i.test(s.name || ""));
+        // Maho is available to everyone except Naga and Nezumi (they are immune to
+        // the Taint and cannot cast maho).
+        const race = String(char.clan || "").toLowerCase();
+        if (race === "naga" || race === "nezumi") {
+            all = all.filter(s => !/^\[MAHO\]/i.test(s.name || ""));
+        }
+        // If the school specifies special tags (e.g. dragon), restrict to those categories.
+        if (specialTags.size) {
+            all = all.filter(s => (s.tags || []).some(t => specialTags.has(t)));
+        }
+        if (!allowed.size && !specialTags.size) return all;
+        if (allowed.has("any")) return all;
+        return all.filter(s => allowed.has(String(s.element).toLowerCase()));
+    }
+
+    // XP cost to memorize a spell (Mastery Level).
+    function spellCost(spell) {
+        return Math.max(1, Number(spell && spell.mastery) || 1);
+    }
+
+    // Render a character's spell list.
+    function spellSheet(char, d) {
+        const owned = char.spells || [];
+        if (!owned.length) return "_(no spells known)_";
+        const lines = [];
+        for (const sp of owned) {
+            const name = (sp && sp.spell) || "";
+            const def = (d.spells || []).find(x => x.name === name || x.id === (sp && sp.id));
+            const element = def ? def.element : (sp && sp.element);
+            const mastery = def ? def.mastery : (sp && sp.rank);
+            lines.push(`**${name}**${element ? ` (${element}, Mastery ${mastery || "?"})` : ""}`);
+        }
+        return lines.join("\n");
+    }
+
+    // A character's Affinity/Deficiency (from their shugenja school).
+    function affinityDeficiencyFor(char, d) {
+        const magic = l5r.schoolMagic(d, char.schoolId, char.school);
+        return magic || null;
+    }
+
+    // Extract the character id from a namespaced custom id like "ch:edit:<charId>" (index 2).
+    function charIdOf(id) {
+        return String(id || "").split(":")[2];
+    }
+
+    // Resolve ownership for a charId; on failure edits the reply and returns null.
+    async function resolveFor(interaction, userId, id) {
+        const charId = typeof id === "object" ? (id.charId || "") : charIdOf(id);
+        const r = resolveChar(userId, charId);
+        if (!r.ok) {
+            try { await interaction.editReply({ content: r.reason }); } catch {}
+            return null;
+        }
+        return { ...r, charId };
+    }
+
+    // --- Generic list-picker helpers (skills/merits/kata/kiho/spells/namemagic/sticks) ---
+
+    // Render a select menu of available items not yet owned.
+    function availableMenu(avail, pickId, placeholder, labelFor) {
+        const menu = new StringSelectMenuBuilder()
+            .setCustomId(pickId)
+            .setPlaceholder(placeholder)
+            .addOptions(avail.map(x => ({ value: String(x.id), label: labelFor(x).slice(0, 100) })));
+        return new ActionRowBuilder().addComponents(menu);
+    }
+
+    // Render the "add" picker for an asset manager (list not yet owned) and reply.
+    async function renderAddMenu(interaction, r, d, cfg, pickId, placeholder, labelFor) {
+        const owned = new Set((r.character[cfg.ownedField] || []));
+        const avail = (d[cfg.listField] || []).filter(x => !owned.has(x.id)).slice(0, 25);
+        if (!avail.length) {
+            await editPanel(interaction, interaction.user && interaction.user.id, { content: `No ${cfg.label.toLowerCase()}s available to add (you may have them all).` });
+            return false;
+        }
+        await editPanel(interaction, interaction.user && interaction.user.id, { content: placeholder, components: [availableMenu(avail, pickId, placeholder, labelFor)] });
+        return true;
+    }
+
+    // Apply an add: push the picked id into the owned field, optionally spend XP, re-render.
+    async function applyAddItem(interaction, userId, r, charId, d, cfg) {
+        const owned = r.character[cfg.ownedField] || (cfg.ownedIsMap ? {} : []);
+        const item = (d[cfg.listField] || []).find(x => x.id === (interaction.values && interaction.values[0]));
+        const idv = interaction.values && interaction.values[0];
+        if (!item && !cfg.allowUnknown) {
+            await editPanel(interaction, userId, { content: `${cfg.label} not found.` });
+            return null;
+        }
+        const cost = cfg.costFn ? cfg.costFn(r.character, item) : 0;
+        if (cost > store.xpOf(r.character)) {
+            await editPanel(interaction, userId, { content: `Not enough XP to learn this ${cfg.label.toLowerCase()} (${cost} XP needed).` });
+            return null;
+        }
+        let next;
+        if (cfg.ownedIsMap) {
+            next = { ...owned, [idv]: cfg.makeEntry ? cfg.makeEntry(idv, item) : { rank: 1, emphasis: null } };
+        } else if (cfg.addEntry) {
+            next = owned.slice();
+            if (!next.some((x) => cfg.entryKey(x) === (cfg.entryId ? cfg.entryId(idv, item) : idv))) next.push(cfg.addEntry(idv, item));
+        } else {
+            next = owned.slice();
+            if (!next.includes(idv)) next.push(idv);
+        }
+        try {
+            let updated = store.update(r.userId, charId, { [cfg.ownedField]: next });
+            if (cost) updated = store.spendXp(r.userId, charId, cost);
+            await editPanel(interaction, userId, {
+                embeds: [new EmbedBuilder()
+                    .setColor(0x7a1f1f)
+                    .setTitle(`${updated.name} — ${cfg.title}`)
+                    .setDescription(`✅ Gained **${item ? item.name : idv}**${cost ? ` for ${cost} XP` : ""}.\n\n${cfg.sheet(updated, d)}`)],
+                components: rowAfterEdit(charId, updated),
+            });
+            return updated;
+        } catch (err) {
+            await editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+            return null;
+        }
+    }
+
+    // Apply a remove: filter out the picked id from the owned field, re-render.
+    async function applyRemoveItem(interaction, userId, r, charId, d, cfg) {
+        const idv = interaction.values && interaction.values[0];
+        let next;
+        if (cfg.ownedIsMap) {
+            next = { ...(r.character[cfg.ownedField] || {}) };
+            delete next[idv];
+        } else {
+            next = (r.character[cfg.ownedField] || []).filter(x => x !== idv);
+        }
+        try {
+            const updated = store.update(r.userId, charId, { [cfg.ownedField]: next });
+            await editPanel(interaction, userId, {
+                embeds: [new EmbedBuilder()
+                    .setColor(0x7a1f1f)
+                    .setTitle(`${updated.name} — ${cfg.title}`)
+                    .setDescription(cfg.sheet(updated, d))],
+                components: rowAfterEdit(charId, updated),
+            });
+            return updated;
+        } catch (err) {
+            await editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+            return null;
+        }
+    }
+
+    // --- Asset-manager configs (listField, ownedField, sheet, cost) ---
+    const listCfg = {
+        merits: { listField: "merits", ownedField: "merits", title: "Merits", label: "Advantage", sheet: (c, d) => charSheet(c), titleFor: (n) => `${n} — Merits`, desc: (n) => `Gained ${n}.` },
+        flaws: { listField: "flaws", ownedField: "flaws", title: "Flaws", label: "Disadvantage", sheet: (c, d) => charSheet(c) },
+        katas: { listField: "katas", ownedField: "katas", title: "Kata", label: "Kata", sheet: kataSheet, costFn: (c, k) => Math.max(0, Number(k && k.mastery) || 0) },
+        kiho: { listField: "kiho", ownedField: "kiho", title: "Kiho", label: "Kiho", sheet: kihoSheet, costFn: (c, k) => kihoCost(c, k) },
+        spells: { listField: "spells", ownedField: "spells", title: "Spells", label: "Spell", sheet: spellSheet, costFn: (c, s) => spellCost(s), addEntry: (idv, item) => ({ spell: item ? item.name : idv, element: item ? item.element : null, rank: item ? item.mastery : 1, id: idv }), entryKey: (x) => x.spell },
+        namemagic: { listField: "nameMagic", ownedField: "nameMagic", title: "Name Magic", label: "Name Magic spell", sheet: nameMagicSheet, costFn: (c, s) => Math.max(1, Number(s && s.mastery) || 1) },
+        sticks: { listField: "memorySticks", ownedField: "memorySticks", title: "Memory Sticks", label: "Memory Stick", sheet: stickSheet, costFn: (c, s) => 0 },
+        skills: { listField: "skills", ownedField: "skills", title: "Skills", label: "Skill", sheet: skillsSheet, ownedIsMap: true },
+    };
+
+    // Effective School Rank for casting a given element (affinity +1, deficiency -1, min 1).
+    function effectiveSchoolRankFor(char, d, element) {
+        const schoolRank = CharacterStore.insightRank(store.insightOf(char));
+        const m = affinityDeficiencyFor(char, d);
+        let eff = schoolRank;
+        if (m) {
+            if (m.affinity === element) eff += 1;
+            if (m.deficiency === element) eff = Math.max(1, eff - 1);
+        }
+        return eff;
+    }
+
+    // Spell slots per day: Ring per element, plus Void bonus slots usable in any element.
+    function spellSlotsFor(char, d) {
+        const rings = store.ringsOf(char);
+        const slots = {
+            air: rings.air || 0, earth: rings.earth || 0,
+            fire: rings.fire || 0, water: rings.water || 0,
+            void: rings.void || 0,
+        };
+        return slots;
+    }
+
+    // --- Advancement / Paths (Insight Rank promotion) ---
+
+    // The current school rank of a character = Insight Rank.
+    function schoolRankOf(char) {
+        return CharacterStore.insightRank(store.insightOf(char));
+    }
+
+    // A path's rank: alternate paths replace the tech at its tech rank;
+    // advanced schools are entered at a rank (techs[0].rank or the school rank).
+    function pathRank(path) {
+        if (!path) return 99;
+        const t = (path.techs || [])[0];
+        if (t && t.rank) return Number(t.rank);
+        return 99;
+    }
+
+    // Alternate paths the character could take (same clan, not already taken,
+    // rank matches current insight rank).
+    function alternatePathsFor(char, d) {
+        const clan = String(char.clanId || char.clan || "").toLowerCase();
+        const rank = schoolRankOf(char);
+        const taken = new Set(char.paths || []);
+        return (d.schools || []).filter(s =>
+            s.basic === false
+            && (s.tags || []).includes("alternate")
+            && (s.clanid === clan)
+            && !taken.has(s.id)
+            && pathRank(s) === rank
+        );
+    }
+
+    // Advanced schools the character could enter (same clan, not already taken,
+    // rank >= current insight rank).
+    function advancedSchoolsFor(char, d) {
+        const clan = String(char.clanId || char.clan || "").toLowerCase();
+        const rank = schoolRankOf(char);
+        const taken = new Set(char.paths || []);
+        return (d.schools || []).filter(s =>
+            s.basic === false
+            && (s.tags || []).includes("advanced")
+            && (s.clanid === clan)
+            && !taken.has(s.id)
+            && rank >= pathRank(s)
+        );
+    }
+
+    // Render a compact paths summary for the sheet.
+    function pathsSummary(char, d) {
+        const taken = char.paths || [];
+        if (!taken.length) return "";
+        const lines = [];
+        for (const pid of taken) {
+            const p = (d.schools || []).find(x => x.id === pid);
+            lines.push(p ? `${p.name} (${(p.tags||[]).includes("advanced") ? "Advanced" : "Path"})` : pid);
+        }
+        return lines.join("\n");
+    }
+
+    // Render a compact Affinity/Deficiency + spell-slot line for the sheet.
+    function magicInfo(char, d) {
+        const m = affinityDeficiencyFor(char, d);
+        const slots = spellSlotsFor(char, d);
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        const lines = [];
+        if (m) lines.push(`**Affinity:** ${cap(m.affinity)} · **Deficiency:** ${cap(m.deficiency)}`);
+        lines.push(`**Spell slots:** Air ${slots.air} · Earth ${slots.earth} · Fire ${slots.fire} · Water ${slots.water} · Void ${slots.void}`);
+        return lines.join("\n");
+    }
+
+    // Whether a character is a Nezumi Shaman (uses Name Magic).
+    function isNezumiShaman(char) {
+        return /nezumi.*shaman/i.test(String(char.school || ""));
+    }
+
+    // Whether a character is a Nezumi Rememberer (uses Memory Sticks).
+    function isNezumiRememberer(char) {
+        return /nezumi.*rememberer/i.test(String(char.school || ""));
+    }
+
+    // Max active Memory Sticks a Rememberer can have = Name Ring + Rememberer School Rank.
+    function stickMaxFor(char) {
+        const name = ringValue(char, "void"); // Nezumi use Name in place of Void
+        const schoolRank = CharacterStore.insightRank(store.insightOf(char));
+        return name + schoolRank;
+    }
+
+    // Render a Rememberer's Memory Sticks.
+    function stickSheet(char, d) {
+        const owned = char.memorySticks || [];
+        if (!owned.length) return `_(no Memory Sticks — you can have up to ${stickMaxFor(char)} active)_`;
+        const lines = [];
+        for (const sid of owned) {
+            const s = (d.memorySticks || []).find(x => x.id === sid);
+            const name = s ? s.name : l5r.humanizeId(sid);
+            const mast = s ? s.mastery : "?";
+            lines.push(`**${name}** (Mastery ${mast}, TN ${s ? s.tn : "?"})\n\u2003${s ? s.effect : ""}`);
+        }
+        return lines.join("\n");
+    }
+
+    // Max Name Magic spells a Nezumi Shaman can know = 4 x School Rank.
+    function nameMagicMaxFor(char) {
+        const schoolRank = CharacterStore.insightRank(store.insightOf(char));
+        return 4 * schoolRank;
+    }
+
+    // Render a Nezumi Shaman's known Name Magic spells.
+    function nameMagicSheet(char, d) {
+        const owned = char.nameMagic || [];
+        if (!owned.length) return `_(no Name Magic spells known — learn up to ${nameMagicMaxFor(char)} total)_`;
+        const lines = [];
+        for (const kid of owned) {
+            const k = (d.nameMagic || []).find(x => x.id === kid);
+            const name = k ? k.name : l5r.humanizeId(kid);
+            const mast = k ? k.mastery : "?";
+            lines.push(`**${name}** (Name ${mast})\n\u2003${k ? k.effect : ""}`);
+        }
+        return lines.join("\n");
+    }
+
+    // Render a character's skills with rank, emphasis, and mastery abilities.
+    function skillsSheet(char, d) {
+        const lines = [];
+        const entries = Object.entries(char.skills || {})
+            .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+        if (!entries.length) {
+            lines.push("_(no skills)_");
+        }
+        for (const [sid, spec] of entries) {
+            const def = (d.skills || []).find(x => x.id === sid);
+            const name = def ? def.name : l5r.humanizeId(sid);
+            const rank = (spec && spec.rank) || 0;
+            const emph = spec && spec.emphasis;
+            const trait = def ? ` (${def.trait})` : "";
+            lines.push(`**${name}${emph ? ` (${emph})` : ""}** ${rank}${trait}`);
+            const mast = masteryFor(def, rank);
+            for (const [mr, mtxt] of mast)
+                lines.push(`\u2003• Rank ${mr}: ${mtxt}`);
+        }
+        return lines.join("\n");
+    }
+
+    // Compute the mastery abilities a skill rank qualifies for (ranks 3/5/7/10).
+    function masteryFor(skill, rank) {
+        const m = (skill && skill.mastery) || {};
+        const hits = [];
+        for (const [r, text] of Object.entries(m)) {
+            const rn = Number(r);
+            if (rn === 10 && rank >= 10) hits.push([rn, text]);
+            else if (rn <= rank) hits.push([rn, text]);
+        }
+        return hits.sort((a, b) => a[0] - b[0]);
+    }
+
+    // Build the sheet action rows (Edit / Skills / Merits / Advance / Delete / Close).
+    function rowAfterEdit(charId, char) {
+        const r1 = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`${NS}:edit:${charId}`).setLabel("Edit").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId(`${NS}:skills:${charId}`).setLabel("Skills").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`${NS}:assets:${charId}`).setLabel("Advantages/Disadvantages").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`${NS}:katas:${charId}`).setLabel("Kata").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`${NS}:kiho:${charId}`).setLabel("Kiho").setStyle(ButtonStyle.Secondary)
+        );
+        const r2 = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`${NS}:spells:${charId}`).setLabel("Spells").setStyle(ButtonStyle.Secondary),
+            ...(isNezumiShaman(char)
+                ? [new ButtonBuilder().setCustomId(`${NS}:namemagic:${charId}`).setLabel("Name Magic").setStyle(ButtonStyle.Secondary)]
+                : []),
+            ...(isNezumiRememberer(char)
+                ? [new ButtonBuilder().setCustomId(`${NS}:sticks:${charId}`).setLabel("Memory Sticks").setStyle(ButtonStyle.Secondary)]
+                : []),
+            new ButtonBuilder().setCustomId(`${NS}:promote:${charId}`).setLabel("Promote").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`${NS}:xp:${charId}`).setLabel("Advance (XP)").setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`${NS}:delete:${charId}`).setLabel("Delete").setStyle(ButtonStyle.Danger),
+            new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+        );
+        return [r1, r2];
+    }
+
+    // Build the skill edit modal (rank + emphasis).
+    function skillEditModal(charId, sid, spec) {
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:skills:editModal:${charId}:${sid}`)
+            .setTitle("Edit Skill");
+        modal.addComponents(new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+                .setCustomId(`${NS}:skills:rank`).setLabel("Rank (0-10)").setValue(String((spec && spec.rank) || 1))
+                .setStyle(TextInputStyle.Short).setRequired(true)
+        ));
+        modal.addComponents(new ActionRowBuilder().addComponents(
+            new TextInputBuilder()
+                .setCustomId(`${NS}:skills:emphasis`).setLabel("Emphasis (or leave blank)").setValue((spec && spec.emphasis) || "")
+                .setStyle(TextInputStyle.Short).setRequired(false)
+        ));
+        return modal;
+    }
+
+    function editModal(char) {
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:edit:${char.id}`)
+            .setTitle(`Edit ${char.name} — Stats`);
+        const inputs = [
+            { id: `${NS}:edit:attrs`, label: "Attributes (e.g. sta 4 wil 3 ref 2)", value: "", style: TextInputStyle.Paragraph },
+            { id: `${NS}:edit:honor`, label: "Honor", value: String(char.honor ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:glory`, label: "Glory", value: String(char.glory ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:infamy`, label: "Infamy", value: String(char.infamy ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:taint`, label: "Taint", value: String(char.taint ?? 0), style: TextInputStyle.Short },
+        ];
+        for (const i of inputs) {
+            modal.addComponents(new ActionRowBuilder().addComponents(
+                new TextInputBuilder()
+                    .setCustomId(i.id).setLabel(i.label).setValue(i.value)
+                    .setStyle(i.style).setRequired(false)
+            ));
+        }
+        return modal;
+    }
+
+    // Second edit modal: wounds and money.
+    function editDetailsModal(char) {
+        const m = char.money || {};
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:editdetails:${char.id}`)
+            .setTitle(`Edit ${char.name} — Wounds & Money`);
+        const inputs = [
+            { id: `${NS}:edit:wounds`, label: "Wounds taken", value: String(char.wounds ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:woundsHealed`, label: "Wounds healed", value: String(char.woundsHealed ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:money`, label: "koku:bu:zeni:fu", value: `${m.koku ?? 0}:${m.bu ?? 0}:${m.zeni ?? 0}:${m.fu ?? 0}`, style: TextInputStyle.Short },
+        ];
+        for (const i of inputs) {
+            modal.addComponents(new ActionRowBuilder().addComponents(
+                new TextInputBuilder()
+                    .setCustomId(i.id).setLabel(i.label).setValue(i.value)
+                    .setStyle(i.style).setRequired(false)
+            ));
+        }
+        return modal;
+    }
+
+    // Build the XP advancement modal.
+    function xpModal(char) {
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:xp:${char.id}`)
+            .setTitle(`Advance ${char.name} (XP: ${store.xpOf(char)})`);
+        const inputs = [
+            { id: `${NS}:xp:trait`, label: "Trait (e.g. agility 3 or void 3)", value: "", style: TextInputStyle.Short },
+            { id: `${NS}:xp:skill`, label: "Skill (skillname newrank, e.g. kenjutsu 2)", value: "", style: TextInputStyle.Short },
+        ];
+        for (const i of inputs) {
+            modal.addComponents(new ActionRowBuilder().addComponents(
+                new TextInputBuilder()
+                    .setCustomId(i.id).setLabel(i.label).setValue(i.value)
+                    .setStyle(i.style).setRequired(false)
+            ));
+        }
+        return modal;
+    }
+
+    // XP modal during character creation (uses the pending state's 40 XP).
+    function creationXpModal(st) {
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:post:xp:submit`)
+            .setTitle(`Spend XP for ${st.name || "new character"} (XP: 40)`);
+        const inputs = [
+            { id: `${NS}:xp:trait`, label: "Trait (e.g. agility 3 or void 3)", value: "", style: TextInputStyle.Short },
+            { id: `${NS}:xp:skill`, label: "Skill (skillname newrank, e.g. kenjutsu 2)", value: "", style: TextInputStyle.Short },
+        ];
+        for (const i of inputs) {
+            modal.addComponents(new ActionRowBuilder().addComponents(
+                new TextInputBuilder()
+                    .setCustomId(i.id).setLabel(i.label).setValue(i.value)
+                    .setStyle(i.style).setRequired(false)
+            ));
+        }
+        return modal;
+    }
+
+    // Parse the traits XP input (e.g. "agility 3, void 3").
+    function xpParseTraits(raw) {
+        const text = String(raw || "").trim().toLowerCase();
+        const out = [];
+        for (const part of text.split(/[,\n;]/)) {
+            const m = part.match(/^\s*(\w+)\s+(\d+)\s*$/);
+            if (!m) continue;
+            const key = m[1];
+            const alias = ATTR_ALIASES[key];
+            if (!alias) continue;
+            out.push({ attr: alias, rank: Number(m[2]) });
+        }
+        return out;
+    }
+
+    // Parse the skill XP input (e.g. "kenjutsu 2").
+    function xpParseSkill(raw, data) {
+        const text = String(raw || "").trim().toLowerCase();
+        const m = text.match(/^(.+?)\s+(\d+)\s*$/);
+        if (!m) return null;
+        const skillToken = m[1].trim();
+        const def = skillIdForToken(data, skillToken);
+        if (!def) return { error: `Skill "${skillToken}" not found.` };
+        return { skillId: def.id, rank: Number(m[2]) };
+    }
+
+function parseAttrs(raw) {
+        const tokens = String(raw || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const patch = {};
+        let voidPatch;
+        for (let i = 0; i < tokens.length; i++) {
+            const key = tokens[i];
+            const attr = ATTR_ALIASES[key];
+            if (!attr) continue;
+            const n = Number(tokens[i + 1]);
+            if (!Number.isInteger(n) || n < 0 || n > 10)
+                return { ok: false, error: `Value for ${key} must be an integer 0-10.` };
+            if (attr === "void") voidPatch = n;
+            else patch[attr] = n;
+            i++;
+        }
+        return { ok: true, patch: Object.keys(patch).length ? patch : undefined, voidPatch };
     }
 
     const characterHelpTopic = `__Character Sheet__
-Function: create and manage your L5R characters (clan, family, school, stats, skills).
+Function: create and manage your L5R characters (clan, family, school, stats, skills, magic).
 Form: \`${prefix}character\`
 Commands:
-\t\`${prefix}character\` - show your roster and start a new character
-Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at any step. Editing/deleting existing characters is a separate (3A) task.`;
+	\`${prefix}character\` - show your roster and start a new character.
+	\`${prefix}character\` → **Set Active** - choose your default character.
+	\`${prefix}character\` → **Manage** - open a sheet with these buttons:
+	\u2003• **Edit** - change attributes, insight, honor/glory, wounds, money (incl. fu).
+	\u2003• **Skills** - add/edit/remove skills; shows mastery abilities.
+	\u2003• **Advantages/Disadvantages** - add/remove advantages & disadvantages.
+	\u2003• **Kata** - learn/remove kata (costs XP = mastery; checks ring + school).
+	\u2003• **Kiho** - learn/remove kiho (costs XP = mastery; checks school rank + ring).
+	\u2003• **Spells** - add/remove spells (memorizing costs XP = mastery).
+	\u2003• **Name Magic** (Nezumi Shaman) - learn/remove Name Magic spells.
+	\u2003• **Memory Sticks** (Nezumi Rememberer) - create/remove Memory Sticks.
+	\u2003• **Advance (XP)** - spend XP to raise traits/skills.
+	\u2003• **Delete** - remove a character (with confirmation).
+	\u2003• **Close** - dismiss the panel.
+	\`${prefix}xpgrant <Name> <Amount> [player|@user]\` - award XP to a character (admin/boss only); mention a user to register the character to them.
+	\`${prefix}char:<Name>:<Skill>\` - roll a skill for a character (omit Name for your active character).
+Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → School → skills/spells; cancel at any step.`;
 
     robot.registerHelpTopic(/\bcharacter\b/i, characterHelpTopic);
 
@@ -381,11 +1223,12 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 }
 
                 const chars = store.list(userId);
+                const activeId = store.getActive(userId);
                 const embed = new EmbedBuilder()
                     .setColor(0x7a1f1f)
                     .setTitle(`${message.author.username}'s Characters (${chars.length}/${MAX_CHARACTERS_PER_USER})`);
                 embed.setDescription(chars.length
-                    ? chars.map(c => `**${c.name}** - ${c.clan || "?"} / ${c.family || "—"} / ${c.school || "—"}`).join("\n")
+                    ? chars.map(c => `**${c.id === activeId ? "★ " : ""}${c.name}** - ${c.clan || "?"} / ${c.family || "—"} / ${c.school || "—"}`).join("\n")
                     : "You have no characters yet.");
 
                 const row = new ActionRowBuilder().addComponents(
@@ -394,13 +1237,24 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                         .setLabel("New Character")
                         .setStyle(ButtonStyle.Primary),
                     new ButtonBuilder()
+                        .setCustomId(`${NS}:manage`)
+                        .setLabel("Manage")
+                        .setStyle(ButtonStyle.Secondary)
+                        .setDisabled(chars.length === 0),
+                    new ButtonBuilder()
+                        .setCustomId(`${NS}:active`)
+                        .setLabel(chars.length ? "Set Active" : "Set Active")
+                        .setStyle(ButtonStyle.Secondary)
+                        .setDisabled(chars.length === 0),
+                    new ButtonBuilder()
                         .setCustomId(`${NS}:close`)
                         .setLabel("Close")
                         .setStyle(ButtonStyle.Secondary)
                 );
                 if (pending.has(userId)) row.addComponents(cancelButton());
 
-                await message.reply({ embeds: [embed], components: [row], ephemeral: true });
+                const sent = await message.reply({ embeds: [embed], components: [row], ephemeral: true });
+                panelMessages.set(String(userId), { msg: sent, name: message.author.username });
             } catch (err) {
                 console.error("Error in character command:", err);
                 await message.reply("Something went wrong processing that character command.").catch(() => {});
@@ -419,13 +1273,683 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 if (id === `${NS}:new`) {
                     const d = data();
                     if (!d.ok) {
-                        await interaction.deferReply({ ephemeral: true });
-                        await interaction.editReply({ content: dataNotice() });
+                        await interaction.deferUpdate();
+                        await editPanel(interaction, userId, { content: dataNotice() });
                         return;
                     }
                     clearPending(userId);
                     pending.set(userId, { step: "name", page: 1 });
                     await interaction.showModal(nameModal());
+                    return;
+                }
+
+                // Roll on the clan's Heritage table.
+                if (id === `${NS}:heritage:roll` || id === `${NS}:heritage:skip`) {
+                    await interaction.deferUpdate();
+                    const st = getState(userId);
+                    if (!st || st.step !== "heritage") {
+                        editPanel(interaction, userId, { content: "No heritage selection is in progress." });
+                        return;
+                    }
+                    const d = data();
+                    if (!d.ok) {
+                        clearPending(userId);
+                        editPanel(interaction, userId, { content: dataNotice() });
+                        return;
+                    }
+                    if (id === `${NS}:heritage:roll`) {
+                        const roll = l5r.rollHeritage(d, st.clanId);
+                        if (!roll.ok) {
+                            editPanel(interaction, userId, { content: roll.error });
+                            return;
+                        }
+                        st.heritage = roll;
+                        const desc = (l5r.clanFor(d, st.clanId) || {}).description;
+                        // Publicly print the heritage roll result to the channel.
+                        try {
+                            if (interaction.channel && interaction.channel.send) {
+                                await interaction.channel.send(new EmbedBuilder()
+                                    .setColor(0x7a1f1f)
+                                    .setTitle(`${st.name} — ${st.clanName} Heritage (roll ${roll.init} / ${roll.result})`)
+                                    .setDescription(`**${roll.subtable}**\n${roll.text}`));
+                            }
+                        } catch (err) {
+                            console.error("Failed to post heritage roll to channel:", err);
+                        }
+                        editPanel(interaction, userId, {
+                            embeds: [new EmbedBuilder()
+                                .setColor(0x7a1f1f)
+                                .setTitle(`${st.clanName} Heritage (roll ${roll.init}, ${roll.result})`)
+                                .setDescription(`**${roll.subtable}**\n${roll.text}\n\n_${desc || ""}_`)] ,
+                            components: [new ActionRowBuilder().addComponents(
+                                new ButtonBuilder().setCustomId(`${NS}:heritage:keep`).setLabel("Continue").setStyle(ButtonStyle.Success),
+                                cancelButton()
+                            )],
+                        });
+                        return;
+                    }
+                    // Skip heritage.
+                    continueAfterHeritage(interaction, userId, st, d);
+                    return;
+                }
+
+                // Keep the heritage result and continue.
+                if (id === `${NS}:heritage:keep`) {
+                    await interaction.deferUpdate();
+                    const st = getState(userId);
+                    if (!st || st.step !== "heritage") {
+                        editPanel(interaction, userId, { content: "No heritage selection is in progress." });
+                        return;
+                    }
+                    const d = data();
+                    if (!d.ok) {
+                        clearPending(userId);
+                        editPanel(interaction, userId, { content: dataNotice() });
+                        return;
+                    }
+                    continueAfterHeritage(interaction, userId, st, d);
+                    return;
+                }
+
+                // Choose which character is the user's active/default character.
+                if (id === `${NS}:active`) {
+                    await interaction.deferUpdate();
+                    const chars = store.list(userId);
+                    const activeId = store.getActive(userId);
+                    if (chars.length === 0) {
+                        await editPanel(interaction, userId, { content: "You have no characters to set as active yet." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:active:pick`)
+                        .setPlaceholder(activeId ? "Pick the active character…" : "Pick an active character…")
+                        .addOptions(chars.map(c => ({
+                            value: String(c.id),
+                            label: c.id === activeId ? `★ ${c.name}` : c.name,
+                            description: c.clan ? `${c.clan} / ${c.school || "—"}` : undefined,
+                        })));
+                    const row = new ActionRowBuilder().addComponents(menu);
+                    await editPanel(interaction, userId, {
+                        content: `Pick which character will be your **active** character. Roll it with \`${prefix}char:<Name>:<Skill>\`.`,
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Manage: pick a character to view/edit/delete.
+                if (id === `${NS}:manage`) {
+                    await interaction.deferUpdate();
+                    const chars = store.list(userId);
+                    if (chars.length === 0) {
+                        editPanel(interaction, userId, { content: "You have no characters to manage yet." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:manage:pick`)
+                        .setPlaceholder("Pick a character…")
+                        .addOptions(chars.map(c => ({
+                            value: String(c.id),
+                            label: c.name,
+                            description: c.clan ? `${c.clan} / ${c.school || "—"}` : undefined,
+                        })));
+                    await editPanel(interaction, userId, {
+                        content: "Pick a character to view its sheet, edit it, or delete it.",
+                        components: [new ActionRowBuilder().addComponents(menu)],
+                    });
+                    return;
+                }
+
+                // Open the edit modal (must be the first reply).
+                if (id.startsWith(`${NS}:edit:`)) {
+                    const charId = charIdOf(id);
+                    const r = resolveChar(userId, charId);
+                    if (!r.ok) {
+                        await interaction.reply({ content: r.reason, ephemeral: true });
+                        return;
+                    }
+                    await interaction.showModal(editModal(r.character));
+                    return;
+                }
+
+                // Open the XP advancement modal (must be the first reply).
+                if (id.startsWith(`${NS}:xp:`)) {
+                    const charId = charIdOf(id);
+                    const r = resolveChar(userId, charId);
+                    if (!r.ok) {
+                        await interaction.reply({ content: r.reason, ephemeral: true });
+                        return;
+                    }
+                    await interaction.showModal(xpModal(r.character));
+                    return;
+                }
+
+                // Advancement: show available alternate paths and advanced schools.
+                if (id.startsWith(`${NS}:promote:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const rank = schoolRankOf(r.character);
+                    const alts = alternatePathsFor(r.character, d);
+                    const advs = advancedSchoolsFor(r.character, d);
+                    if (!alts.length && !advs.length) {
+                        await editPanel(interaction, userId, { content: `No alternate paths or advanced schools are available for **${r.character.school || r.character.clan || "?"}** at Insight Rank ${rank}.` });
+                        return;
+                    }
+                    const options = [
+                        ...alts.map(p => ({ value: `alt:${p.id}`, label: `[Path] ${p.name} (R${pathRank(p)}) — ${p.techs[0] ? p.techs[0].name : ""}`.slice(0, 100) })),
+                        ...advs.map(p => ({ value: `adv:${p.id}`, label: `[Advanced] ${p.name} — ${p.techs[0] ? p.techs[0].name : ""}`.slice(0, 100) })),
+                    ].slice(0, 25);
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:promote:pick:${charId}`)
+                        .setPlaceholder("Choose advancement…")
+                        .addOptions(options);
+                    await editPanel(interaction, userId, {
+                        content: `**${r.character.name}** — Insight Rank ${rank}\nChoose an alternate path (replaces this rank's technique) or an advanced school to enter.`,
+                        components: [new ActionRowBuilder().addComponents(menu)],
+                    });
+                    return;
+                }
+
+                // Manage a character's skills (view / add / edit rank+emphasis).
+                if (id.startsWith(`${NS}:skills:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const owned = Object.keys(c.skills || {});
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:skills:add:${charId}`).setLabel("+ Add Skill").setStyle(ButtonStyle.Primary).setDisabled(owned.length >= 25),
+                        new ButtonBuilder().setCustomId(`${NS}:skills:edit:${charId}`).setLabel("Edit/Remove").setStyle(ButtonStyle.Secondary).setDisabled(owned.length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Skills`)
+                            .setDescription(skillsSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick a skill to add.
+                if (id.startsWith(`${NS}:skills:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = new Set(Object.keys(r.character.skills || {}));
+                    const avail = (d.skills || []).filter(s => !owned.has(s.id)).slice(0, 25);
+                    if (!avail.length) {
+                        await editPanel(interaction, userId, { content: "No more skills available to add (all learned)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:skills:pickAdd:${charId}`)
+                        .setPlaceholder("Pick a skill to add…")
+                        .addOptions(avail.map(s => ({ value: String(s.id), label: `${s.name} (${s.type}, ${s.trait})`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: "**Add Skill** — pick one to add at Rank 1.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned skill to edit (rank / emphasis / remove).
+                if (id.startsWith(`${NS}:skills:edit:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = Object.entries(r.character.skills || {});
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:skills:pickEdit:${charId}`)
+                        .setPlaceholder("Pick a skill to edit…")
+                        .addOptions(owned.slice(0, 25).map(([sid, spec]) => {
+                            const def = (d.skills || []).find(x => x.id === sid);
+                            const name = def ? def.name : l5r.humanizeId(sid);
+                            return { value: String(sid), label: `${name} ${spec.rank}${spec.emphasis ? ` (${spec.emphasis})` : ""}`.slice(0, 100) };
+                        }));
+                    await editPanel(interaction, userId, { content: "**Edit Skill** — pick one to change its rank/emphasis or remove it.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage a character's kata (view / add / remove).
+                if (id.startsWith(`${NS}:katas:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:katas:add:${charId}`).setLabel("+ Add Kata").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:katas:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.katas || []).length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Kata`)
+                            .setDescription(kataSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick an eligible kata to add (costs XP = mastery level).
+                if (id.startsWith(`${NS}:katas:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = new Set(r.character.katas || []);
+                    const eligible = (d.katas || [])
+                        .filter(k => !owned.has(k.id))
+                        .filter(k => kataEligible(r.character, k, d).ok)
+                        .slice(0, 25);
+                    if (!eligible.length) {
+                        await editPanel(interaction, userId, { content: "No eligible kata to add (you may not meet the Ring/School requirements, or have learned them all)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:katas:pickAdd:${charId}`)
+                        .setPlaceholder("Pick an eligible kata…")
+                        .addOptions(eligible.map(k => ({ value: String(k.id), label: `${k.name} (${k.ring} ${k.mastery}, ${k.mastery} XP)`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: `**Add Kata** — costs XP equal to its Mastery Level (you have ${store.xpOf(r.character)} XP).`, components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned kata to remove.
+                if (id.startsWith(`${NS}:katas:remove:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:katas:pickRemove:${charId}`)
+                        .setPlaceholder("Pick a kata to remove…")
+                        .addOptions((r.character.katas || []).slice(0, 25).map(kid => {
+                            const k = (d.katas || []).find(x => x.id === kid);
+                            return { value: String(kid), label: k ? k.name : l5r.humanizeId(kid) };
+                        }));
+                    await editPanel(interaction, userId, { content: "**Remove Kata** — pick one to unlearn.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage a character's kiho (view / add / remove).
+                if (id.startsWith(`${NS}:kiho:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:kiho:add:${charId}`).setLabel("+ Add Kiho").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:kiho:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.kiho || []).length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Kiho`)
+                            .setDescription(kihoSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick an eligible kiho to add.
+                if (id.startsWith(`${NS}:kiho:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = new Set(r.character.kiho || []);
+                    const eligible = (d.kiho || [])
+                        .filter(k => !owned.has(k.id))
+                        .filter(k => kihoEligible(r.character, k, d).ok)
+                        .slice(0, 25);
+                    if (!eligible.length) {
+                        await editPanel(interaction, userId, { content: "No eligible kiho to add (you may not meet the Ring/Mastery requirement, or have learned them all)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:kiho:pickAdd:${charId}`)
+                        .setPlaceholder("Pick an eligible kiho…")
+                        .addOptions(eligible.map(k => ({ value: String(k.id), label: `${k.name} (${k.ring} ${k.mastery}, ${kihoCost(r.character, k)} XP, ${k.type})`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: `**Add Kiho** — costs XP by Mastery and character type (you have ${store.xpOf(r.character)} XP).`, components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned kiho to remove.
+                if (id.startsWith(`${NS}:kiho:remove:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:kiho:pickRemove:${charId}`)
+                        .setPlaceholder("Pick a kiho to remove…")
+                        .addOptions((r.character.kiho || []).slice(0, 25).map(kid => {
+                            const k = (d.kiho || []).find(x => x.id === kid);
+                            return { value: String(kid), label: k ? k.name : l5r.humanizeId(kid) };
+                        }));
+                    await editPanel(interaction, userId, { content: "**Remove Kiho** — pick one to unlearn.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage a character's spells (view / add / remove).
+                if (id.startsWith(`${NS}:spells:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:spells:add:${charId}`).setLabel("+ Add Spell").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:spells:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.spells || []).length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Spells`)
+                            .setDescription(spellSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick an eligible spell to add.
+                if (id.startsWith(`${NS}:spells:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = new Set((r.character.spells || []).map(s => s.spell));
+                    const avail = spellsForSchool(r.character, d)
+                        .filter(s => !owned.has(s.name))
+                        .slice(0, 25);
+                    if (!avail.length) {
+                        await editPanel(interaction, userId, { content: "No spells available to add (you may have learned them all, or your school allows none here)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:spells:pickAdd:${charId}`)
+                        .setPlaceholder("Pick a spell to add…")
+                        .addOptions(avail.map(s => ({ value: String(s.id), label: `${s.name} (${s.element} ${s.mastery}, ${spellCost(s)} XP to memorize)`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: `**Add Spell** — shugenja memorize spells by spending XP = Mastery Level (you have ${store.xpOf(r.character)} XP).`, components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned spell to remove.
+                if (id.startsWith(`${NS}:spells:remove:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:spells:pickRemove:${charId}`)
+                        .setPlaceholder("Pick a spell to remove…")
+                        .addOptions((r.character.spells || []).slice(0, 25).map(s => ({ value: String(s.spell), label: String(s.spell).slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: "**Remove Spell** — pick one to unlearn.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage a Nezumi Shaman's Name Magic spells (view / add / remove).
+                if (id.startsWith(`${NS}:namemagic:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const max = nameMagicMaxFor(c);
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:namemagic:add:${charId}`).setLabel("+ Add Spell").setStyle(ButtonStyle.Primary).setDisabled((c.nameMagic || []).length >= max),
+                        new ButtonBuilder().setCustomId(`${NS}:namemagic:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.nameMagic || []).length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Name Magic (max ${max})`)
+                            .setDescription(nameMagicSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick a Name Magic spell to add (costs XP = Mastery Level).
+                if (id.startsWith(`${NS}:namemagic:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const max = nameMagicMaxFor(r.character);
+                    const owned = new Set(r.character.nameMagic || []);
+                    const avail = (d.nameMagic || [])
+                        .filter(s => !owned.has(s.id))
+                        .filter(s => (r.character.nameMagic || []).length < max)
+                        .slice(0, 25);
+                    if (!avail.length) {
+                        await editPanel(interaction, userId, { content: "No Name Magic spells available to add (you may be at your max, or have learned them all)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:namemagic:pickAdd:${charId}`)
+                        .setPlaceholder("Pick a Name Magic spell…")
+                        .addOptions(avail.map(s => ({ value: String(s.id), label: `${s.name} (Name ${s.mastery}, ${s.mastery} XP)`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: `**Add Name Magic Spell** — costs XP = Mastery Level (you have ${store.xpOf(r.character)} XP; max ${max}).`, components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned Name Magic spell to remove.
+                if (id.startsWith(`${NS}:namemagic:remove:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:namemagic:pickRemove:${charId}`)
+                        .setPlaceholder("Pick a Name Magic spell to remove…")
+                        .addOptions((r.character.nameMagic || []).slice(0, 25).map(sid => {
+                            const s = (d.nameMagic || []).find(x => x.id === sid);
+                            return { value: String(sid), label: s ? s.name : l5r.humanizeId(sid) };
+                        }));
+                    await editPanel(interaction, userId, { content: "**Remove Name Magic Spell** — pick one to forget.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage a Nezumi Rememberer's Memory Sticks (view / add / remove).
+                if (id.startsWith(`${NS}:sticks:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const max = stickMaxFor(c);
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:sticks:add:${charId}`).setLabel("+ Add Stick").setStyle(ButtonStyle.Primary).setDisabled((c.memorySticks || []).length >= max),
+                        new ButtonBuilder().setCustomId(`${NS}:sticks:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.memorySticks || []).length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, {
+                        embeds: [new EmbedBuilder()
+                            .setColor(0x7a1f1f)
+                            .setTitle(`${c.name} — Memory Sticks (max ${max})`)
+                            .setDescription(stickSheet(c, d))],
+                        components: [row],
+                    });
+                    return;
+                }
+
+                // Pick a Memory Stick to add.
+                if (id.startsWith(`${NS}:sticks:add:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const max = stickMaxFor(r.character);
+                    const owned = new Set(r.character.memorySticks || []);
+                    const avail = (d.memorySticks || [])
+                        .filter(s => !owned.has(s.id))
+                        .filter(s => (r.character.memorySticks || []).length < max)
+                        .slice(0, 25);
+                    if (!avail.length) {
+                        await editPanel(interaction, userId, { content: "No Memory Sticks available to add (you may be at your max, or have them all)." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:sticks:pickAdd:${charId}`)
+                        .setPlaceholder("Pick a Memory Stick…")
+                        .addOptions(avail.map(s => ({ value: String(s.id), label: `${s.name} (Mastery ${s.mastery}, TN ${s.tn})`.slice(0, 100) })));
+                    await editPanel(interaction, userId, { content: `**Add Memory Stick** — a Rememberer may have up to ${max} active (Name Ring + School Rank).`, components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Pick an owned Memory Stick to remove.
+                if (id.startsWith(`${NS}:sticks:remove:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:sticks:pickRemove:${charId}`)
+                        .setPlaceholder("Pick a Memory Stick to remove…")
+                        .addOptions((r.character.memorySticks || []).slice(0, 25).map(sid => {
+                            const s = (d.memorySticks || []).find(x => x.id === sid);
+                            return { value: String(sid), label: s ? s.name : l5r.humanizeId(sid) };
+                        }));
+                    await editPanel(interaction, userId, { content: "**Remove Memory Stick** — pick one to deactivate.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Manage merits/flaws (advantages/disadvantages).
+                if (id.startsWith(`${NS}:assets:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const c = r.character;
+                    const d = data();
+                    const meritName = (i2) => { const m = (d.merits || []).find(x => x.id === i2); return m ? m.name : l5r.humanizeId(i2); };
+                    const flawName = (i2) => { const m = (d.flaws || []).find(x => x.id === i2); return m ? m.name : l5r.humanizeId(i2); };
+                    const lines = [];
+                    lines.push(`**Merits (${(c.merits || []).length}):** ${(c.merits || []).length ? c.merits.map(meritName).join(", ") : "none"}`);
+                    lines.push(`**Flaws (${(c.flaws || []).length}):** ${(c.flaws || []).length ? c.flaws.map(flawName).join(", ") : "none"}`);
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:assets:merits:${charId}`).setLabel("+ Advantage").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:assets:flaws:${charId}`).setLabel("+ Disadvantage").setStyle(ButtonStyle.Secondary),
+                        new ButtonBuilder().setCustomId(`${NS}:assets:edit:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Danger),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, { embeds: [charSheet(c)], content: `**Manage Advantages & Disadvantages**\n${lines.join("\n")}\n\n+ to add, Remove… to take one off.`, components: [row] });
+                    return;
+                }
+
+                // Show merits picker to add.
+                if (id.startsWith(`${NS}:assets:merits:`)) {
+                    const cid = id.split(":")[3];
+                    await renderAddMenu(interaction, (await resolveFor(interaction, userId, { charId: cid })), data(), listCfg.merits, `${NS}:assets:pickMerit:${cid}`, "**Add Advantage** — pick one to add.", (m) => `${m.name} (${m.type})`);
+                    return;
+                }
+
+                // Show flaws picker to add.
+                if (id.startsWith(`${NS}:assets:flaws:`)) {
+                    const cid = id.split(":")[3];
+                    await renderAddMenu(interaction, (await resolveFor(interaction, userId, { charId: cid })), data(), listCfg.flaws, `${NS}:assets:pickFlaw:${cid}`, "**Add Disadvantage** — pick one to add.", (f) => `${f.name} (${f.type})`);
+                    return;
+                }
+
+                // Show current merits+flaws picker to remove.
+                if (id.startsWith(`${NS}:assets:edit:`)) {
+                    await interaction.deferUpdate();
+                    const charId = id.split(":")[3];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const d = data();
+                    const c = r.character;
+                    const options = [];
+                    (c.merits || []).forEach(mid => { const m = (d.merits || []).find(x => x.id === mid); options.push({ value: `m:${mid}`, label: `Remove Advantage: ${m ? m.name : mid}` }); });
+                    (c.flaws || []).forEach(fid => { const f = (d.flaws || []).find(x => x.id === fid); options.push({ value: `f:${fid}`, label: `Remove Disadvantage: ${f ? f.name : fid}` }); });
+                    if (!options.length) {
+                        await editPanel(interaction, userId, { content: "This character has no merits or flaws to remove." });
+                        return;
+                    }
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:assets:remove:${charId}`)
+                        .setPlaceholder("Pick one to remove…")
+                        .addOptions(options.slice(0, 25));
+                    await editPanel(interaction, userId, { content: "**Remove** — pick an advantage or disadvantage to take off the character.", components: [new ActionRowBuilder().addComponents(menu)] });
+                    return;
+                }
+
+                // Request delete confirmation.
+                if (id.startsWith(`${NS}:delete:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:delconfirm:${charId}`).setLabel("Yes, delete").setStyle(ButtonStyle.Danger),
+                        new ButtonBuilder().setCustomId(`${NS}:delcancel`).setLabel("Cancel").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, { content: `⚠️ Delete **${r.character.name}**? This cannot be undone.`, components: [row] });
+                    return;
+                }
+
+                // Confirm and perform the deletion.
+                if (id.startsWith(`${NS}:delconfirm:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const removed = store.remove(r.userId, charId);
+                    const entry = panelMessages.get(String(userId));
+                    const msg = entry && entry.msg;
+                    if (msg) {
+                        try { await msg.edit({ content: removed ? `🗑️ **${r.character.name}** deleted.` : "Could not delete that character." }); } catch {}
+                        setTimeout(() => { try { msg.delete().catch(() => {}); } catch {} }, 2000);
+                    }
+                    return;
+                }
+
+                if (id === `${NS}:delcancel`) {
+                    await interaction.deferUpdate();
+                    // Return to the roster so the cancelled delete leaves the panel usable.
+                    const chars = store.list(userId);
+                    const activeId = store.getActive(userId);
+                    const embed = new EmbedBuilder()
+                        .setColor(0x7a1f1f)
+                        .setTitle(`${panelOwnerName(userId)}'s Characters (${chars.length}/${MAX_CHARACTERS_PER_USER})`);
+                    embed.setDescription(chars.length
+                        ? chars.map(c => `**${c.id === activeId ? "★ " : ""}${c.name}** - ${c.clan || "?"} / ${c.family || "—"} / ${c.school || "—"}`).join("\n")
+                        : "You have no characters yet.");
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:new`).setLabel("New Character").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:manage`).setLabel("Manage").setStyle(ButtonStyle.Secondary).setDisabled(chars.length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:active`).setLabel("Set Active").setStyle(ButtonStyle.Secondary).setDisabled(chars.length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, { embeds: [embed], components: [row] });
                     return;
                 }
 
@@ -453,12 +1977,41 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     return;
                 }
 
-                await interaction.deferReply({ ephemeral: true });
+                // Player chose to spend XP during creation: open the XP modal.
+                if (id === `${NS}:post:xp:yes`) {
+                    const st = getState(userId);
+                    if (!st || st.step !== "done") {
+                        await interaction.reply({ content: "No post-creation flow is active.", ephemeral: true });
+                        return;
+                    }
+                    await interaction.showModal(creationXpModal(st));
+                    return;
+                }
+
+                // Player chose not to spend XP: go straight to the save screen.
+                if (id === `${NS}:post:xp:no`) {
+                    await interaction.deferUpdate();
+                    const st = getState(userId);
+                    if (!st || st.step !== "done") {
+                        await editPanel(interaction, userId, { content: "No post-creation flow is active." });
+                        return;
+                    }
+                    st.xpPrompted = true;
+                    renderSaveScreen(interaction, userId, st);
+                    return;
+                }
+
+                await interaction.deferUpdate();
 
                 if (id === `${NS}:cancel`) {
                     const had = !!getState(userId);
                     clearPending(userId);
-                    await interaction.editReply({ content: had ? "Character creation cancelled." : "Nothing to cancel." });
+                    // Cancel the whole process and close the panel message.
+                    const entry = panelMessages.get(String(userId));
+                    const cmsg = entry && entry.msg;
+                    try { await interaction.deferUpdate(); } catch {}
+                    if (cmsg) { try { await cmsg.edit({ content: had ? "Character creation cancelled." : "Nothing to cancel." }); } catch {} }
+                    setTimeout(() => { try { if (cmsg) cmsg.delete().catch(() => {}); } catch {} }, 1500);
                     return;
                 }
 
@@ -466,7 +2019,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 if (pageMatch) {
                     const st = getState(userId);
                     if (!st || (st.step !== "clan" && st.step !== "family" && st.step !== "school")) {
-                        await interaction.editReply({
+                        await editPanel(interaction, userId, {
                             content: "No matching selection is in progress for you.",
                         });
                         return;
@@ -474,11 +2027,11 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     const d = data();
                     if (!d.ok) {
                         clearPending(userId);
-                        await interaction.editReply({ content: dataNotice() });
+                        await editPanel(interaction, userId, { content: dataNotice() });
                         return;
                     }
                     st.page = Number(pageMatch[2]);
-                    renderSelect(interaction, st, d);
+                    renderSelect(interaction, userId, st, d);
                     return;
                 }
 
@@ -487,17 +2040,17 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 if (postPageMatch) {
                     const st = getState(userId);
                     if (!st || st.step !== "done") {
-                        await interaction.editReply({ content: "No post-creation flow is active." });
+                        await editPanel(interaction, userId, { content: "No post-creation flow is active." });
                         return;
                     }
                     const d = data();
                     if (!d.ok) {
                         clearPending(userId);
-                        await interaction.editReply({ content: dataNotice() });
+                        await editPanel(interaction, userId, { content: dataNotice() });
                         return;
                     }
                     st.postPage = Number(postPageMatch[1]);
-                    renderPostCreation(interaction, st, d);
+                    renderPostCreation(interaction, userId, st, d);
                     return;
                 }
 
@@ -505,35 +2058,218 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 if (id === `${NS}:post:skip` || id === `${NS}:post:save`) {
                     const st = getState(userId);
                     if (!st || st.step !== "done") {
-                        await interaction.editReply({ content: "No post-creation flow is active." });
+                        await editPanel(interaction, userId, { content: "No post-creation flow is active." });
                         return;
                     }
                     const d = data();
                     if (!d.ok) {
                         clearPending(userId);
-                        await interaction.editReply({ content: dataNotice() });
+                        await editPanel(interaction, userId, { content: dataNotice() });
                         return;
                     }
                     if (id === `${NS}:post:skip`) {
-                        advancePost(interaction, st, d);
+                        advancePost(interaction, userId, st, d);
                     } else {
                         persistCharacter(interaction, userId, st);
                     }
                     return;
                 }
 
-                await interaction.editReply({ content: "Unknown button." });
+                await editPanel(interaction, userId, { content: "Unknown button." });
                 return;
             }
 
             if (interaction.isStringSelectMenu()) {
-                await interaction.deferReply({ ephemeral: true });
+                // Creation-flow and manage selects update the single in-progress message;
+                // other selects keep their own ephemeral message.
+                const isCreationSelect = id.startsWith(`${NS}:create:`) || id.startsWith(`${NS}:post:`) || id === `${NS}:manage:pick` || id === `${NS}:active:pick`;
+                if (isCreationSelect) {
+                    await interaction.deferUpdate();
+                } else {
+                    await interaction.deferReply({ ephemeral: true });
+                }
 
                 const st = getState(userId);
                 const d = data();
                 if (!d.ok) {
                     clearPending(userId);
-                    await interaction.editReply({ content: dataNotice() });
+                    await editPanel(interaction, userId, { content: dataNotice() });
+                    return;
+                }
+
+                // Set the user's active/default character.
+                if (id === `${NS}:active:pick`) {
+                    const pickedId = interaction.values && interaction.values[0];
+                    const ok = store.setActive(userId, pickedId);
+                    if (!ok) {
+                        await editPanel(interaction, userId, { content: "That character could not be set as active." });
+                        return;
+                    }
+                    const char = store.get(userId, pickedId);
+                    await editPanel(interaction, userId, { content: `★ **${char ? char.name : pickedId}** is now your active character.\nRoll it with \`${prefix}char:${char ? char.name : pickedId}:<Skill>\`.` });
+                    return;
+                }
+
+                // Manage: show the selected character's sheet with Edit/Delete/Close.
+                if (id === `${NS}:manage:pick`) {
+                    const pickedId = interaction.values && interaction.values[0];
+                    const r = resolveChar(userId, pickedId);
+                    if (!r.ok) {
+                        editPanel(interaction, userId, { content: r.reason });
+                        return;
+                    }
+                    const row = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:edit:${r.character.id}`).setLabel("Edit").setStyle(ButtonStyle.Primary),
+                        new ButtonBuilder().setCustomId(`${NS}:assets:${r.character.id}`).setLabel("Advantages/Disadvantages").setStyle(ButtonStyle.Secondary),
+                        new ButtonBuilder().setCustomId(`${NS}:xp:${r.character.id}`).setLabel("Advance (XP)").setStyle(ButtonStyle.Success),
+                        new ButtonBuilder().setCustomId(`${NS}:delete:${r.character.id}`).setLabel("Delete").setStyle(ButtonStyle.Danger),
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                    );
+                    await editPanel(interaction, userId, { embeds: [charSheet(r.character)], components: [row] });
+                    return;
+                }
+
+                // Apply a chosen advancement (alternate path or advanced school).
+                if (id.startsWith(`${NS}:promote:pick:`)) {
+                    const charId = id.split(":")[3];
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const sel = interaction.values && interaction.values[0];
+                    const [type, pid] = (sel || "").split(":");
+                    const path = (d.schools || []).find(x => x.id === pid);
+                    if (!path) {
+                        await editPanel(interaction, userId, { content: "Path not found." });
+                        return;
+                    }
+                    const paths = (r.character.paths || []).slice();
+                    if (!paths.includes(pid)) paths.push(pid);
+                    try {
+                        const updated = store.update(r.userId, charId, { paths });
+                        // Apply the path's techniques (replace/append school techs at that rank).
+                        const techs = updated.techs || [];
+                        const tRank = pathRank(path);
+                        const remaining = techs.filter(t => Number(t.rank) !== tRank);
+                        for (const t of (path.techs || [])) remaining.push(t);
+                        const updated2 = store.update(r.userId, charId, { techs: remaining });
+                        await editPanel(interaction, userId, {
+                            embeds: [charSheet(updated2)],
+                            components: rowAfterEdit(charId, updated2),
+                            content: `✅ Took **${type === "adv" ? "Advanced School" : "Alternate Path"}: ${path.name}**.`,
+                        });
+                    } catch (err) {
+                        await editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+                    }
+                    return;
+                }
+
+                // Add a chosen advantage.
+                if (id.startsWith(`${NS}:skills:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.skills);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:skills:pickEdit:`)) {
+                    const charId = id.split(":")[3];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const sid = interaction.values && interaction.values[0];
+                    const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
+                    await interaction.showModal(skillEditModal(charId, sid, spec));
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:katas:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.katas);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:katas:pickRemove:`)) {
+                    const cid = id.split(":")[3];
+                    await applyRemoveItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.katas);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:kiho:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.kiho);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:kiho:pickRemove:`)) {
+                    const cid = id.split(":")[3];
+                    await applyRemoveItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.kiho);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:spells:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.spells);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:spells:pickRemove:`)) {
+                    const cid = id.split(":")[3];
+                    await applyRemoveItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.spells);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:namemagic:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.namemagic);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:namemagic:pickRemove:`)) {
+                    const cid = id.split(":")[3];
+                    await applyRemoveItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.namemagic);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:sticks:pickAdd:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.sticks);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:sticks:pickRemove:`)) {
+                    const cid = id.split(":")[3];
+                    await applyRemoveItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.sticks);
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:assets:pickMerit:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.merits);
+                    return;
+                }
+
+                // Add a chosen disadvantage.
+                if (id.startsWith(`${NS}:assets:pickFlaw:`)) {
+                    const cid = id.split(":")[3];
+                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.flaws);
+                    return;
+                }
+
+                // Remove a chosen advantage/disadvantage.
+                if (id.startsWith(`${NS}:assets:remove:`)) {
+                    const charId = id.split(":")[3];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const sel = interaction.values && interaction.values[0];
+                    const type = sel.charAt(0);
+                    const aid = sel.slice(2);
+                    const patch = {};
+                    if (type === "m") patch.merits = (r.character.merits || []).filter(x => x !== aid);
+                    else patch.flaws = (r.character.flaws || []).filter(x => x !== aid);
+                    try {
+                        const updated = store.update(r.userId, charId, patch);
+                        await editPanel(interaction, userId, { embeds: [charSheet(updated)], components: rowAfterEdit(charId, updated) });
+                    } catch (err) {
+                        await editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+                    }
                     return;
                 }
 
@@ -541,7 +2277,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 if (st && st.step === "done" && id === `${NS}:post:pick`) {
                     const slot = (st.queue || [])[st.queueIndex || 0];
                     if (!slot) {
-                        await interaction.editReply({ content: "No pending post-creation slot." });
+                        editPanel(interaction, userId, { content: "No pending post-creation slot." });
                         return;
                     }
                     const pickedId = interaction.values && interaction.values[0];
@@ -562,12 +2298,12 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     }
                     st.queueIndex = (st.queueIndex || 0) + 1;
                     st.postPage = 1;
-                    renderPostCreation(interaction, st, d);
+                    renderPostCreation(interaction, userId, st, d);
                     return;
                 }
 
                 if (!st || (st.step !== "clan" && st.step !== "family" && st.step !== "school")) {
-                    await interaction.editReply({
+                    await editPanel(interaction, userId, {
                         content: "No character creation is in progress.\nPress **New Character** on `~character` to start.",
                     });
                     return;
@@ -575,16 +2311,33 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
 
                 const value = interaction.values && interaction.values[0];
 
-                if (id === `${NS}:create:clan`) {
+                if (id.startsWith(`${NS}:create:clan`)) {
                     const clan = d.clans.find(c => c.id === value);
                     if (!clan) {
                         clearPending(userId);
-                        await interaction.editReply({ content: "That clan is no longer in the data. Creation cancelled." });
+                        await editPanel(interaction, userId, { content: "That clan is no longer in the data. Creation cancelled." });
                         return;
                     }
                     st.clanId = clan.id;
                     st.clanName = clan.name;
                     st.page = 1;
+
+                    // Ask whether to roll on the clan's Heritage table.
+                    const heritageTable = l5r.heritageTableForClan(d, clan.id);
+                    if (heritageTable) {
+                        st.step = "heritage";
+                        const row = new ActionRowBuilder().addComponents(
+                            new ButtonBuilder().setCustomId(`${NS}:heritage:roll`).setLabel("Roll Heritage").setStyle(ButtonStyle.Primary),
+                            new ButtonBuilder().setCustomId(`${NS}:heritage:skip`).setLabel("Skip").setStyle(ButtonStyle.Secondary),
+                            cancelButton()
+                        );
+                        await editPanel(interaction, userId, {
+                            content: `**${clan.name}** selected.\nDo you want to roll on the **${clan.name} Heritage Table**? It can shape your character's past (a single roll, before spending XP).`,
+                            components: [row],
+                        });
+                        return;
+                    }
+
                     if (l5r.familiesForClan(d, clan.id).length === 0) {
                         st.familyId = null;
                         st.familyName = null;
@@ -595,12 +2348,12 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
 
                     if (st.step === "school" && l5r.basicSchoolsForClan(d, clan.id).length === 0) {
                         clearPending(userId);
-                        await interaction.editReply({
+                        await editPanel(interaction, userId, {
                             content: `The **${clan.name}** clan has no basic schools in the data yet.\nStart over: \`~character\` → **New Character** → pick another clan.`,
                         });
                         return;
                     }
-                    renderSelect(interaction, st, d);
+                    renderSelect(interaction, userId, st, d);
                     return;
                 }
 
@@ -608,7 +2361,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     const fam = l5r.familiesForClan(d, st.clanId).find(f => f.id === value);
                     if (!fam) {
                         clearPending(userId);
-                        await interaction.editReply({ content: "That family is no longer in the data. Creation cancelled." });
+                        await editPanel(interaction, userId, { content: "That family is no longer in the data. Creation cancelled." });
                         return;
                     }
                     st.familyId = fam.id;
@@ -617,12 +2370,12 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     st.page = 1;
                     if (l5r.basicSchoolsForClan(d, st.clanId).length === 0) {
                         clearPending(userId);
-                        await interaction.editReply({
+                        await editPanel(interaction, userId, {
                             content: `No basic schools are listed for the **${st.clanName}** clan.\nStart over: \`~character\` → **New Character** → pick another clan.`,
                         });
                         return;
                     }
-                    renderSelect(interaction, st, d);
+                    renderSelect(interaction, userId, st, d);
                     return;
                 }
 
@@ -630,7 +2383,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                     const sch = l5r.basicSchoolsForClan(d, st.clanId).find(s => s.id === value);
                     if (!sch) {
                         clearPending(userId);
-                        await interaction.editReply({ content: "That school is no longer in the data. Creation cancelled." });
+                        await editPanel(interaction, userId, { content: "That school is no longer in the data. Creation cancelled." });
                         return;
                     }
                     st.schoolId = sch.id;
@@ -644,27 +2397,27 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
             if (interaction.isModalSubmit()) {
                 // Free-text custom skill submitted from a post-creation skill slot.
                 if (id === `${NS}:post:custom:skill`) {
-                    await interaction.deferReply({ ephemeral: true });
+                    await interaction.deferUpdate();
                     const st = getState(userId);
                     if (!st || st.step !== "done") {
-                        await interaction.editReply({ content: "No post-creation flow is active." });
+                        editPanel(interaction, userId, { content: "No post-creation flow is active." });
                         return;
                     }
                     const d = data();
                     if (!d.ok) {
                         clearPending(userId);
-                        await interaction.editReply({ content: dataNotice() });
+                        editPanel(interaction, userId, { content: dataNotice() });
                         return;
                     }
                     const slot = (st.queue || [])[st.queueIndex || 0];
                     if (!slot || slot.kind !== "skill") {
-                        await interaction.editReply({ content: "This slot is no longer a skill slot. Skipping it." });
-                        advancePost(interaction, st, d);
+                        editPanel(interaction, userId, { content: "This slot is no longer a skill slot. Skipping it." });
+                        advancePost(interaction, userId, st, d);
                         return;
                     }
                     const rawName = interaction.fields.getTextInputValue(`${NS}:post:custom:name`).trim();
                     if (!rawName) {
-                        await interaction.editReply({ content: "You must enter a skill name. Try again." });
+                        editPanel(interaction, userId, { content: "You must enter a skill name. Try again." });
                         return;
                     }
 
@@ -676,7 +2429,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                         // Enforce category when the slot has specific categories.
                         if (slot.categories.length && !slot.categories.includes("any")
                             && !skillsForCategoriesMatch(d, def, slot.categories)) {
-                            await interaction.editReply({
+                            editPanel(interaction, userId, {
                                 content: `❌ \"${def.name}\" is not a ${slot.categories.join("/")} skill. Choose a matching skill or type your own.`,
                             });
                             return;
@@ -688,17 +2441,220 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                         st.customSkills.push({ id: slug, rank, emphasis: null, name: rawName, custom: true });
                     }
 
-                    advancePost(interaction, st, d);
+                    advancePost(interaction, userId, st, d);
+                    return;
+                }
+
+                // XP spend during creation: apply to pending state, then save.
+                if (id === `${NS}:post:xp:submit`) {
+                    await interaction.deferUpdate();
+                    const st = getState(userId);
+                    if (!st || st.step !== "done") {
+                        editPanel(interaction, userId, { content: "No post-creation flow is active." });
+                        return;
+                    }
+                    const d = data();
+                    if (!d.ok) {
+                        clearPending(userId);
+                        editPanel(interaction, userId, { content: dataNotice() });
+                        return;
+                    }
+                    const f = interaction.fields;
+                    const results = [];
+                    st.attributes = st.attributes || {};
+                    st.skills = st.skills || {};
+                    st.xp = (st.xp != null ? st.xp : 40);
+                    let xpBefore = st.xp;
+
+                    // Spend XP on traits/void.
+                    for (const t of xpParseTraits(f.getTextInputValue(`${NS}:xp:trait`))) {
+                        const cost = t.attr === "void"
+                            ? CharacterStore.voidCost(st.void != null ? st.void : 2, t.rank)
+                            : CharacterStore.traitCost(st.attributes[t.attr] != null ? st.attributes[t.attr] : 2, t.rank);
+                        if (cost <= 0) { results.push(`❌ ${t.attr} already at ${t.rank}`); continue; }
+                        if (cost > st.xp) { results.push(`❌ ${t.attr} → ${t.rank}: needs ${cost} XP, have ${st.xp}`); continue; }
+                        if (t.attr === "void") st.void = t.rank;
+                        else st.attributes[t.attr] = t.rank;
+                        st.xp -= cost;
+                        results.push(`▲ ${t.attr} → ${t.rank}`);
+                    }
+
+                    // Spend XP on a skill.
+                    const sk = xpParseSkill(f.getTextInputValue(`${NS}:xp:skill`), d);
+                    if (sk && sk.error) results.push(`❌ ${sk.error}`);
+                    else if (sk) {
+                        const base = st.skills[sk.skillId] || { rank: 0 };
+                        const cost = CharacterStore.skillCost(base.rank || 0, sk.rank);
+                        if (cost > st.xp) results.push(`❌ ${sk.skillId}: needs ${cost} XP, have ${st.xp}`);
+                        else {
+                            st.skills[sk.skillId] = { rank: sk.rank, emphasis: null };
+                            st.xp -= cost;
+                            const def = (d.skills || []).find(x => x.id === sk.skillId);
+                            results.push(`▲ ${def ? def.name : sk.skillId} → ${sk.rank}`);
+                        }
+                    }
+
+                    const spent = xpBefore - st.xp;
+                    const lines = results.length ? results.join("\n") : "_(nothing changed — leave a field empty to skip it)_";
+                    st.xpSpendResult = `**XP spent: ${spent}**\n${lines}`;
+                    st.xpPrompted = true;
+                    renderSaveScreen(interaction, userId, st);
+                    return;
+                }
+
+                // XP advancement modal submit: spend XP on traits/skills (edits the panel).
+                if (id.startsWith(`${NS}:xp:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const f = interaction.fields;
+                    const results = [];
+                    let updated = r.character;
+                    let xpBefore = store.xpOf(updated);
+
+                    // Spend XP on traits/void first.
+                    const traitRequests = xpParseTraits(f.getTextInputValue(`${NS}:xp:trait`));
+                    for (const t of traitRequests) {
+                        try {
+                            updated = store.spendXpTrait(r.userId, charId, t.attr, t.rank);
+                            xpBefore = store.xpOf(updated);
+                            results.push(`▲ ${t.attr} → ${t.rank}`);
+                        } catch (err) {
+                            results.push(`❌ ${t.attr} → ${t.rank}: ${(err && err.message) || err}`);
+                        }
+                    }
+
+                    // Spend XP on a skill.
+                    const sk = xpParseSkill(f.getTextInputValue(`${NS}:xp:skill`), d);
+                    if (sk && sk.error) results.push(`❌ ${sk.error}`);
+                    else if (sk) {
+                        try {
+                            updated = store.spendXpSkill(r.userId, charId, sk.skillId, sk.rank);
+                            xpBefore = store.xpOf(updated);
+                            const def = (d.skills || []).find(x => x.id === sk.skillId);
+                            results.push(`▲ ${def ? def.name : sk.skillId} → ${sk.rank}`);
+                        } catch (err) {
+                            results.push(`❌ ${sk.skillId}: ${(err && err.message) || err}`);
+                        }
+                    }
+
+                    const xpNow = store.xpOf(updated);
+                    const spent = xpBefore - xpNow;
+                    const lines = results.length ? results.join("\n") : "_(nothing changed — leave a field empty to skip it)_";
+                    await editPanel(interaction, userId, {
+                        embeds: [charSheet(updated)],
+                        components: rowAfterEdit(charId, updated),
+                        content: spent > 0
+                            ? `✅ Spent **${spent} XP**.\n${lines}`
+                            : `No XP spent.\n${lines}`,
+                    });
+                    return;
+                }
+
+                // Edit modal submit: apply attribute/stat edits, then continue to wounds/money.
+                if (id.startsWith(`${NS}:edit:`)) {
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const f = interaction.fields;
+                    const attrRes = parseAttrs(f.getTextInputValue(`${NS}:edit:attrs`));
+                    if (!attrRes.ok) {
+                        editPanel(interaction, userId, { content: `❌ ${attrRes.error}` });
+                        return;
+                    }
+
+                    const honor = Number(f.getTextInputValue(`${NS}:edit:honor`));
+                    const glory = Number(f.getTextInputValue(`${NS}:edit:glory`));
+                    const infamy = Number(f.getTextInputValue(`${NS}:edit:infamy`));
+                    const taint = Number(f.getTextInputValue(`${NS}:edit:taint`));
+                    const patch = {};
+                    if (attrRes.patch) patch.attributes = attrRes.patch;
+                    if (attrRes.voidPatch !== undefined) patch.void = attrRes.voidPatch;
+                    if (Number.isFinite(honor) && honor >= 0) patch.honor = honor;
+                    if (Number.isFinite(glory) && glory >= 0) patch.glory = glory;
+                    if (Number.isFinite(infamy) && infamy >= 0) patch.infamy = infamy;
+                    if (Number.isInteger(taint) && taint >= 0) patch.taint = taint;
+
+                    let updated;
+                    try {
+                        updated = store.update(r.userId, charId, patch);
+                    } catch (err) {
+                        editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+                        return;
+                    }
+                    // Continue to the wounds/money modal.
+                    await interaction.showModal(editDetailsModal(updated));
+                    return;
+                }
+
+                // Wounds/money modal submit: apply wounds taken/healed and money.
+                if (id.startsWith(`${NS}:editdetails:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const f = interaction.fields;
+                    const wounds = Number(f.getTextInputValue(`${NS}:edit:wounds`));
+                    const woundsHealed = Number(f.getTextInputValue(`${NS}:edit:woundsHealed`));
+                    const money = String(f.getTextInputValue(`${NS}:edit:money`) || "").trim().split(":").map(Number);
+                    const patch = {};
+                    if (Number.isInteger(wounds) && wounds >= 0) patch.wounds = wounds;
+                    if (Number.isInteger(woundsHealed) && woundsHealed >= 0) patch.woundsHealed = woundsHealed;
+                    if (money.length && Number.isInteger(money[0])) patch.money = { koku: money[0] || 0, bu: money[1] || 0, zeni: money[2] || 0, fu: money[3] || 0 };
+
+                    let updated;
+                    try {
+                        updated = store.update(r.userId, charId, patch);
+                    } catch (err) {
+                        editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+                        return;
+                    }
+                    await editPanel(interaction, userId, {
+                        embeds: [charSheet(updated)],
+                        components: rowAfterEdit(charId, updated),
+                        content: `✅ **${updated.name}** updated.`,
+                    });
+                    return;
+                }
+
+                // Skill edit modal submit: change rank / emphasis, or remove (rank 0).
+                if (id.startsWith(`${NS}:skills:editModal:`)) {
+                    await interaction.deferReply({ ephemeral: true });
+                    const parts = id.split(":");
+                    const charId = parts[3];
+                    const sid = parts[4];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const f = interaction.fields;
+                    const rank = Number(f.getTextInputValue(`${NS}:skills:rank`));
+                    if (!Number.isInteger(rank) || rank < 0 || rank > 10) {
+                        await interaction.editReply({ content: "Rank must be an integer 0-10 (0 removes the skill)." });
+                        return;
+                    }
+                    const emphasis = f.getTextInputValue(`${NS}:skills:emphasis`).trim() || null;
+                    const skills = { ...(r.character.skills || {}) };
+                    if (rank <= 0) delete skills[sid];
+                    else skills[sid] = { rank, emphasis };
+                    try {
+                        const updated = store.update(r.userId, charId, { skills });
+                        await interaction.editReply({ embeds: [charSheet(updated)], components: rowAfterEdit(charId, updated) });
+                    } catch (err) {
+                        await interaction.editReply({ content: `❌ ${(err && err.message) || err}` });
+                    }
                     return;
                 }
 
                 if (id !== `${NS}:create:name`) return;
 
-                await interaction.deferReply({ ephemeral: true });
-
+                // Acknowledge the modal without spawning a message; the creation flow
+                // edits a single message from here on.
+                await interaction.deferUpdate();
                 const st = getState(userId);
                 if (!st || st.step !== "name") {
-                    await interaction.editReply({
+
+                    editPanel(interaction, userId, {
                         content: "No character creation is in progress.\nPress **New Character** on `~character` to start.",
                     });
                     return;
@@ -707,7 +2663,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 const chk = checkName(userId, interaction.fields.getTextInputValue(`${NS}:name`));
                 if (!chk.ok) {
                     clearPending(userId);
-                    await interaction.editReply({
+                    editPanel(interaction, userId, {
                         content: `❌ ${chk.message}\nStart again: \`~character\` → **New Character**.`,
                     });
                     return;
@@ -720,15 +2676,20 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
                 const d = data();
                 if (!d.ok) {
                     clearPending(userId);
-                    await interaction.editReply({ content: dataNotice() });
+                    editPanel(interaction, userId, { content: dataNotice() });
                     return;
                 }
                 if (d.clans.length === 0) {
                     clearPending(userId);
-                    await interaction.editReply({ content: "No clans in the L5R data. Creation cancelled." });
+                    editPanel(interaction, userId, { content: "No clans in the L5R data. Creation cancelled." });
                     return;
                 }
-                renderSelect(interaction, st, d);
+                try {
+                    renderSelect(interaction, userId, st, d);
+                } catch (e) {
+                    console.error("renderSelect threw:", e.stack || e.message);
+                    throw e;
+                }
                 return;
             }
 
@@ -736,7 +2697,7 @@ Notes: the creation flow asks for Name, Clan, Family, School; you can cancel at 
             // is handled by the button + string-select handlers above.
 
         } catch (err) {
-            console.error("Error in character interaction:", err);
+            console.error("Error in character interaction:", err && err.stack || err);
             try {
                 await interaction.followUp({ content: "Something went wrong with that character command.", ephemeral: true });
             } catch {}

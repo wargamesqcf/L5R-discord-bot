@@ -238,15 +238,19 @@ def _apply_manual_enrichments(out_dir):
     # Vassal families (add new + modify existing).
     fams = read_json("families.json")
     existing = {f.get("id"): f for f in fams}
+
+    # Top-level "_modify" applies changes to families that already exist.
+    modify = enrich.get("vassalFamilies", {}).get("_modify", {})
+    for mid, m in modify.items():
+        if mid in existing:
+            if m.get("vassal"): existing[mid]["vassal"] = True
+            if m.get("parent"): existing[mid]["parent"] = m["parent"]
+            if m.get("name"): existing[mid]["name"] = m["name"]
+
     for clan, items in enrich.get("vassalFamilies", {}).items():
+        if clan == "_modify":
+            continue
         for fid, spec in items.items():
-            if fid == "_modify":
-                for mid, m in spec.items():
-                    if mid in existing:
-                        if m.get("vassal"): existing[mid]["vassal"] = True
-                        if m.get("parent"): existing[mid]["parent"] = m["parent"]
-                        if m.get("name"): existing[mid]["name"] = m["name"]
-                continue
             if fid in existing:
                 continue
             fams.append({"id": fid, "name": spec.get("name", fid),
@@ -254,6 +258,320 @@ def _apply_manual_enrichments(out_dir):
                         "vassal": True, "parent": spec.get("parent")})
     fams.sort(key=lambda f: (f.get("name") or "").lower())
     write_json("families.json", fams)
+
+    # Preserve hand-added assets (the few advantages/disadvantages that are real
+    # L5R options but absent from the data packs, granted by Heritage rolls).
+    _preserve_manual_assets(out_dir)
+    _apply_skill_details(out_dir)
+    _apply_school_magic(out_dir)
+    _apply_missing_schools(out_dir)
+    _apply_race_schools(out_dir)
+    _apply_spell_tags(out_dir)
+
+
+def _apply_spell_tags(out_dir):
+    """Re-apply hand-authored spellTags to schools (e.g. Dragon Channeler -> dragon
+    spells) so they survive re-exports."""
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    tag_map = {
+        "phoenix_dragon_channeler": ["dragon"],
+        "crane_asahina_fetishist": ["fetish"],
+        "legionnaire": ["gaijin"],
+        "rashari_knife_fighter": ["gaijin"],
+        "yobanjin_shaman_shugenja": ["gaijin"],
+        "yobanjin_warrior": ["gaijin"],
+    }
+    schools = read_json("schools.json")
+    changed = 0
+    for sk in schools:
+        if sk.get("id") in tag_map:
+            sk["spellTags"] = tag_map[sk["id"]]
+            changed += 1
+    if changed:
+        write_json("schools.json", schools)
+
+
+def _apply_race_schools(out_dir):
+    """Merge the non-human race (Naga/Nezumi/Tsuno) families and schools from
+    raceSchools.json so they survive re-exports."""
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    rpath = path.join(out_dir, "raceSchools.json")
+    if not path.isfile(rpath):
+        return
+    try:
+        with open(rpath, "r", encoding="utf-8") as fp:
+            race = json.load(fp)
+    except (IOError, ValueError):
+        return
+    # ensure the race clans exist
+    clans = read_json("clans.json")
+    clan_ids = {c.get("id") for c in clans}
+    changed = 0
+    for cid in ("naga", "nezumi", "tsuno"):
+        if cid not in clan_ids:
+            clans.append({"id": cid, "name": cid.capitalize()})
+            changed += 1
+    if changed:
+        write_json("clans.json", clans)
+
+    fams = read_json("families.json")
+    have_f = {f.get("id") for f in fams}
+    for cid, lst in (race.get("families") or {}).items():
+        for f in lst:
+            if f.get("id") not in have_f:
+                fams.append(f)
+
+    schools = read_json("schools.json")
+    have_s = {s.get("id") for s in schools}
+    for cid, lst in (race.get("schools") or {}).items():
+        for sk in lst:
+            if sk.get("id") not in have_s:
+                schools.append(sk)
+
+    write_json("families.json", fams)
+    write_json("schools.json", schools)
+
+
+def _apply_missing_schools(out_dir):
+    """Re-add schools that are real L5R options but absent from the source data
+    packs (e.g. the Tiger Clan's Yotsu Bushi School, Heroes of Rokugan)."""
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    extra = [
+        {
+            "id": "tiger_yotsu_bushi_school",
+            "name": "Yotsu Bushi School",
+            "clanid": "tiger",
+            "basic": True,
+            "tags": ["bushi", "tiger_bushi"],
+            "trait": "agility",
+            "honor": 5.5,
+            "skills": [
+                {"id": "commerce", "rank": 1, "emphasis": None},
+                {"id": "hunting", "rank": 1, "emphasis": None},
+                {"id": "kenjutsu", "rank": 1, "emphasis": None},
+                {"id": "kyujutsu", "rank": 1, "emphasis": None},
+                {"id": "lore_gaijin_culture", "rank": 1, "emphasis": None},
+                {"id": "stealth", "rank": 1, "emphasis": "Sneaking"},
+            ],
+            "skillsPC": [{"rank": 1, "wildcards": ["low", "bugei"]}],
+            "spells": [],
+            "spellsPC": [],
+            "techs": [
+                {"id": "tigers_tread", "name": "The Tiger's Tread", "rank": 1},
+                {"id": "tigers_pounce", "name": "The Tiger's Pounce", "rank": 2},
+                {"id": "rending_claws", "name": "Rending Claws", "rank": 3},
+                {"id": "shelter_the_blameless", "name": "Shelter the Blameless", "rank": 4},
+            ],
+            "outfit": {"koku": 4, "bu": 0, "zeni": 0},
+        },
+        {
+            "id": "monkey_fuzake_shugenja_school",
+            "name": "Fuzake Shugenja School",
+            "clanid": "monkey",
+            "basic": True,
+            "tags": ["shugenja", "monkey_shugenja"],
+            "trait": "intelligence",
+            "honor": 5.5,
+            "skills": [
+                {"id": "calligraphy", "rank": 1, "emphasis": None},
+                {"id": "defense", "rank": 1, "emphasis": None},
+                {"id": "etiquette", "rank": 1, "emphasis": None},
+                {"id": "lore_theology", "rank": 1, "emphasis": None},
+                {"id": "medicine", "rank": 1, "emphasis": None},
+                {"id": "spellcraft", "rank": 1, "emphasis": None},
+            ],
+            "skillsPC": [{"rank": 1, "wildcards": ["high", "merchant"]}],
+            "spells": [{"id": "sense"}, {"id": "commune"}, {"id": "summon"}],
+            "spellsPC": [
+                {"count": 3, "element": "earth", "wildcards": []},
+                {"count": 2, "element": "water", "wildcards": []},
+                {"count": 1, "element": "air", "wildcards": []},
+            ],
+            "techs": [{"id": "fuzake_sideways_path", "name": "The Sideways Path", "rank": 1}],
+            "outfit": {"koku": 2, "bu": 0, "zeni": 0},
+        }
+    ]
+    schools = read_json("schools.json")
+    existing = {s.get("id"): s for s in schools}
+    changed = 0
+    for sk in extra:
+        if sk["id"] not in existing:
+            schools.append(sk)
+            changed += 1
+    # Group the Yobanjin (a gaijin people) with the Gaijin clan.
+    yobanjin_ids = {"yobanjin_shaman_shugenja", "yobanjin_warrior"}
+    for sk in schools:
+        if sk.get("id") in yobanjin_ids and sk.get("clanid") != "gaijin":
+            sk["clanid"] = "gaijin"
+            changed += 1
+    # The Hare "After Clan War" variant is an alternate-timeline duplicate, not a
+    # distinct basic school.
+    for sk in schools:
+        if sk.get("id") == "hare_usagi_bushi_school_after_clan_war" and sk.get("basic") is not False:
+            sk["basic"] = False
+            changed += 1
+    if changed:
+        schools.sort(key=lambda s: (s.get("name") or "").lower())
+        write_json("schools.json", schools)
+
+
+def _apply_school_magic(out_dir):
+    """Merge hand-authored shugenja school Affinity/Deficiency data so it survives
+    re-exports. Reads data/l5r/schoolMagic.json if present."""
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    mpath = path.join(out_dir, "schoolMagic.json")
+    if not path.isfile(mpath):
+        return
+    try:
+        with open(mpath, "r", encoding="utf-8") as fp:
+            magic = json.load(fp)
+    except (IOError, ValueError):
+        return
+    schools = read_json("schools.json")
+    affs = magic.get("affinities", {})
+    changed = 0
+    for sk in schools:
+        m = affs.get(sk.get("id"))
+        if m:
+            if m.get("affinity"): sk["affinity"] = m["affinity"]
+            if m.get("deficiency"): sk["deficiency"] = m["deficiency"]
+            changed += 1
+    if changed:
+        write_json("schools.json", schools)
+
+
+def _apply_skill_details(out_dir):
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    details_path = path.join(out_dir, "skillDetails.json")
+    if not path.isfile(details_path):
+        return
+    try:
+        with open(details_path, "r", encoding="utf-8") as fp:
+            details = json.load(fp)
+    except (IOError, ValueError):
+        return
+    skills = read_json("skills.json")
+    for sk in skills:
+        det = details.get("skills", {}).get(sk.get("id"))
+        if det:
+            if det.get("emphases"):
+                sk["emphases"] = det["emphases"]
+            if det.get("mastery"):
+                sk["mastery"] = det["mastery"]
+    write_json("skills.json", skills)
+
+
+def _preserve_manual_assets(out_dir):
+    import json
+    from os import path
+
+    def read_json(name):
+        p = path.join(out_dir, name)
+        try:
+            with open(p, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except (IOError, ValueError):
+            return []
+
+    def write_json(name, records):
+        with open(path.join(out_dir, name), "w", encoding="utf-8") as fp:
+            json.dump(records, fp, indent=2, ensure_ascii=False)
+            fp.write("\n")
+
+    extra_merits = [
+        {"id": "ally", "name": "Allies", "type": "social", "points": {"1": 1, "2": 2, "3": 3, "4": 4}},
+    ]
+    extra_flaws = [
+        {"id": "nemesis", "name": "Nemesis", "type": "social", "points": {"1": 3}},
+        {"id": "disloyal", "name": "Disloyal", "type": "mental", "points": {"1": 3}},
+        {"id": "torn_between_two_paths", "name": "Torn Between Two Paths", "type": "mental", "points": {"1": 3}},
+        {"id": "coward", "name": "Coward", "type": "mental", "points": {"1": 3}},
+        {"id": "dark_destiny", "name": "Dark Destiny", "type": "spiritual", "points": {"1": 3}},
+        {"id": "amnesia", "name": "Amnesia", "type": "mental", "points": {"1": 3}},
+    ]
+    for name, extra in (("merits.json", extra_merits), ("flaws.json", extra_flaws)):
+        records = read_json(name)
+        existing = {r.get("id") for r in records}
+        for e in extra:
+            if e["id"] not in existing:
+                records.append(e)
+        records.sort(key=lambda r: (r.get("name") or "").lower())
+        write_json(name, records)
 
 if __name__ == "__main__":
     main(sys.argv)

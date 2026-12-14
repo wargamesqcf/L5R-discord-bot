@@ -4,7 +4,7 @@
   "description": "A dice bot for L5R 4e",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/fortuneAndWinds.test.js test/characterStore.test.js test/character.test.js"
+    "test": "node --test test/fortuneAndWinds.test.js test/characterStore.test.js test/character.test.js test/charRoll.test.js"
   },
   "keywords": [],
   "author": "",

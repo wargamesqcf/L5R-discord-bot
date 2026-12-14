@@ -111935,3 +111935,323 @@ Flesh cutter arrow
 @TestUser,								~fw help
 @TestUser,								~fw rules
 @TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~char:kenjutsu
+@.wargames,								~char:toku:kenjutsu
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~1k1
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@.wargames,								~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~character
+@krumthi,									~character
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@krumthi,									~char:toku:kenjutsu
+@.wargames,								~char:joto:courtier
+@.wargames,								~char:joto:courtier tn15
+@.wargames,								~char:joto:courtier
+@TestUser,								~fw rules
+@TestUser,								~fw help
+@.wargames,								~char:joto:stamina
+@.wargames,								~char:joto:courtier tn15
+@TestUser,								~fw rules
+@TestUser,								~fw help

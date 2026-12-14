@@ -5,7 +5,7 @@ const {
     ActionRowBuilder,
 } = require("discord.js");
 const { parseCurrency, formatCurrency } = require("../currency");
-const { PurseStore, DEFAULT_STARTING_BALANCE_FU } = require("../purseStore");
+const { CharacterStore, DEFAULT_STARTING_BALANCE_FU } = require("../characterStore");
 const { FortuneAndWindsTable, SIDE_BET_INFO } = require("../fortuneTable");
 
 const RULES_TEXT = [
@@ -60,11 +60,11 @@ function getDisplayName(user, member)
 module.exports = (robot) =>
 {
     const prefix = robot.config.prefix;
-    const purseStore = new PurseStore();
+    const store = new CharacterStore();
     const tables = new Map(); // channelId -> FortuneAndWindsTable
 
     robot.utils.fortuneAndWinds = {
-        purseStore,
+        store,
         tables,
     };
 
@@ -73,7 +73,7 @@ module.exports = (robot) =>
         let table = tables.get(channelId);
         if (!table)
         {
-            table = new FortuneAndWindsTable(channelId, purseStore);
+            table = new FortuneAndWindsTable(channelId, store);
             tables.set(channelId, table);
         }
         return table;
@@ -358,7 +358,7 @@ Subcommands:
 
                 if (sub === "show" || sub === "bal" || sub === "balance")
                 {
-                    const user = purseStore.getUser(message.author.id, displayName);
+                    const user = store.getUser(message.author.id, displayName);
                     await message.reply(
                         `**${user.name}'s Purse:** ${formatCurrency(user.balanceFu)} (${user.balanceFu} Fu)\n` +
                         `Total Wagered: ${formatCurrency(user.wageredFu)} | Total Profit Won: ${formatCurrency(user.wonFu)}`
@@ -374,7 +374,7 @@ Subcommands:
                         await message.reply(parsed.error);
                         return;
                     }
-                    const newBal = purseStore.setBalance(message.author.id, displayName, parsed.fu);
+                    const newBal = store.setBalance(message.author.id, displayName, parsed.fu);
                     await message.reply(`Set **${displayName}'s** purse to **${formatCurrency(newBal)}**.`);
                     return;
                 }
@@ -387,14 +387,14 @@ Subcommands:
                         await message.reply(parsed.ok ? "Amount must be greater than 0." : parsed.error);
                         return;
                     }
-                    const newBal = purseStore.adjustBalance(message.author.id, displayName, parsed.fu);
+                    const newBal = store.adjustBalance(message.author.id, displayName, parsed.fu);
                     await message.reply(`Added ${formatCurrency(parsed.fu)} to **${displayName}'s** purse. New balance: **${formatCurrency(newBal)}**.`);
                     return;
                 }
 
                 if (sub === "reset")
                 {
-                    const newBal = purseStore.setBalance(message.author.id, displayName, DEFAULT_STARTING_BALANCE_FU);
+                    const newBal = store.setBalance(message.author.id, displayName, DEFAULT_STARTING_BALANCE_FU);
                     await message.reply(`Reset **${displayName}'s** purse to **${formatCurrency(newBal)}**.`);
                     return;
                 }
@@ -414,16 +414,16 @@ Subcommands:
                         await message.reply(parsed.ok ? "Amount must be greater than 0." : parsed.error);
                         return;
                     }
-                    if (!purseStore.deductBet(message.author.id, displayName, parsed.fu))
+                    if (!store.deductBet(message.author.id, displayName, parsed.fu))
                     {
-                        const bal = purseStore.getBalance(message.author.id, displayName);
+                        const bal = store.getBalance(message.author.id, displayName);
                         await message.reply(`Insufficient funds. Your purse has ${formatCurrency(bal)}.`);
                         return;
                     }
                     const recipientMember = message.guild ? message.guild.members.cache.get(recipient.id) : null;
                     const recipientName = getDisplayName(recipient, recipientMember);
-                    const recBal = purseStore.adjustBalance(recipient.id, recipientName, parsed.fu);
-                    const senderBal = purseStore.getBalance(message.author.id, displayName);
+                    const recBal = store.adjustBalance(recipient.id, recipientName, parsed.fu);
+                    const senderBal = store.getBalance(message.author.id, displayName);
                     await message.reply(
                         `**${displayName}** paid **${formatCurrency(parsed.fu)}** to **${recipientName}**.\n` +
                         `${displayName}: ${formatCurrency(senderBal)} | ${recipientName}: ${formatCurrency(recBal)}`
@@ -433,8 +433,8 @@ Subcommands:
 
                 if (sub === "leaderboard" || sub === "lb" || sub === "top")
                 {
-                    const top = purseStore.getLeaderboard(10);
-                    const banker = purseStore.getBankerStats();
+                    const top = store.getLeaderboard(10);
+                    const banker = store.getBankerStats();
                     const lines = top.length > 0
                         ? top.map((u, idx) => `${idx + 1}. **${u.name}** — ${formatCurrency(u.balanceFu)}`)
                         : ["*No players recorded yet.*"];
@@ -476,8 +476,8 @@ Subcommands:
 
                 if (interaction.customId === "fw:purses")
                 {
-                    const top = purseStore.getLeaderboard(10);
-                    const banker = purseStore.getBankerStats();
+                    const top = store.getLeaderboard(10);
+                    const banker = store.getBankerStats();
                     const lines = top.length > 0
                         ? top.map((u, idx) => `${idx + 1}. **${u.name}** — ${formatCurrency(u.balanceFu)}`)
                         : ["*No players recorded yet.*"];
@@ -505,7 +505,7 @@ Subcommands:
                         await interaction.reply({ content: "Bets can only be placed before the shooter rolls.", ephemeral: true });
                         return;
                     }
-                    const bal = formatCurrency(purseStore.getBalance(interaction.user.id, displayName));
+                    const bal = formatCurrency(store.getBalance(interaction.user.id, displayName));
                     const modal = buildBetModal(
                         "standard",
                         "Standard Bet (+ Lord Moon)",
@@ -534,7 +534,7 @@ Subcommands:
                         await interaction.reply({ content: "The shooter throwing the dice may not make side bets.", ephemeral: true });
                         return;
                     }
-                    const bal = formatCurrency(purseStore.getBalance(interaction.user.id, displayName));
+                    const bal = formatCurrency(store.getBalance(interaction.user.id, displayName));
                     const modal = buildBetModal(
                         zone,
                         info.name,
