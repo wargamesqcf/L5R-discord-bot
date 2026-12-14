@@ -112255,3 +112255,5 @@ Flesh cutter arrow
 @.wargames,								~char:joto:courtier tn15
 @TestUser,								~fw rules
 @TestUser,								~fw help
+@.wargames,								~char:joto:courtier tn15
+@.wargames,								~char:joto:courtier tn15
