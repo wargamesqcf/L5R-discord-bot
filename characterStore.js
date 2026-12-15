@@ -34,6 +34,7 @@ const STARTING_VOID = 2;
 const MAX_ATTRIBUTE = 10;
 const MAX_CHARACTERS_PER_USER = 10;
 const DEFAULT_STARTING_BALANCE_FU = 5000; // wallet/betting starting balance in Fu
+const EMPHASIS_XP_COST = 2; // L5R 4e: a skill emphasis costs a flat 2 XP
 
 // Attribute pairs that form each ring (L5R 4e). Void is stored, not derived.
 const RING_TRAIT_PAIRS = {
@@ -492,6 +493,22 @@ class CharacterStore
         return raw ? clone(raw) : null;
     }
 
+    /**
+     * Every character across all users (deep copies), with the owning userId.
+     * @returns {Array<{userId:string, character:object}>}
+     */
+    allCharacters()
+    {
+        const out = [];
+        for (const [userId, list] of Object.entries(this.data.characters))
+        {
+            if (!Array.isArray(list)) continue;
+            for (const c of list)
+                if (c) out.push({ userId: String(userId), character: clone(c) });
+        }
+        return out;
+    }
+
     /** Case-insensitive name lookup. @returns {object|null} */
     find(userId, name)
     {
@@ -694,6 +711,18 @@ class CharacterStore
     static skillXpCost(newRank) { return newRank; } // 1 x new rank
 
     /**
+     * XP cost for a skill emphasis. L5R 4e: a flat 2 XP per emphasis.
+     * Returns 0 when the requested emphasis is blank/already held.
+     */
+    static emphasisCost(currentEmphasis, newEmphasis)
+    {
+        const cur = String(currentEmphasis || "").trim().toLowerCase();
+        const next = String(newEmphasis || "").trim().toLowerCase();
+        if (!next || next === cur) return 0;
+        return EMPHASIS_XP_COST;
+    }
+
+    /**
      * Total (unspent) XP held by a character.
      * @param {object} char
      */
@@ -844,6 +873,32 @@ class CharacterStore
         if (cost <= 0) fail("INVALID", `Skill is already at rank ${rank}`);
         if (cost > (Number(raw.xp) || 0)) fail("INSUFFICIENT_XP", `Needs ${cost} XP to raise ${skillId} to ${rank}; you have ${raw.xp}.`);
         raw.skills[skillId] = { rank, emphasis: (raw.skills[skillId] && raw.skills[skillId].emphasis) || null };
+        raw.xp -= cost;
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Buy an emphasis for a skill the character already owns. L5R 4e: a
+     * flat EMPHASIS_XP_COST (2) XP. Setting the same emphasis already held
+     * is rejected; a different emphasis replaces it (also costs 2 XP).
+     * @returns {object} updated character
+     * @throws CharacterStoreError NOT_FOUND | INVALID | INSUFFICIENT_XP
+     */
+    spendXpEmphasis(userId, id, skillId, emphasis)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const sid = String(skillId || "").trim();
+        const entry = raw.skills && raw.skills[sid];
+        if (!entry) fail("INVALID", "That character does not have that skill.");
+        const text = String(emphasis || "").trim();
+        if (!text) fail("INVALID", "Emphasis cannot be blank.");
+        const cost = CharacterStore.emphasisCost(entry.emphasis, text);
+        if (cost <= 0) fail("INVALID", `That skill already has the "${text}" emphasis.`);
+        if (cost > (Number(raw.xp) || 0))
+            fail("INSUFFICIENT_XP", `Needs ${cost} XP for the "${text}" emphasis; you have ${raw.xp}.`);
+        entry.emphasis = text;
         raw.xp -= cost;
         this.save();
         return clone(raw);
@@ -1021,4 +1076,5 @@ module.exports = {
     MAX_ATTRIBUTE,
     MAX_CHARACTERS_PER_USER,
     DEFAULT_STARTING_BALANCE_FU,
+    EMPHASIS_XP_COST,
 };

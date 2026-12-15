@@ -6,6 +6,8 @@ module.exports = ( robot ) =>
 	// const rolls = [];
 	const rollCount = new Array(11).fill(0);
 
+	robot.registerHelpLine( `\`${ robot.config.prefix }dicedump {count}\`: __Dice Dump__ - rolls {count} dice (up to 1,000,000) into the global dice statistics. Useful for \`${ robot.config.prefix }stats\`.`);
+
 	robot.registerCommand( /dicedump\s+(\d+)/i, ( message, test ) =>
 	{
 		let dice = Number( test[1] );

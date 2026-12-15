@@ -21,7 +21,7 @@ Form: \`${prefix}battle\` or \`${prefix}battle {query}\`
 Notes: will display a list of available queries if none is specified.`;
 
 
-	robot.registerHelpTopic( /g(?:uide)?/i, guideTopic );
+	robot.registerHelpTopic( /^(?:guide|g)$/i, guideTopic );
 	robot.registerCommand( /g(?:uide)?\s(.*)?/i, `\`${prefix}guide {query}\`: __Mechanics Manual__ a helpful guide to various L5R Mechanics.`, ( message, test ) =>
 	{
 		let query = test[1];
@@ -40,7 +40,7 @@ Notes: will display a list of available queries if none is specified.`;
 
 
 
-	robot.registerHelpTopic( /s(?:chool)?/i, schoolTopic );
+	robot.registerHelpTopic( /^(?:school|s)$/i, schoolTopic );
 	robot.registerCommand( /s(?:chool)?\s*(\D*?)\s*(\d)?$/i, `\`${prefix}school {query}\`: __Mechanics Manual__ a helpful guide to various L5R Schools.`, ( message, test ) =>
 	{
 		let query = test[1];
@@ -58,7 +58,7 @@ Notes: will display a list of available queries if none is specified.`;
 	});
 
 
-	robot.registerHelpTopic( /b(?:attle)?/i, battleTopic );
+	robot.registerHelpTopic( /^(?:battle|b)$/i, battleTopic );
 	robot.registerCommand( /b(?:attle)?\s(.*)?/i, `\`${prefix}battle {query}\`: __Mechanics Manual__ a helpful guide to various L5R battles.`, ( message, test ) =>
 	{
 		let query = test[1];

@@ -8,7 +8,7 @@ const {
     StringSelectMenuBuilder,
     EmbedBuilder,
 } = require("discord.js");
-const { CharacterStore, MAX_CHARACTERS_PER_USER } = require("../characterStore");
+const { CharacterStore, MAX_CHARACTERS_PER_USER, ATTRIBUTE_KEYS, EMPHASIS_XP_COST } = require("../characterStore");
 const l5r = require("../characterData");
 const { skillIdForToken, ATTR_ALIASES } = require("../charRoll");
 
@@ -403,6 +403,7 @@ module.exports = (robot) => {
             family: st.familyName || null,
             school: st.schoolName || null,
             skills: {},
+            attributes: {},
             spells: [],
             techs: [],
         };
@@ -428,6 +429,7 @@ module.exports = (robot) => {
             if (v != null && ATTRIBUTE_KEYS.includes(k)) spec.attributes[k] = v;
         }
         if (st.void != null) spec.void = st.void;
+        if (st.xp != null) spec.xp = Math.max(0, Number(st.xp) || 0);
 
         // Base school spells + bonus spells.
         const allSpells = d.spells || [];
@@ -515,6 +517,21 @@ module.exports = (robot) => {
         return { ok: true, userId: target, character: hit.character, asBoss: target !== String(userId) };
     }
 
+    // Compact one-line-per-skill summary for the sheet: "Kenjutsu 3 (agility)".
+    function skillsSummary(char, d) {
+        const entries = Object.entries(char.skills || {})
+            .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+        if (!entries.length) return "_(no skills)_";
+        return entries.map(([sid, spec]) => {
+            const def = (d.skills || []).find(x => x.id === sid);
+            const name = def ? def.name : l5r.humanizeId(sid);
+            const rank = (spec && spec.rank) || 0;
+            const emph = spec && spec.emphasis;
+            const trait = def ? ` (${def.trait})` : "";
+            return `**${name}${emph ? ` (${emph})` : ""}** ${rank}${trait}`;
+        }).join("\n");
+    }
+
     function charSheet(char) {
         const a = char.attributes || {};
         const rings = store.ringsOf(char);
@@ -531,6 +548,7 @@ module.exports = (robot) => {
                 { name: "Insight", value: `Insight ${insight} (Rank ${iRank}) · **XP ${store.xpOf(char)}**`, inline: true },
                 { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0} · Wounds ${char.wounds ?? 0} taken / ${char.woundsHealed ?? 0} healed`, inline: true },
                 { name: "Money", value: `${m.koku ?? 0} koku · ${m.bu ?? 0} bu · ${m.zeni ?? 0} zeni · ${m.fu ?? 0} fu`, inline: true },
+                { name: "Skills", value: skillsSummary(char, data()).slice(0, 1024), inline: false },
                 ...(() => {
                     const mi = magicInfo(char, data());
                     return mi ? [{ name: "Magic", value: mi, inline: false }] : [];
@@ -726,7 +744,8 @@ module.exports = (robot) => {
 
     // Extract the character id from a namespaced custom id like "ch:edit:<charId>" (index 2).
     function charIdOf(id) {
-        return String(id || "").split(":")[2];
+        const parts = String(id || "").split(":");
+        return parts[parts.length - 1];
     }
 
     // Resolve ownership for a charId; on failure edits the reply and returns null.
@@ -1019,16 +1038,15 @@ module.exports = (robot) => {
         return hits.sort((a, b) => a[0] - b[0]);
     }
 
-    // Build the sheet action rows (Edit / Skills / Merits / Advance / Delete / Close).
+    // Build the sheet action rows. Discord allows at most 5 buttons per row,
+    // so buttons are chunked into rows of 5.
     function rowAfterEdit(charId, char) {
-        const r1 = new ActionRowBuilder().addComponents(
+        const buttons = [
             new ButtonBuilder().setCustomId(`${NS}:edit:${charId}`).setLabel("Edit").setStyle(ButtonStyle.Primary),
             new ButtonBuilder().setCustomId(`${NS}:skills:${charId}`).setLabel("Skills").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:assets:${charId}`).setLabel("Advantages/Disadvantages").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:katas:${charId}`).setLabel("Kata").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId(`${NS}:kiho:${charId}`).setLabel("Kiho").setStyle(ButtonStyle.Secondary)
-        );
-        const r2 = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`${NS}:kiho:${charId}`).setLabel("Kiho").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:spells:${charId}`).setLabel("Spells").setStyle(ButtonStyle.Secondary),
             ...(isNezumiShaman(char)
                 ? [new ButtonBuilder().setCustomId(`${NS}:namemagic:${charId}`).setLabel("Name Magic").setStyle(ButtonStyle.Secondary)]
@@ -1039,25 +1057,44 @@ module.exports = (robot) => {
             new ButtonBuilder().setCustomId(`${NS}:promote:${charId}`).setLabel("Promote").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:xp:${charId}`).setLabel("Advance (XP)").setStyle(ButtonStyle.Success),
             new ButtonBuilder().setCustomId(`${NS}:delete:${charId}`).setLabel("Delete").setStyle(ButtonStyle.Danger),
-            new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
-        );
-        return [r1, r2];
+            new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary),
+        ];
+        const rows = [];
+        for (let i = 0; i < buttons.length; i += 5) {
+            rows.push(new ActionRowBuilder().addComponents(buttons.slice(i, i + 5)));
+        }
+        return rows;
     }
 
-    // Build the skill edit modal (rank + emphasis).
+    // Build the skill rank edit modal. Emphasis is bought separately (2 XP)
+    // via the Skills view's **+ Emphasis** button, so it is not edited here.
     function skillEditModal(charId, sid, spec) {
         const modal = new ModalBuilder()
             .setCustomId(`${NS}:skills:editModal:${charId}:${sid}`)
-            .setTitle("Edit Skill");
+            .setTitle("Edit Skill Rank");
         modal.addComponents(new ActionRowBuilder().addComponents(
             new TextInputBuilder()
-                .setCustomId(`${NS}:skills:rank`).setLabel("Rank (0-10)").setValue(String((spec && spec.rank) || 1))
+                .setCustomId(`${NS}:skills:rank`).setLabel("Rank (0-10, 0 removes the skill)").setValue(String((spec && spec.rank) || 1))
                 .setStyle(TextInputStyle.Short).setRequired(true)
         ));
+        return modal;
+    }
+
+    // Build the emphasis modal for a chosen skill.
+    function skillEmphasisModal(charId, sid, def, spec) {
+        const modal = new ModalBuilder()
+            .setCustomId(`${NS}:skills:emphModal:${charId}:${sid}`)
+            .setTitle(`Buy Emphasis (${EMPHASIS_XP_COST} XP)`);
         modal.addComponents(new ActionRowBuilder().addComponents(
             new TextInputBuilder()
-                .setCustomId(`${NS}:skills:emphasis`).setLabel("Emphasis (or leave blank)").setValue((spec && spec.emphasis) || "")
-                .setStyle(TextInputStyle.Short).setRequired(false)
+                .setCustomId(`${NS}:skills:emphasis`)
+                .setLabel("Emphasis (e.g. Notice, Cipher, Tetsubo)")
+                .setPlaceholder(def && def.emphases && def.emphases.length
+                    ? `Choices: ${def.emphases.slice(0, 8).join(", ")}`
+                    : "Type the emphasis name…")
+                .setValue((spec && spec.emphasis) || "")
+                .setStyle(TextInputStyle.Short)
+                .setRequired(true)
         ));
         return modal;
     }
@@ -1189,26 +1226,45 @@ function parseAttrs(raw) {
     const characterHelpTopic = `__Character Sheet__
 Function: create and manage your L5R characters (clan, family, school, stats, skills, magic).
 Form: \`${prefix}character\`
-Commands:
-	\`${prefix}character\` - show your roster and start a new character.
-	\`${prefix}character\` → **Set Active** - choose your default character.
-	\`${prefix}character\` → **Manage** - open a sheet with these buttons:
-	\u2003• **Edit** - change attributes, insight, honor/glory, wounds, money (incl. fu).
-	\u2003• **Skills** - add/edit/remove skills; shows mastery abilities.
-	\u2003• **Advantages/Disadvantages** - add/remove advantages & disadvantages.
-	\u2003• **Kata** - learn/remove kata (costs XP = mastery; checks ring + school).
-	\u2003• **Kiho** - learn/remove kiho (costs XP = mastery; checks school rank + ring).
-	\u2003• **Spells** - add/remove spells (memorizing costs XP = mastery).
-	\u2003• **Name Magic** (Nezumi Shaman) - learn/remove Name Magic spells.
-	\u2003• **Memory Sticks** (Nezumi Rememberer) - create/remove Memory Sticks.
-	\u2003• **Advance (XP)** - spend XP to raise traits/skills.
-	\u2003• **Delete** - remove a character (with confirmation).
-	\u2003• **Close** - dismiss the panel.
-	\`${prefix}xpgrant <Name> <Amount> [player|@user]\` - award XP to a character (admin/boss only); mention a user to register the character to them.
-	\`${prefix}char:<Name>:<Skill>\` - roll a skill for a character (omit Name for your active character).
-Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → School → skills/spells; cancel at any step.`;
 
-    robot.registerHelpTopic(/\bcharacter\b/i, characterHelpTopic);
+**Roster panel** (opens with \`${prefix}character\`):
+\t• **New Character** — start the creation flow (see below).
+\t• **Manage** — pick a character and open its sheet.
+\t• **Set Active** — choose the default character used by \`${prefix}char:<Skill>\`.
+\t• **Close** — dismiss the panel.
+\t• **Cancel** — appears while a creation flow is in progress.
+
+**Creation flow** (New Character):
+\t1. **Name** modal — 1-32 characters, unique per player (max 10 characters).
+\t2. **Clan** — pick from Great Clans, Minor Clans, Imperial & Ronin, Other.
+\t3. **Heritage** — optional: **Roll Heritage** (one roll on the clan's Heritage table; result is posted and its effects — honor/glory/status/taint/money/skills/merits/flaws — apply to the saved character) or **Skip**.
+\t4. **Family** — pick the clan's family (shows trait bonus; vassal families noted).
+\t5. **School** — pick a basic school for the clan.
+\t6. **Skills & spells** — one slot per school skill (pick from the list, **Custom…** to type any skill, or **Skip slot**) and per school spell; **Prev/Next** page through options; **Finish & Save** at any time.
+\t7. **XP prompt** — spend your starting **40 XP** now (**Yes, spend XP** opens a modal for a trait like \`agility 3\` / \`void 3\` and a skill like \`kenjutsu 2\`) or **No, save**.
+\t8. **Ready to save** — review and press **Save Character**. **Cancel** at any step aborts creation.
+
+**Character sheet buttons** (Manage → pick a character):
+\t• **Edit** — modal 1: attributes (\`sta 4 wil 3 ref 2 ...\`), honor, glory, infamy, taint; modal 2: wounds taken/healed and money (\`koku:bu:zeni:fu\`).
+\t• **Skills** — view every skill with rank, emphasis and mastery abilities; **+ Add Skill** (rank 1), **Edit Rank / Remove** (rank 0 removes it), and **+ Emphasis (2 XP)** — pick a skill then type the emphasis; costs a flat **2 XP** (L5R 4e).
+\t• **Advantages/Disadvantages** — **+ Advantage**, **+ Disadvantage**, **Remove…**.
+\t• **Kata** — **+ Add Kata** (eligible only: ring + school checked; costs XP = Mastery Level) and **Remove…**.
+\t• **Kiho** — **+ Add Kiho** (Brotherhood monks use School Rank + Ring; others use Ring only; costs XP = Mastery × by school type) and **Remove…**.
+\t• **Spells** — **+ Add Spell** (filtered by the school's element affinity/deficiency; costs XP = Mastery Level) and **Remove…**.
+\t• **Name Magic** (Nezumi Shaman only) — learn/remove Name Magic spells (max 4 × School Rank; costs XP = Mastery).
+\t• **Memory Sticks** (Nezumi Rememberer only) — add/remove active Memory Sticks (max = Name Ring + School Rank).
+\t• **Promote** — at the current Insight Rank, choose an **alternate path** (replaces that rank's technique) or an **advanced school** to enter.
+\t• **Advance (XP)** — modal to spend XP: a trait (\`agility 4\`) or void (\`void 3\`) and a skill (\`kenjutsu 2\`).
+\t• **Delete** — asks to confirm, then removes the character.
+\t• **Close** — dismiss the sheet.
+
+**XP costs**: trait = 4 × new rank; void = 6 × new rank; skill = 1 × new rank; kata/kiho/spell = Mastery Level (kiho × school-type multiplier).
+**Other commands**:
+\t\`${prefix}xpgrant <Name> <Amount> [player|@user]\` — award XP to a character (owner, Server Admin, or boss; mention a user to register the character to them).\n\t\`${prefix}xpgrant allserver <Amount>\` — grant XP to every character owned by a member of this server (Server Administrator or boss only).
+\t\`${prefix}char:<Name>:<Skill> {tags}\` — roll a skill (omit Name for your active character). See \`${prefix}help char\` for tags.
+Notes: creation asks Name → Clan → Heritage → Family → School → skills/spells; Cancel at any step. All panels are ephemeral to you.`;
+
+    robot.registerHelpTopic(/^(?:character|sheet|characters)$/i, characterHelpTopic);
 
     robot.registerCommand(
         /\bcharacter(?:\s+([\s\S]*))?$/i,
@@ -1452,8 +1508,8 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     return;
                 }
 
-                // Manage a character's skills (view / add / edit rank+emphasis).
-                if (id.startsWith(`${NS}:skills:`)) {
+                // Manage a character's skills (view / add / edit rank / buy emphasis).
+                if (/^ch:skills:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1463,15 +1519,39 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     const owned = Object.keys(c.skills || {});
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:skills:add:${charId}`).setLabel("+ Add Skill").setStyle(ButtonStyle.Primary).setDisabled(owned.length >= 25),
-                        new ButtonBuilder().setCustomId(`${NS}:skills:edit:${charId}`).setLabel("Edit/Remove").setStyle(ButtonStyle.Secondary).setDisabled(owned.length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:skills:edit:${charId}`).setLabel("Edit Rank / Remove").setStyle(ButtonStyle.Secondary).setDisabled(owned.length === 0),
+                        new ButtonBuilder().setCustomId(`${NS}:skills:emph:${charId}`).setLabel(`+ Emphasis (${EMPHASIS_XP_COST} XP)`).setStyle(ButtonStyle.Success).setDisabled(owned.length === 0),
                         new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
                             .setColor(0x7a1f1f)
                             .setTitle(`${c.name} — Skills`)
-                            .setDescription(skillsSheet(c, d))],
+                            .setDescription(`${skillsSheet(c, d)}\n\n_You have **${store.xpOf(c)} XP**. Buying an emphasis costs **${EMPHASIS_XP_COST} XP**._`)],
                         components: [row],
+                    });
+                    return;
+                }
+
+                // Pick an owned skill to buy an emphasis for.
+                if (id.startsWith(`${NS}:skills:emph:`)) {
+                    await interaction.deferUpdate();
+                    const charId = charIdOf(id);
+                    const r = await resolveFor(interaction, userId, id);
+                    if (!r) return;
+                    const d = data();
+                    const owned = Object.entries(r.character.skills || {});
+                    const menu = new StringSelectMenuBuilder()
+                        .setCustomId(`${NS}:skills:pickEmph:${charId}`)
+                        .setPlaceholder("Pick a skill to give an emphasis…")
+                        .addOptions(owned.slice(0, 25).map(([sid, spec]) => {
+                            const def = (d.skills || []).find(x => x.id === sid);
+                            const name = def ? def.name : l5r.humanizeId(sid);
+                            return { value: String(sid), label: `${name} ${spec.rank}${spec.emphasis ? ` (${spec.emphasis})` : ""}`.slice(0, 100) };
+                        }));
+                    await editPanel(interaction, userId, {
+                        content: `**Buy Emphasis** — costs **${EMPHASIS_XP_COST} XP** (you have ${store.xpOf(r.character)} XP). Pick the skill to emphasize.`,
+                        components: [new ActionRowBuilder().addComponents(menu)],
                     });
                     return;
                 }
@@ -1518,7 +1598,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage a character's kata (view / add / remove).
-                if (id.startsWith(`${NS}:katas:`)) {
+                if (/^ch:katas:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1583,7 +1663,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage a character's kiho (view / add / remove).
-                if (id.startsWith(`${NS}:kiho:`)) {
+                if (/^ch:kiho:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1648,7 +1728,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage a character's spells (view / add / remove).
-                if (id.startsWith(`${NS}:spells:`)) {
+                if (/^ch:spells:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1709,7 +1789,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage a Nezumi Shaman's Name Magic spells (view / add / remove).
-                if (id.startsWith(`${NS}:namemagic:`)) {
+                if (/^ch:namemagic:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1776,7 +1856,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage a Nezumi Rememberer's Memory Sticks (view / add / remove).
-                if (id.startsWith(`${NS}:sticks:`)) {
+                if (/^ch:sticks:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -1843,7 +1923,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                 }
 
                 // Manage merits/flaws (advantages/disadvantages).
-                if (id.startsWith(`${NS}:assets:`)) {
+                if (/^ch:assets:[^:]+$/.test(id)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
@@ -2118,14 +2198,7 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                         editPanel(interaction, userId, { content: r.reason });
                         return;
                     }
-                    const row = new ActionRowBuilder().addComponents(
-                        new ButtonBuilder().setCustomId(`${NS}:edit:${r.character.id}`).setLabel("Edit").setStyle(ButtonStyle.Primary),
-                        new ButtonBuilder().setCustomId(`${NS}:assets:${r.character.id}`).setLabel("Advantages/Disadvantages").setStyle(ButtonStyle.Secondary),
-                        new ButtonBuilder().setCustomId(`${NS}:xp:${r.character.id}`).setLabel("Advance (XP)").setStyle(ButtonStyle.Success),
-                        new ButtonBuilder().setCustomId(`${NS}:delete:${r.character.id}`).setLabel("Delete").setStyle(ButtonStyle.Danger),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
-                    );
-                    await editPanel(interaction, userId, { embeds: [charSheet(r.character)], components: [row] });
+                    await editPanel(interaction, userId, { embeds: [charSheet(r.character)], components: rowAfterEdit(r.character.id, r.character) });
                     return;
                 }
 
@@ -2177,6 +2250,17 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     const sid = interaction.values && interaction.values[0];
                     const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
                     await interaction.showModal(skillEditModal(charId, sid, spec));
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:skills:pickEmph:`)) {
+                    const charId = id.split(":")[3];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const sid = interaction.values && interaction.values[0];
+                    const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
+                    const def = (data().skills || []).find(x => x.id === sid) || null;
+                    await interaction.showModal(skillEmphasisModal(charId, sid, def, spec));
                     return;
                 }
 
@@ -2512,14 +2596,13 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     const f = interaction.fields;
                     const results = [];
                     let updated = r.character;
-                    let xpBefore = store.xpOf(updated);
+                    const xpBefore = store.xpOf(updated);
 
                     // Spend XP on traits/void first.
                     const traitRequests = xpParseTraits(f.getTextInputValue(`${NS}:xp:trait`));
                     for (const t of traitRequests) {
                         try {
                             updated = store.spendXpTrait(r.userId, charId, t.attr, t.rank);
-                            xpBefore = store.xpOf(updated);
                             results.push(`▲ ${t.attr} → ${t.rank}`);
                         } catch (err) {
                             results.push(`❌ ${t.attr} → ${t.rank}: ${(err && err.message) || err}`);
@@ -2532,7 +2615,6 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     else if (sk) {
                         try {
                             updated = store.spendXpSkill(r.userId, charId, sk.skillId, sk.rank);
-                            xpBefore = store.xpOf(updated);
                             const def = (d.skills || []).find(x => x.id === sk.skillId);
                             results.push(`▲ ${def ? def.name : sk.skillId} → ${sk.rank}`);
                         } catch (err) {
@@ -2619,7 +2701,29 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                     return;
                 }
 
-                // Skill edit modal submit: change rank / emphasis, or remove (rank 0).
+                // Emphasis modal submit: buy the emphasis for EMPHASIS_XP_COST XP.
+                if (id.startsWith(`${NS}:skills:emphModal:`)) {
+                    await interaction.deferReply({ ephemeral: true });
+                    const parts = id.split(":");
+                    const charId = parts[3];
+                    const sid = parts[4];
+                    const r = await resolveFor(interaction, userId, { charId });
+                    if (!r) return;
+                    const text = interaction.fields.getTextInputValue(`${NS}:skills:emphasis`).trim();
+                    try {
+                        const updated = store.spendXpEmphasis(r.userId, charId, sid, text);
+                        await interaction.editReply({
+                            embeds: [charSheet(updated)],
+                            components: rowAfterEdit(charId, updated),
+                            content: `✅ **${l5r.humanizeId(sid)}** now has the **${text}** emphasis (−${EMPHASIS_XP_COST} XP; ${store.xpOf(updated)} XP left).`,
+                        });
+                    } catch (err) {
+                        await interaction.editReply({ content: `❌ ${(err && err.message) || err}` });
+                    }
+                    return;
+                }
+
+                // Skill edit modal submit: change rank, or remove (rank 0).
                 if (id.startsWith(`${NS}:skills:editModal:`)) {
                     await interaction.deferReply({ ephemeral: true });
                     const parts = id.split(":");
@@ -2633,10 +2737,9 @@ Notes: creation flow asks Name → Clan (grouped) → Heritage → Family → Sc
                         await interaction.editReply({ content: "Rank must be an integer 0-10 (0 removes the skill)." });
                         return;
                     }
-                    const emphasis = f.getTextInputValue(`${NS}:skills:emphasis`).trim() || null;
                     const skills = { ...(r.character.skills || {}) };
                     if (rank <= 0) delete skills[sid];
-                    else skills[sid] = { rank, emphasis };
+                    else skills[sid] = { rank, emphasis: (skills[sid] && skills[sid].emphasis) || null };
                     try {
                         const updated = store.update(r.userId, charId, { skills });
                         await interaction.editReply({ embeds: [charSheet(updated)], components: rowAfterEdit(charId, updated) });
