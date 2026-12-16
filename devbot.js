@@ -1,4 +1,4 @@
-const { Client, Events, GatewayIntentBits } = require('discord.js');
+const { Client, Events, GatewayIntentBits, Partials } = require('discord.js');
 const config = require( './config.json' );
 
 const fs = require( 'fs' );
@@ -14,7 +14,11 @@ const client = new Client({
 		GatewayIntentBits.Guilds,
 		GatewayIntentBits.GuildMessages,
 		GatewayIntentBits.MessageContent,
-	] 
+		GatewayIntentBits.DirectMessages,
+	],
+	partials: [
+		Partials.Channel,
+	]
 });
 
 robot.client = client;
