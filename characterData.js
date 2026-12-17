@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const PAGE_SIZE = 25;
 
@@ -198,8 +199,8 @@ function rollHeritage(data, clanId, d10s) {
 
     // Two separate d10 rolls: one for the subtable, one for the result.
     // `d10s` may be [initial, result] for deterministic testing.
-    const init = d10s ? (Number(d10s[0]) % 10 || 10) : (Math.floor(Math.random() * 10) + 1);
-    const result = d10s ? (Number(d10s[1]) % 10 || 10) : (Math.floor(Math.random() * 10) + 1);
+    const init = d10s ? (Number(d10s[0]) % 10 || 10) : (crypto.randomInt(1, 11));
+    const result = d10s ? (Number(d10s[1]) % 10 || 10) : (crypto.randomInt(1, 11));
 
     // Resolve initial subtable from the clan's range map (keys like "1-3", "8-0").
     let subIdx = 3; // default Mixed

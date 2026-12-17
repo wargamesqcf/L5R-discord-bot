@@ -35,7 +35,7 @@ class FortuneAndWindsDie
 
     roll()
     {
-        const faceIndex = Math.floor(Math.random() * this.faces.length);
+        const faceIndex = require("node:crypto").randomInt(0, this.faces.length);
         this.face = this.faces[faceIndex];
         return this.face;
     }
@@ -65,13 +65,11 @@ class FortuneAndWinds
 {
     static winningHands = {
         "North East West South Fortunes": { name: "Fortunes and Winds", payout: 4 },
-        "North East West South Fortune": { name: "Fortunes and Winds", payout: 4 },
         "North East West South Sun": { name: "The Lady's Breath", payout: 4 },
         "North East West South Void": { name: "Empty Winds", payout: 2 },
         "Earth Water Fire Air Void": { name: "Shinsei's Blessing", payout: 2 },
         "Earth Water Fire Air Sun": { name: "The Lady's Tears", payout: 2 },
         "Earth Water Fire Air Fortunes": { name: "Seven Thunders", payout: 1 },
-        "Earth Water Fire Air Fortune": { name: "Seven Thunders", payout: 1 },
     };
 
     static handOrder = ["earth", "water", "fire", "air", "void"];

@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const config = require( './config.json' );
 const prefix = config.prefix;
 
@@ -26,20 +27,21 @@ class Robot extends EventEmitter
 			{
 				roll: function roll ( exOn = 10, emph = false)
 				{
-					//+ better RNG?
-					let die = 1 + Math.floor( Math.random() * 10 );
+					// Secure-ish RNG for fairness (crypto.randomInt is unbiased).
+					const d10 = () => 1 + crypto.randomInt( 0, 10 );
+					let die = d10();
 					bot.emit ("roll", die ); // for statistics tracking
 
 					if ( emph && die === 1 )
 					{
-						die = 1 + Math.floor( Math.random() * 10 );
+						die = d10();
 						bot.emit ("roll", die ); // for statistics tracking
 					}
 
 					let final = die;
 					while ( die >= exOn )
 					{
-						die = 1 + Math.floor( Math.random() * 10 );
+						die = d10();
 						bot.emit ("roll", die ); // for statistics tracking
 						final += die
 					}
@@ -76,11 +78,12 @@ class Robot extends EventEmitter
 					{	logMsg += `\t`;	}
 				logMsg += `${message.content}`;
 
+				// Best-effort async logging; never block the message handler or
+				// crash if the disk write fails.
 				fs.appendFile( path.join(__dirname, 'logFile.txt'), logMsg , function (err) {
 					if ( err !== null )
 					{
 						console.log(`File Error -> ${err}`);
-						// don't throw err; continue without logging
 					}
 				});
 

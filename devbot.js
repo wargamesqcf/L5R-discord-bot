@@ -1,10 +1,26 @@
 const { Client, Events, GatewayIntentBits, Partials } = require('discord.js');
 
 let dateOfLastMessage;
-const config = require( './config.json' );
 
 const fs = require( 'fs' );
 const path = require( 'path' );
+
+let config;
+try
+{
+	config = require( './config.json' );
+}
+catch (err)
+{
+	console.error( 'Could not load config.json - create it in the project folder with your bot token and prefix:' );
+	console.error( '  { "token": "YOUR_DISCORD_BOT_TOKEN", "prefix": "~" }' );
+	process.exit( 1 );
+}
+if ( !config || !config.token || !config.prefix )
+{
+	console.error( 'config.json must define both "token" and "prefix".' );
+	process.exit( 1 );
+}
 
 const Robot = require( './robot' );
 

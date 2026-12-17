@@ -50,6 +50,14 @@ const ATTRIBUTE_KEYS = [
     "agility", "intelligence",
 ];
 
+// Skill Mastery abilities that grant extra Insight (L5R 4e).
+// Courtier and Etiquette: Rank 3 gives +3 Insight, Rank 7 gives +7 more.
+// Keyed by normalized skill id; entries are [minimum rank, bonus Insight].
+const BUILTIN_INSIGHT_MASTERY = {
+    courtier: [[3, 3], [7, 7]],
+    etiquette: [[3, 3], [7, 7]],
+};
+
 // --- Errors ------------------------------------------------------------------
 
 class CharacterStoreError extends Error
@@ -293,7 +301,7 @@ function applyPatch(char, patch)
                 char.void = cleanAttributeInt(v, "void");
                 break;
             case "insight":
-                char.insight = cleanInt(v, "insight", MAX_ATTRIBUTE);
+                char.insight = cleanInt(v, "insight");
                 break;
             case "xp":
                 char.xp = cleanInt(v, "xp");
@@ -386,6 +394,7 @@ class CharacterStore
     load()
     {
         this.data = { characters: {}, active: {}, wallets: {} };
+        this.loadFailed = false;
         try
         {
             if (fs.existsSync(this.filePath))
@@ -408,16 +417,39 @@ class CharacterStore
                 const w = parsed && typeof parsed === "object" ? parsed.wallets : null;
                 if (w && typeof w === "object")
                     this.data.wallets = { ...w };
+                const b = parsed && typeof parsed === "object" ? parsed.banker : null;
+                if (b && typeof b === "object")
+                    this.data.banker = { ...b };
+                const t = parsed && typeof parsed === "object" ? parsed.tables : null;
+                if (t && typeof t === "object")
+                    this.data.tables = { ...t };
             }
         }
         catch (err)
         {
             console.error(`Failed to load characters from ${this.filePath}:`, err);
+            // Keep a backup of the unreadable file so a later save() cannot
+            // silently wipe the user's characters.
+            this.loadFailed = true;
+            try
+            {
+                const backup = `${this.filePath}.corrupt-${Date.now()}`;
+                fs.copyFileSync(this.filePath, backup);
+                console.error(`Corrupt data backed up to ${backup}`);
+            }
+            catch { /* best effort */ }
         }
     }
 
     save()
     {
+        if (this.loadFailed)
+        {
+            // Never overwrite a file that failed to parse; that would destroy
+            // the user's characters.
+            console.error(`Refusing to save over unreadable file ${this.filePath}`);
+            return;
+        }
         const dir = path.dirname(this.filePath);
         fs.mkdirSync(dir, { recursive: true });
         const tempPath = `${this.filePath}.tmp`;
@@ -739,8 +771,15 @@ class CharacterStore
     }
 
     /**
-     * Insight = (sum of all Rings x 10) + (sum of all Skill Ranks).
+     * Insight = (10 x sum of all Ring Ranks) + (sum of all Skill Ranks)
+     *        + bonus Insight from Skill Mastery abilities (L5R 4e).
      * Rings are derived from the lower Trait of each pair, plus stored Void.
+     *
+     * The extra Insight is read from `char.insightBonuses` (a flat number, or
+     * an array/map of entries `{ name?, amount, rank }` /
+     * `{ <id|name>: { amount, rank } }`), from `char.skills[id].insight`, and
+     * from the optional mastery resolver set with `setInsightBonusResolver`.
+     *
      * @param {object} char
      */
     insightOf(char)
@@ -750,18 +789,111 @@ class CharacterStore
         let skillSum = 0;
         for (const id of Object.keys((char && char.skills) || {}))
             skillSum += Math.max(0, Number((char.skills[id] && char.skills[id].rank) || 0));
-        return ringSum * 10 + skillSum;
+        const base = ringSum * 10 + skillSum;
+        return base + CharacterStore.insightBonusOf(char);
+    }
+
+    /**
+     * Extra Insight from Skill Mastery abilities (e.g. Courtier Rank 3: +3,
+     * Etiquette Rank 3: +3, Rank 7: +7 cumulative). The rules-data layer
+     * (skills.json `mastery`) is consulted when available; `char.insightBonuses`
+     * and `char.skills[id].insight` are also honoured.
+     *
+     * @param {object} char
+     * @returns {number}
+     */
+    static insightBonusOf(char)
+    {
+        const c = (char && char.attributes) ? char : (char && char.skills ? char : null);
+        if (!c) return 0;
+        let total = 0;
+
+        // 1) Flat or structured `char.insightBonuses`.
+        const ib = c.insightBonuses;
+        const add = (entry) => {
+            if (entry === undefined || entry === null) return;
+            if (typeof entry === "number") { total += Math.max(0, Math.trunc(entry)); return; }
+            if (typeof entry !== "object") return;
+            const amount = Number(entry.amount !== undefined ? entry.amount : entry.insight);
+            if (Number.isFinite(amount)) total += Math.max(0, Math.trunc(amount));
+        };
+        if (typeof ib === "number" && Number.isFinite(ib)) total += Math.max(0, Math.trunc(ib));
+        else if (ib && typeof ib === "object")
+        {
+            if (Array.isArray(ib)) for (const e of ib) add(e);
+            else for (const [k, e] of Object.entries(ib))
+            {
+                if (typeof e === "number") add(e);
+                else if (e && typeof e === "object")
+                {
+                    const rank = e.rank === undefined ? Infinity : Number(e.rank);
+                    const skillRank = Number((c.skills && c.skills[k] && c.skills[k].rank) || 0);
+                    if (!Number.isFinite(rank) || skillRank === 0 || skillRank >= rank) add(e);
+                }
+            }
+        }
+
+        // 2) Per-skill bonus recorded on the skill entry.
+        for (const id of Object.keys(c.skills || {}))
+        {
+            const spec = c.skills[id];
+            if (spec && spec.insight !== undefined) add(spec.insight);
+        }
+
+        // 3) Built-in Mastery abilities that grant Insight: Courtier and
+        // Etiquette (Rank 3: +3, Rank 7: +7, cumulative). Always applied so
+        // these work without any data pack.
+        const covered = new Set();
+        for (const [id, spec] of Object.entries(c.skills || {}))
+        {
+            const rank = Number((spec && spec.rank) || 0);
+            if (BUILTIN_INSIGHT_MASTERY[id])
+            {
+                covered.add(id);
+                for (const [mr, bonus] of BUILTIN_INSIGHT_MASTERY[id])
+                    if (rank >= mr) total += bonus;
+            }
+        }
+
+        // 4) Optional data-driven Mastery resolver for any *other* skills
+        // (e.g. extra skills added by future data packs). Built-in skills are
+        // already counted above, so the resolver should ignore them to avoid
+        // double counting.
+        if (typeof CharacterStore._masteryInsightBonus === "function")
+        {
+            try { total += Math.max(0, Number(CharacterStore._masteryInsightBonus(c)) || 0); }
+            catch { /* data unavailable -> ignore */ }
+        }
+
+        return total;
+    }
+
+    /**
+     * Configure the optional L5R data resolver used by `insightBonusOf` to
+     * pick up skill Mastery abilities that grant extra Insight (Courtier /
+     * Etiquette: Rank 3 +3, Rank 7 +7 cumulative).
+     *
+     * The resolver receives the character and must return the extra Insight
+     * as a number. Passing `null`/`undefined` disables the hook.
+     *
+     * @param {((char:object)=>number)|null} fn
+     */
+    static setInsightBonusResolver(fn)
+    {
+        CharacterStore._masteryInsightBonus = typeof fn === "function" ? fn : null;
     }
 
     /**
      * Insight Rank from an Insight score (L5R 4e).
-     * 1-149 -> 1, 150-174 -> 2, 175-199 -> 3, 200-224 -> 4, 225-249 -> 5, +25 -> +1.
+     * 0-149 -> 1, 150-174 -> 2, 175-199 -> 3, 200-224 -> 4, 225-249 -> 5,
+     * then +25 per rank. Ranks are capped at 8 (Insight 350+), the highest
+     * rank published in the L5R 4e core rules.
      */
     static insightRank(insight)
     {
         const i = Math.max(0, Number(insight) || 0);
         if (i < 150) return 1;
-        return Math.floor((i - 100) / 25);
+        return Math.min(8, Math.floor((i - 100) / 25));
     }
 
     /**
@@ -1082,6 +1214,36 @@ class CharacterStore
             .map(([id, record]) => ({ id, ...record }))
             .sort((a, b) => b.balanceFu - a.balanceFu)
             .slice(0, limit);
+    }
+
+    // --- Active table snapshots (Fortunes & Winds persistence) -----------------
+
+    /**
+     * Save the per-channel table snapshot (shooter, phase, players, pending
+     * bets) so pending wagers survive a restart instead of vanishing with the
+     * in-memory table. Each snapshot is a plain object produced by
+     * `FortuneAndWindsTable.toSnapshot()`.
+     */
+    saveTable(channelId, snapshot)
+    {
+        if (!this.data.tables || typeof this.data.tables !== "object")
+            this.data.tables = {};
+        this.data.tables[String(channelId)] = snapshot;
+        this.save();
+    }
+
+    removeTable(channelId)
+    {
+        if (!this.data.tables) return;
+        if (!(String(channelId) in this.data.tables)) return;
+        delete this.data.tables[String(channelId)];
+        this.save();
+    }
+
+    listTables()
+    {
+        if (!this.data.tables || typeof this.data.tables !== "object") return [];
+        return Object.entries(this.data.tables).map(([channelId, snapshot]) => ({ channelId, snapshot }));
     }
 }
 

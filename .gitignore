@@ -1,3 +1,5 @@
 config.json
-config.json:2
 data/
+logFile.txt
+__pycache__/
+*.pyc

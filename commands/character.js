@@ -52,7 +52,31 @@ module.exports = (robot) => {
 
     function data() {
         if (!cachedData || !cachedData.ok) cachedData = l5r.loadL5RData();
+        if (cachedData && cachedData.ok) CharacterStore.setInsightBonusResolver(insightBonusFromMastery);
         return cachedData;
+    }
+
+    // Extra Insight granted by Skill Mastery abilities (L5R 4e). Courtier and
+    // Etiquette are covered by the store's built-in table; this resolver adds
+    // mastery Insight for any other skill whose mastery text grants it
+    // (e.g. from a future data pack).
+    const BUILTIN_INSIGHT_IDS = new Set(["courtier", "etiquette"]);
+    function insightBonusFromMastery(char) {
+        const d = cachedData && cachedData.ok ? cachedData : { skills: [] };
+        let total = 0;
+        for (const [sid, spec] of Object.entries((char && char.skills) || {})) {
+            if (BUILTIN_INSIGHT_IDS.has(String(sid).toLowerCase())) continue;
+            const def = (d.skills || []).find(x => x.id === sid);
+            const rank = (spec && spec.rank) || 0;
+            if (!def || !rank) continue;
+            for (const [, text] of masteryFor(def, rank)) {
+                if (!/insight/i.test(String(text || ""))) continue;
+                // "+3 extra Insight", "another +7 extra Insight", "+N Insight"
+                const m = String(text).match(/\+\s*(\d+)\s*(?:extra\s+)?insight/i);
+                if (m) total += Number(m[1]) || 0;
+            }
+        }
+        return total;
     }
 
     function dataNotice() {

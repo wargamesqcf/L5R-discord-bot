@@ -99,6 +99,21 @@ module.exports = (robot) =>
         tables,
     };
 
+    // Whether the message author may change another player's purse or mint
+    // currency: server Administrators or configured bosses (config.boss).
+    async function canManagePurse(message)
+    {
+        const boss = robot.config ? robot.config.boss : undefined;
+        const bosses = boss == null ? [] : (Array.isArray(boss) ? boss : [boss]);
+        if (bosses.some((b) => String(b).trim() === message.author.id)) return true;
+        let member = message.member;
+        if (!member && message.guild && typeof message.guild.members?.fetch === "function")
+        {
+            try { member = await message.guild.members.fetch(message.author.id); } catch { /* ignore */ }
+        }
+        return !!(member && member.permissions && member.permissions.has("Administrator"));
+    }
+
     function getOrCreateTable(channelId)
     {
         let table = tables.get(channelId);
@@ -110,8 +125,92 @@ module.exports = (robot) =>
         return table;
     }
 
+    
+    // Persist the table's turn state whenever it may have changed. Called
+    // after every successful bet/roll/pass so pending wagers survive a restart.
+    function persistTable(table)
+    {
+        try
+        {
+            if (!table) return;
+            if (table.phase === "resolved" || !table.hasAnyPendingBets())
+            {
+                // Nothing to recover: a resolved turn or empty board needs no
+                // snapshot; drop any stale one.
+                store.removeTable(table.channelId);
+            }
+            else
+            {
+                store.saveTable(table.channelId, table.toSnapshot());
+            }
+        }
+        catch (err)
+        {
+            console.error("Failed to persist F&W table:", err && err.stack ? err.stack : err);
+        }
+    }
+
+    // Restore any tables that were active when the bot stopped. Any turn that
+    // was interrupted mid-roll cannot be resumed without its dice state, so
+    // its pending bets are refunded and the table restarts at betting.
+    function resumeTables()
+    {
+        let restored = 0;
+        for (const { channelId, snapshot } of store.listTables())
+        {
+            try
+            {
+                const table = FortuneAndWindsTable.fromSnapshot(channelId, store, snapshot);
+                if (snapshot.phase === "rolling")
+                {
+                    const refunded = table.refundAllPendingBetsUnsafely();
+                    table.phase = "betting";
+                    if (refunded > 0)
+                        console.log(`F&W: interrupted turn in channel ${channelId} refunded ${refunded} Fu.`);
+                }
+                tables.set(channelId, table);
+                restored += 1;
+                persistTable(table);
+            }
+            catch (err)
+            {
+                console.error(`Failed to restore F&W table ${channelId}:`, err && err.stack ? err.stack : err);
+            }
+        }
+        if (restored > 0) console.log(`F&W: restored ${restored} table(s).`);
+    }
+
+    resumeTables();
+
+    // On graceful shutdown refund any pending bets and clear snapshots so no
+    // Fu is ever left dangling across a restart. If the process is killed
+    // instead, `resumeTables()` handles the leftovers on the next boot.
+    let shuttingDown = false;
+    function refundAllOnShutdown()
+    {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        for (const [channelId, table] of tables.entries())
+        {
+            try
+            {
+                const refunded = table.refundAllPendingBets();
+                if (refunded > 0)
+                    console.log(`F&W: shutdown refunded ${refunded} Fu in channel ${channelId}.`);
+                store.removeTable(channelId);
+            }
+            catch (err)
+            {
+                console.error("F&W shutdown refund failed:", err && err.stack ? err.stack : err);
+            }
+        }
+    }
+    process.once("SIGINT", () => { refundAllOnShutdown(); process.exit(0); });
+    process.once("SIGTERM", () => { refundAllOnShutdown(); process.exit(0); });
+
     async function sendOrUpdateTable(channel, table)
     {
+        persistTable(table);
         const payload = table.renderPayload();
         if (table.message)
         {
@@ -122,11 +221,14 @@ module.exports = (robot) =>
             }
             catch (_err)
             {
+                // The original panel is gone (deleted/channel changed).
+                // Delete/ignore it and paste a fresh one.
                 table.message = null;
             }
         }
         const sent = await channel.send(payload);
         table.message = sent;
+        persistTable(table);
         return sent;
     }
 
@@ -214,6 +316,7 @@ Subcommands:
                     }
                     const refunded = table.refundAllPendingBets();
                     tables.delete(message.channel.id);
+                    store.removeTable(message.channel.id);
                     const note = refunded > 0 ? ` Refunded ${formatCurrency(refunded)} in pending bets.` : "";
                     await message.channel.send(`Fortunes and Winds table closed.${note}`);
                     return;
@@ -399,6 +502,11 @@ Subcommands:
 
                 if (sub === "set")
                 {
+                    if (!(await canManagePurse(message)))
+                    {
+                        await message.reply("Only an admin (Server Administrator permission) or boss can set a purse.");
+                        return;
+                    }
                     const parsed = parseCurrency(tokens.slice(1).join(" "));
                     if (!parsed.ok)
                     {
@@ -412,6 +520,11 @@ Subcommands:
 
                 if (sub === "add" || sub === "give")
                 {
+                    if (!(await canManagePurse(message)))
+                    {
+                        await message.reply("Only an admin (Server Administrator permission) or boss can add coins to a purse.");
+                        return;
+                    }
                     const parsed = parseCurrency(tokens.slice(1).join(" "));
                     if (!parsed.ok || parsed.fu <= 0)
                     {
@@ -425,6 +538,11 @@ Subcommands:
 
                 if (sub === "reset")
                 {
+                    if (!(await canManagePurse(message)))
+                    {
+                        await message.reply("Only an admin (Server Administrator permission) or boss can reset a purse.");
+                        return;
+                    }
                     const newBal = store.setBalance(message.author.id, displayName, DEFAULT_STARTING_BALANCE_FU);
                     await message.reply(`Reset **${displayName}'s** purse to **${formatCurrency(newBal)}**.`);
                     return;
@@ -584,6 +702,7 @@ Subcommands:
                         await interaction.reply({ content: res.error, ephemeral: true });
                         return;
                     }
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                     return;
                 }
@@ -596,6 +715,7 @@ Subcommands:
                         await interaction.reply({ content: res.error, ephemeral: true });
                         return;
                     }
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                     return;
                 }
@@ -608,6 +728,7 @@ Subcommands:
                         await interaction.reply({ content: res.error, ephemeral: true });
                         return;
                     }
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                     return;
                 }
@@ -620,6 +741,7 @@ Subcommands:
                         await interaction.reply({ content: res.error, ephemeral: true });
                         return;
                     }
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                     return;
                 }
@@ -632,6 +754,7 @@ Subcommands:
                         await interaction.reply({ content: res.error, ephemeral: true });
                         return;
                     }
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                     return;
                 }
@@ -645,6 +768,7 @@ Subcommands:
                     }
                     const refunded = table.refundAllPendingBets();
                     tables.delete(channelId);
+                    store.removeTable(channelId);
                     const note = refunded > 0 ? ` Refunded ${formatCurrency(refunded)} in pending bets.` : "";
                     await interaction.update({
                         content: `Fortunes and Winds table closed by **${displayName}**.${note}`,
@@ -670,6 +794,7 @@ Subcommands:
                     await interaction.reply({ content: res.error, ephemeral: true });
                     return;
                 }
+                persistTable(table);
                 await interaction.update(table.renderPayload());
                 return;
             }
@@ -704,6 +829,7 @@ Subcommands:
 
                 if (interaction.isFromMessage())
                 {
+                    persistTable(table);
                     await interaction.update(table.renderPayload());
                 }
                 else

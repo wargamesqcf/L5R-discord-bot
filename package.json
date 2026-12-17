@@ -2,17 +2,19 @@
   "name": "onnotangu",
   "version": "1.0.0",
   "description": "A dice bot for L5R 4e",
-  "main": "index.js",
+  "main": "devbot.js",
   "scripts": {
-    "test": "node --test test/fortuneAndWinds.test.js test/characterStore.test.js test/character.test.js test/charRoll.test.js test/characterCommand.test.js test/characterPanel.test.js test/xpgrant.test.js test/skillEmphasis.test.js"
+    "start": "node devbot.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "discord.js": "^14.11.0",
-    "pm2": "^7.1.4",
-    "websocket": "^1.0.34",
     "ws": "^8.12.0"
+  },
+  "devDependencies": {
+    "pm2": "^7.1.4"
   }
 }

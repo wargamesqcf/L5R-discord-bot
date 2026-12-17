@@ -96,6 +96,87 @@ class FortuneAndWindsTable
         };
     }
 
+    /**
+     * Plain-object snapshot of the turn state needed to resume after a
+     * restart (shooter, phase, seated players, pending wagers). Game dice /
+     * last settlement are intentionally not persisted: a turn mid-roll is
+     * simply restarted at the betting phase after pending bets are refunded
+     * by the loader (see commands/fortuneAndWinds.js `resumeTables`).
+     */
+    toSnapshot()
+    {
+        const toObj = (m) => Object.fromEntries([...m.entries()].map(([k, v]) => [k, { ...v }]));
+        const bets = {};
+        for (const zone of ["standard", "win", "lose", "threeRolls", "fewer"])
+            bets[zone] = toObj(this.bets[zone]);
+        return {
+            channelId: String(this.channelId),
+            shooter: this.shooter ? { ...this.shooter } : null,
+            players: [...this.players.entries()].map(([id, p]) => ({ id, name: p.name })),
+            phase: this.phase,
+            bets,
+        };
+    }
+
+    /**
+     * Restore a table snapshot produced by `toSnapshot()`.
+     * @param {object} snap
+     * @returns {FortuneAndWindsTable}
+     */
+    static fromSnapshot(channelId, store, snap)
+    {
+        const table = new FortuneAndWindsTable(channelId, store);
+        if (!snap || typeof snap !== "object") return table;
+        if (snap.shooter && snap.shooter.id)
+            table.shooter = { id: String(snap.shooter.id), name: String(snap.shooter.name || snap.shooter.id) };
+        for (const p of Array.isArray(snap.players) ? snap.players : [])
+            if (p && p.id) table.players.set(String(p.id), { id: String(p.id), name: String(p.name || p.id) });
+        const phase = snap.phase;
+        // A turn caught mid-roll is not resumable without the dice state, so
+        // it restarts at betting. Pending wagers are refunded by the caller.
+        table.phase = phase === "rolling" ? "betting" : (phase === "resolved" ? "resolved" : "betting");
+        for (const zone of ["standard", "win", "lose", "threeRolls", "fewer"])
+        {
+            const entries = (snap.bets && snap.bets[zone]) || {};
+            for (const [uid, bet] of Object.entries(entries))
+            {
+                if (!bet || typeof bet !== "object") continue;
+                const copy = { ...bet, userId: String(bet.userId || uid) };
+                table.bets[zone].set(copy.userId, copy);
+            }
+        }
+        return table;
+    }
+
+    /** Refund every pending bet and clear the boards (restart recovery). */
+    refundAllPendingBetsUnsafely()
+    {
+        let total = 0;
+        for (const bet of this.bets.standard.values())
+        {
+            const amt = (Number(bet.amountFu) || 0) + (Number(bet.lordMoonFu) || 0);
+            if (amt > 0)
+            {
+                this.store.refundBet(bet.userId, bet.name, amt);
+                total += amt;
+            }
+        }
+        for (const zone of ["win", "lose", "threeRolls", "fewer"])
+        {
+            for (const bet of this.bets[zone].values())
+            {
+                const amt = Number(bet.amountFu) || 0;
+                if (amt > 0)
+                {
+                    this.store.refundBet(bet.userId, bet.name, amt);
+                    total += amt;
+                }
+            }
+        }
+        this.bets = this.createEmptyBets();
+        return total;
+    }
+
     joinSeat(userId, name)
     {
         this.store.ensureUser(userId, name);
@@ -154,22 +235,29 @@ class FortuneAndWindsTable
         const oldTotal = existing ? existing.amountFu + existing.lordMoonFu : 0;
         const newTotal = amountFu * 2;
 
-        if (oldTotal > 0)
+        // Check affordability BEFORE refunding the old bet, so a failed
+        // re-stake can never leave the refunded amount in the purse (free
+        // money if the balance changed in between).
+        const balance = this.store.getBalance(userId, name);
+        const available = balance + oldTotal;
+        if (available < newTotal)
         {
-            this.store.refundBet(userId, name, oldTotal);
-        }
-
-        if (!this.store.deductBet(userId, name, newTotal))
-        {
-            if (oldTotal > 0)
-            {
-                this.store.deductBet(userId, name, oldTotal);
-            }
-            const balance = this.store.getBalance(userId, name);
             return {
                 ok: false,
                 error: `Insufficient funds. Standard Bet requires ${formatCurrency(amountFu)} + ${formatCurrency(amountFu)} for Lord Moon (${formatCurrency(newTotal)} total). Your purse has ${formatCurrency(balance)}.`,
             };
+        }
+
+        if (oldTotal > 0)
+        {
+            this.store.refundBet(userId, name, oldTotal);
+        }
+        if (!this.store.deductBet(userId, name, newTotal))
+        {
+            // Should not happen after the check above, but keep the old bet
+            // intact if it ever does.
+            if (oldTotal > 0) this.store.deductBet(userId, name, oldTotal);
+            return { ok: false, error: "Insufficient funds." };
         }
 
         this.bets.standard.set(userId, {
@@ -225,6 +313,17 @@ class FortuneAndWindsTable
         const existing = betMap.get(userId);
         const oldAmount = existing ? existing.amountFu : 0;
 
+        // Check affordability before refunding the old bet (see placeStandardBet).
+        const balance = this.store.getBalance(userId, name);
+        const available = balance + oldAmount;
+        if (available < amountFu)
+        {
+            return {
+                ok: false,
+                error: `Insufficient funds for ${SIDE_BET_INFO[zone].name}. You tried to bet ${formatCurrency(amountFu)}, but your purse has ${formatCurrency(balance)}.`,
+            };
+        }
+
         if (oldAmount > 0)
         {
             this.store.refundBet(userId, name, oldAmount);
@@ -232,15 +331,8 @@ class FortuneAndWindsTable
 
         if (!this.store.deductBet(userId, name, amountFu))
         {
-            if (oldAmount > 0)
-            {
-                this.store.deductBet(userId, name, oldAmount);
-            }
-            const balance = this.store.getBalance(userId, name);
-            return {
-                ok: false,
-                error: `Insufficient funds for ${SIDE_BET_INFO[zone].name}. You tried to bet ${formatCurrency(amountFu)}, but your purse has ${formatCurrency(balance)}.`,
-            };
+            if (oldAmount > 0) this.store.deductBet(userId, name, oldAmount);
+            return { ok: false, error: "Insufficient funds." };
         }
 
         betMap.set(userId, { userId, name, amountFu });
