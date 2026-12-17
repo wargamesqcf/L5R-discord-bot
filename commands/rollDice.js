@@ -220,7 +220,7 @@ module.exports = (robot) =>
 		}
 	});
 
-	robot.registerHelpLine( `\`${prefix}xpgrant <Name> <Amount> [player|@user]\`: __Award XP__ - grant experience to one character (owner, Server Admin, or boss). Omit recipient or use \`player\` for the owner; mention a user to register the character to them.\n\t\`${prefix}xpgrant allserver <Amount>\`: __Award XP (Server)__ - grants \`<Amount>\` XP to EVERY character owned by a member of the server this is run in (open to anyone with the Discord **Administrator** permission, or the bot boss). Must be run in a server, not a DM. See \`${prefix}help xpgrant\`.`);
+	robot.registerHelpLine( `\`${prefix}xpgrant <Name> <Amount> [player|@user]\`: __Award XP__ - grant experience to one character (owner, Server Admin, or boss). Omit recipient or use \`player\` for the owner; mention a user to register the character to them.`);
 
 	robot.registerHelpLine( `\`${prefix}char:<Name>:<Skill>\`: __Character Roll__ - roll a skill for a saved character (e.g. \`${prefix}char:Ronin:Kenjutsu\`). Use an attribute for an unskilled roll. If <Name> is omitted, your active character is used. Add tags like \`tn15\`, \`raise1\`, \`+2\`, \`-1\`, \`emphasis\`, \`keeplow\`, \`mastery\`, \`unskilled\` (e.g. \`char:Ronin:Kenjutsu tn15 raise1 emphasis\`).`);
 
@@ -343,16 +343,16 @@ See also: \`${prefix}help roll\` for the generic dice pool syntax, \`${prefix}he
 
 	const xpgrantHelpTopic = `__Award XP (xpgrant)__
 Function: award experience points to characters.
-Form 1 — one character: \`${prefix}xpgrant <Name> <Amount> [player|@user]\`
+Option 1 — one character: \`${prefix}xpgrant <Name> <Amount> [player|@user]\`
 \t\`<Name>\` the character's name.
 \t\`<Amount>\` number of XP to add.
 \t\`[player]\` (or omitted): award the character's owner.
 \t\`[@user]\` mention a Discord user to register the character to them and award it.
-\tWho: the character's owner, a server member with the **Administrator** permission, or the bot boss.
+\tWho: the character's owner, a server member with the **Administrator** permission.
 \tExample: \`${prefix}xpgrant Joto 5\`, \`${prefix}xpgrant Joto 5 @Player\`.
-Form 2 — whole server: \`${prefix}xpgrant allserver <Amount>\`
+Option 2 — whole server: \`${prefix}xpgrant allserver <Amount>\`
 \tAdds \`<Amount>\` XP to **every character whose owner is a member of the Discord server** the command is run in. Characters owned by people outside the server (or non-members) get nothing.
-\tWho: anyone with the Discord **Administrator** permission in this server, or the bot boss (no boss-only lock).
+\tWho: anyone with the Discord **Administrator** permission in this server.
 \tMust be used inside a server — it is refused in DMs.
 \tExample: \`${prefix}xpgrant allserver 5\` gives every PC on the server 5 XP and reports each character's new total.
 Notes: \`<Amount>\` must be a positive integer. The bot reports how many characters were granted XP and lists their names/totals.`;

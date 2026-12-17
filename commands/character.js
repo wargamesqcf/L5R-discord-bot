@@ -142,7 +142,7 @@ module.exports = (robot) => {
         renderSelect(interaction, userId, st, d);
     }
 
-    function renderSelect(interaction, userId, st) {
+    function renderSelect(interaction, userId, st, d) {
         const step = selectStepFor(st);
         if (!step || step.items.length === 0) {
             clearPending(interaction.user.id);
@@ -155,7 +155,6 @@ module.exports = (robot) => {
 
         let rows = [];
         let context = step.title;
-        const d = data();
 
         if (step.ctx === "clan") {
             // Group clans by category, one select per group (each visible at once).

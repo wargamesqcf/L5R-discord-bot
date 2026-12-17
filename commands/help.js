@@ -10,23 +10,60 @@ Notes: Will list available blessings along with a brief summary if an individual
 
 	robot.registerHelpTopic( /^(?:help|h)$/i, helpHelptopic );
 
+	// Split text into chunks of at most 2000 chars (Discord's message limit),
+	// preferring newline boundaries so help lines don't break mid-sentence.
+	function chunkText( text, limit = 2000 )
+	{
+		if ( text.length <= limit )
+		{	return [ text ];	}
+
+		const chunks = [];
+		let rest = text;
+		while ( rest.length > limit )
+		{
+			let cut = rest.lastIndexOf( "\n", limit );
+			if ( cut <= 0 )
+			{	cut = limit;	}
+			chunks.push( rest.slice( 0, cut ) );
+			rest = rest.slice( cut );
+		}
+		if ( rest.length )
+		{	chunks.push( rest );	}
+		return chunks;
+	}
+
 	// Try to DM the user; if DMs are closed, fall back to the channel.
 	async function sendHelpText( message, text )
 	{
+		const chunks = chunkText( text );
+
 		try
 		{
-			await message.author.send( text );
+			for ( const chunk of chunks )
+			{
+				await message.author.send( chunk );
+			}
 		}
 		catch ( err )
 		{
-			try
+			let headerSent = false;
+			for ( const chunk of chunks )
 			{
-				await message.channel.send( `${message.author} (couldn't DM you — here is your help)
-${text}` );
-			}
-			catch ( err2 )
-			{
-				console.error( "Failed to send help:", ( err2 && err2.message ) || err2 );
+				try
+				{
+					if ( !headerSent )
+					{
+						// Send the notice as its own message so it can't push a
+						// chunk over Discord's 2000 character limit.
+						await message.channel.send( `${message.author.username} (couldn't DM you — here is your help)` );
+						headerSent = true;
+					}
+					await message.channel.send( chunk );
+				}
+				catch ( err2 )
+				{
+					console.error( "Failed to send help:", ( err2 && err2.message ) || err2 );
+				}
 			}
 		}
 	}
@@ -62,8 +99,8 @@ ${text}` );
 				}
 			}
 			
-			if (message.channel.type !== "dm") 
-			{	message.channel.send(`**${message.author} has consulted the mad dragon and they have ${ !found ? "not " : "" }responded**`);	}
+			if ( !message.channel.isDMBased() )
+			{	message.channel.send(`**${message.author.username} has consulted the mad dragon and they have ${ !found ? "not " : "" }responded**`);	}
 
 			if ( found )
 			{	
@@ -76,9 +113,9 @@ ${text}` );
 		}
 		else
 		{
-			if (message.channel.type !== "dm")
+			if ( !message.channel.isDMBased() )
 			{
-				message.channel.send(`**${message.author} has gazed into the vast cosmos**`);
+				message.channel.send(`**${message.author.username} has gazed into the vast cosmos**`);
 			}
 
 			sendHelpText( message, `I am Pan Ku, the Mad Dragon. My whims shall determine your fate!
@@ -90,7 +127,7 @@ __Available Prayers__
 ${ Array.from( robot.helpLine ).sort().join('\n\t') }
 
 __Detailed Help Topics__ (use \`${prefix}help {topic}\`)
-\`roll\`, \`character\`, \`char\`, \`xpgrant\`, \`fw\`, \`purse\`, \`guide\`, \`school\`, \`battle\`, \`Opportunity\`, \`help\``);
+\`roll\`, \`character\`, \`char\`, \`xpgrant\`, \`fw\`, \`purse\`, \`guide\`, \`battle\`, \`Opportunity\`, \`help\``);
 		}
 	});
 }

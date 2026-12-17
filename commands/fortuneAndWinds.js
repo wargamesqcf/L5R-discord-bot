@@ -4,9 +4,10 @@ const {
     TextInputStyle,
     ActionRowBuilder,
 } = require("discord.js");
-const { parseCurrency, formatCurrency } = require("../currency");
+const { parseCurrency, formatCurrency, FU_PER_KOKU, FU_PER_BU, FU_PER_ZENI } = require("../currency");
 const { CharacterStore, DEFAULT_STARTING_BALANCE_FU } = require("../characterStore");
 const { FortuneAndWindsTable, SIDE_BET_INFO } = require("../fortuneTable");
+const { loadL5RData } = require("../characterData");
 
 const RULES_TEXT = [
     "**Fortunes and Winds — Rules & Payouts**",
@@ -62,6 +63,36 @@ module.exports = (robot) =>
     const prefix = robot.config.prefix;
     const store = new CharacterStore();
     const tables = new Map(); // channelId -> FortuneAndWindsTable
+
+    // --- Starting purse = starting money (outfit) of their school -------------
+    // When a wallet is first created (~purse / ~fw), seed it with the starting
+    // money of the user's character's school (active character first, otherwise
+    // their first character). Falls back to DEFAULT_STARTING_BALANCE_FU when the
+    // user has no character, or the school has no outfit money data.
+    let cachedL5R = null;
+    function l5rData()
+    {
+        if (!cachedL5R || !cachedL5R.ok) cachedL5R = loadL5RData();
+        return cachedL5R;
+    }
+
+    store.walletStartingFu = (userId) =>
+    {
+        const chars = store.list(userId);
+        if (!chars.length) return null;
+        const ch = store.activeCharacter(userId) || chars[0];
+        if (!ch) return null;
+
+        const school = (l5rData().schools || []).find(s =>
+            (ch.schoolId && s.id === ch.schoolId) || (ch.school && s.name === ch.school));
+        const outfit = (school && school.outfit) || null;
+        if (!outfit) return null;
+
+        const fu = (Number(outfit.koku) || 0) * FU_PER_KOKU
+                 + (Number(outfit.bu) || 0) * FU_PER_BU
+                 + (Number(outfit.zeni) || 0) * FU_PER_ZENI;
+        return fu > 0 ? fu : null;
+    };
 
     robot.utils.fortuneAndWinds = {
         store,

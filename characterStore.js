@@ -373,6 +373,13 @@ class CharacterStore
     {
         this.filePath = filePath;
         this.data = { characters: {}, active: {}, wallets: {} };
+        /**
+         * Optional resolver: (userId, store) => number|null.
+         * When set, a brand-new wallet is created with the returned starting
+         * balance (Fu) instead of DEFAULT_STARTING_BALANCE_FU.
+         * Returning null/undefined falls back to the default.
+         */
+        this.walletStartingFu = null;
         this.load();
     }
 
@@ -987,7 +994,19 @@ class CharacterStore
     {
         const key = String(userId);
         if (!this.data.wallets[key])
-            this.data.wallets[key] = { name: key, balanceFu: DEFAULT_STARTING_BALANCE_FU, wageredFu: 0, wonFu: 0 };
+        {
+            let startingFu = DEFAULT_STARTING_BALANCE_FU;
+            if (typeof this.walletStartingFu === "function")
+            {
+                try
+                {
+                    const custom = this.walletStartingFu(key, this);
+                    if (Number.isFinite(custom) && custom >= 0) startingFu = Math.trunc(custom);
+                }
+                catch { /* keep the default on resolver errors */ }
+            }
+            this.data.wallets[key] = { name: key, balanceFu: startingFu, wageredFu: 0, wonFu: 0 };
+        }
         return this.data.wallets[key];
     }
 

@@ -76,11 +76,11 @@ class Robot extends EventEmitter
 					{	logMsg += `\t`;	}
 				logMsg += `${message.content}`;
 
-				fs.appendFile( 'logFile.txt', logMsg , function (err) {
+				fs.appendFile( path.join(__dirname, 'logFile.txt'), logMsg , function (err) {
 					if ( err !== null )
 					{
 						console.log(`File Error -> ${err}`);
-						throw err;
+						// don't throw err; continue without logging
 					}
 				});
 

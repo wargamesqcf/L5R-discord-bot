@@ -1,4 +1,6 @@
 const { Client, Events, GatewayIntentBits, Partials } = require('discord.js');
+
+let dateOfLastMessage;
 const config = require( './config.json' );
 
 const fs = require( 'fs' );

@@ -112279,3 +112279,29 @@ Flesh cutter arrow
 @.wargames,								~character
 @TestUser,								~fw rules
 @TestUser,								~fw help
+@.wargames,								~help
+@tester,									~guide attack stance
+@tester,									~guide ATTACK STANCE
+@tester,									~school suzume bushi 2
+@tester,									~g void points
+@tester,									~school suzume bushi
+@tester,									~stats
+@tester,									~battle mass battle
+@tester,									~stats
+@tester,									~b
+@tester,									~Opportunity
+@tester,									~opportunity
+@tester,									~help
+@.wargames,								~help
+@.wargames,								~help
+@tester,									~help
+@tester,									~help guide
+@.wargames,								~help
+@.wargames,								~help xpgrant
+@.wargames,								~help fw
+@.wargames,								~school
+@t,										~stats
+@t,										~guide
+@t,										~battle
+@.wargames,								~guide help
+@.wargames,								~guide blank

@@ -23,7 +23,7 @@ const ATTR_ALIASES = {
     per: "perception", perception: "perception",
     agi: "agility", agility: "agility",
     int: "intelligence", intelligence: "intelligence",
-    void: "void", void: "void",
+    void: "void",
 };
 
 // Normalize a skill token: lowercase and strip spaces/punctuation so "Lore: History"
