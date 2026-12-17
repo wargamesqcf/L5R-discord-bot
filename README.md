@@ -18,13 +18,28 @@ If you are not a developer, I could always use people dedicated and/or crazy eno
 
 
 ## How to use Panku
-Once you have access to a working instance of the bot
-Commands to trigger the bot are prefixed with a character set in the config file*.
-My version uses `~`.
->Eg: `~4k3` or `~help`
+Once you have access to a working instance of the bot, you can interact with it using commands prefixed with a character set (default: `~`).
 
-To start out try the `help` command to get a list of all commands the bot recognises. you can get more in-depth information on an individual command by adding it to the end of a `help` command
->Eg: `\help roll`
+### Basic Commands
+Use the `help` command to see all available commands and their descriptions. You can also get detailed information on specific commands by appending them to the `help` command.
+
+### Available Commands:
+- **roll**: `__Roll the Dice__` - Rolls a pool of dice. Obeys the rule of 10.
+- **character**: `__Character Sheet__` - Create and manage your L5R characters (clan, family, school, stats, skills, magic).
+- **char**: `__Character Rolls__` - Roll a skill (or attribute for an unskilled roll) for a saved character. Obeys the Rule of 10.
+- **xpgrant**: `__Award XP (xpgrant)__` - Award experience points to characters.
+- **fw**: `__Fortunes and Winds__` - Play the Rokugani dice game Fortunes and Winds with live board, Kanji dice, side bets, and currency tracking.
+- **purse**: `__Rokugan Purse__` - Track and manage your Koku, Bu, Zeni, and Fu for Fortunes and Winds.
+- **guide**: `__Mechanic Manual__` - Gives helpful information about various L5R Mechanics.
+- **battle**: `__Mechanic Manual__` - Gives helpful information about various L5R battles.
+- **Opportunity**: `__Heroic Opportunities__` - Generates a random Heroic Opportunity for use in Mass Battle.
+- **help**: `__Instruction Manual__` - Displays information about Pan Ku's various blessings.
+
+### Examples:
+- `~help` — Show all available commands.
+- `~help roll` — Show detailed info on how to roll dice.
+- `~help character` — Show how to create and manage characters.
+- `~help fw` — Show how to play Fortunes and Winds.
 
 __*__ You will have to make your own config.json file if you want to run your own version of the bot. See below.
 
