@@ -24,16 +24,16 @@ Once you have access to a working instance of the bot, you can interact with it 
 Use the `help` command to see all available commands and their descriptions. You can also get detailed information on specific commands by appending them to the `help` command.
 
 ### Available Commands:
-- `~roll:` - Rolls a pool of dice. Obeys the rule of 10.
-- `~character:` - Create and manage your L5R characters (clan, family, school, stats, skills, magic).
-- `~char:` - Roll a skill (or attribute for an unskilled roll) for a saved character. Obeys the Rule of 10.
-- `~xpgrant:` - Award experience points to characters.
-- `~fw:` - Play the Rokugani dice game Fortunes and Winds with live board, Kanji dice, side bets, and currency tracking.
-- `~purse:` - Track and manage your Koku, Bu, Zeni, and Fu for Fortunes and Winds.
-- `~guide:` - Gives helpful information about various L5R Mechanics.
-- `~battle:` - Gives helpful information about various L5R battles.
-- `~Opportunity:` - Generates a random Heroic Opportunity for use in Mass Battle.
-- `~help:` - Displays information about Pan Ku's various blessings.
+- `~roll` - Rolls a pool of dice. Obeys the rule of 10.
+- `~character` - Create and manage your L5R characters (clan, family, school, stats, skills, magic).
+- `~char` - Roll a skill (or attribute for an unskilled roll) for a saved character. Obeys the Rule of 10.
+- `~xpgrant` - Award experience points to characters.
+- `~fw` - Play the Rokugani dice game Fortunes and Winds with live board, Kanji dice, side bets, and currency tracking.
+- `~purse` - Track and manage your Koku, Bu, Zeni, and Fu for Fortunes and Winds.
+- `~guide` - Gives helpful information about various L5R Mechanics.
+- `~battle` - Gives helpful information about various L5R battles.
+- `~Opportunity` - Generates a random Heroic Opportunity for use in Mass Battle.
+- `~help` - Displays information about Pan Ku's various blessings.
 
 ### Examples:
 - `~help` — Show all available commands.
