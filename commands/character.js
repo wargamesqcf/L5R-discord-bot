@@ -24,7 +24,14 @@ const { skillIdForToken, ATTR_ALIASES } = require("../charRoll");
 const NS = "ch";
 const ERROR_LOG_FILE = path.resolve(__dirname, "..", "data", "characterErrors.log");
 
+// Error-log kinds. "error" = self-reported (auto-captured by trackError).
+// "report" = user-reported (user clicked the Error Details button and described it).
+const ERROR_KIND_SELF = "error";
+const ERROR_KIND_USER = "report";
+
 function appendErrorLog(kind, entry) {
+    if (kind !== ERROR_KIND_SELF && kind !== ERROR_KIND_USER)
+        throw new Error(`appendErrorLog: invalid kind "${kind}" (must be "${ERROR_KIND_SELF}" or "${ERROR_KIND_USER}")`);
     try {
         const line = JSON.stringify({ kind, ...entry }) + "\n";
         fs.mkdir(path.dirname(ERROR_LOG_FILE), { recursive: true }, (dirErr) => {
@@ -843,7 +850,7 @@ module.exports = (robot) => {
                 { name: "Attributes", value: `Sta ${a.stamina ?? 0} · Will ${a.willpower ?? 0} · Ref ${a.reflexes ?? 0} · Awa ${a.awareness ?? 0}\nStr ${a.strength ?? 0} · Per ${a.perception ?? 0} · Agi ${a.agility ?? 0} · Int ${a.intelligence ?? 0}`, inline: true },
                 { name: "Rings", value: `Earth ${rings.earth} · Air ${rings.air} · Water ${rings.water} · Fire ${rings.fire} · Void ${rings.void}`, inline: true },
                 { name: "Insight", value: `Insight ${insight} (Rank ${iRank}) · **XP ${store.xpOf(char)}**`, inline: true },
-                { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0} · Wounds ${char.wounds ?? 0} taken / ${char.woundsHealed ?? 0} healed`, inline: true },
+                { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0}\nWounds: ${store.netWounds(char)} taken (rank: ${store.woundRanks(char).current.name}, TN penalty: +${store.woundRanks(char).current.tnPenalty}) / ${char.woundsHealed ?? 0} healed`, inline: true },
                 { name: "Money", value: `${m.koku ?? 0} koku · ${m.bu ?? 0} bu · ${m.zeni ?? 0} zeni · ${m.fu ?? 0} fu`, inline: true },
                 { name: "Skills", value: skillsSummary(char, data()).slice(0, 1024), inline: false },
                 ...(() => {

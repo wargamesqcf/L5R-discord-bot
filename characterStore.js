@@ -656,12 +656,77 @@ class CharacterStore
 
     /**
      * Wound model: healthy level = Earth * 5 (L5R 4e).
-     * @returns {{max:number, current:number}}
+     * @returns {{max:number, current:number, netWounds:number}}
      */
     healthOf(char)
     {
         const max = this.ringsOf(char).earth * 5;
-        return { max, current: Math.max(0, max - (Number(char && char.wounds) || 0)) };
+        const netWounds = this.netWounds(char);
+        return { max, current: Math.max(0, max - netWounds), netWounds };
+    }
+
+    /**
+     * Net wounds actually on the character: wounds taken minus wounds healed.
+     * A character's wound rank is determined by net wounds, not raw wounds.
+     * @param {object} char any character object from this store
+     * @returns {number} net wounds (>= 0)
+     */
+    netWounds(char)
+    {
+        const wounds = Math.max(0, Number(char && char.wounds) || 0);
+        const healed = Math.max(0, Number(char && char.woundsHealed) || 0);
+        return Math.max(0, wounds - healed);
+    }
+
+    /**
+     * TN penalty from the character's current wound rank (L5R 4e).
+     * @param {object} char any character object from this store
+     * @returns {number} TN penalty to add to all rolls
+     */
+    woundTNPenalty(char)
+    {
+        return this.woundRanks(char).current.tnPenalty;
+    }
+
+    /**
+     * Inflict damage on a character (delta-based). Adds to wounds taken.
+     * @param {string} userId owner of the character
+     * @param {string} id character id
+     * @param {number} amount damage to inflict (must be >= 0)
+     * @returns {object} updated character
+     * @throws CharacterStoreError NOT_FOUND | INVALID
+     */
+    inflictDamage(userId, id, amount)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const dmg = cleanInt(amount, "damage");
+        if (dmg < 0) fail("INVALID", "Damage must be non-negative");
+        raw.wounds = (Number(raw.wounds) || 0) + dmg;
+        this.save();
+        return clone(raw);
+    }
+
+    /**
+     * Heal damage on a character (delta-based). Adds to wounds healed,
+     * but never lets healed exceed wounds taken.
+     * @param {string} userId owner of the character
+     * @param {string} id character id
+     * @param {number} amount healing to apply (must be >= 0)
+     * @returns {object} updated character
+     * @throws CharacterStoreError NOT_FOUND | INVALID
+     */
+    healDamage(userId, id, amount)
+    {
+        const raw = this.rawFind(userId, id);
+        if (!raw) fail("NOT_FOUND", "Character not found");
+        const heal = cleanInt(amount, "healing");
+        if (heal < 0) fail("INVALID", "Healing must be non-negative");
+        const net = this.netWounds(raw);
+        const newHealed = Math.min((Number(raw.woundsHealed) || 0) + heal, Number(raw.wounds) || 0);
+        raw.woundsHealed = newHealed;
+        this.save();
+        return clone(raw);
     }
 
     /**
@@ -671,11 +736,16 @@ class CharacterStore
      * Earth*5 wounds; every subsequent rank holds Earth*2 wounds. Each rank has
      * a TN penalty when the character is within that rank.
      *
+     * Wound ranks are determined by NET wounds (wounds taken - wounds healed),
+     * not raw wounds taken.
+     *
      * @param {object} char
      * @returns {{
      *   earth:number,
      *   ranks:Array<{name:string, tnPenalty:number, max:number, min:number}>,
-     *   current: {name:string, tnPenalty:number}
+     *   current: {name:string, tnPenalty:number},
+     *   netWounds:number,
+     *   total:number
      * }}
      */
     woundRanks(char)
@@ -701,12 +771,12 @@ class CharacterStore
         });
         // Cap cumulative so a wound value past Out still resolves to Out.
         const total = cumulative;
-        const wounds = Math.max(0, Number(char && char.wounds) || 0);
+        const wounds = this.netWounds(char);
         let current = ranks[0];
         for (const r of ranks)
             if (wounds >= r.min && wounds < r.max) { current = r; break; }
         if (wounds >= total) current = ranks[ranks.length - 1];
-        return { earth, ranks, current, total };
+        return { earth, ranks, current, total, netWounds: wounds };
     }
 
     /**

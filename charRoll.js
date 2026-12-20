@@ -83,6 +83,7 @@ function resolveCharRoll(store, data, userId, charName, skillToken, customTn) {
     const alias = ATTR_ALIASES[normToken(token)];
     if (alias) {
         const val = traitOf(alias);
+        const woundPenalty = store.woundTNPenalty(character);
         // Unskilled: dice never explode (explodeOn 11 disables explosions).
         return {
             ok: true,
@@ -98,7 +99,8 @@ function resolveCharRoll(store, data, userId, charName, skillToken, customTn) {
             trait: alias,
             traitValue: val,
             skill: null,
-            note: `unskilled (${alias} ${val})`,
+            woundPenalty,
+            note: `unskilled (${alias} ${val})${woundPenalty > 0 ? `, wound TN +${woundPenalty}` : ""}`,
         };
     }
 
@@ -112,6 +114,7 @@ function resolveCharRoll(store, data, userId, charName, skillToken, customTn) {
     const trait = def.trait;
     const traitValue = traitOf(trait);
     const pool = rank + traitValue;
+    const woundPenalty = store.woundTNPenalty(character);
 
     return {
         ok: true,
@@ -128,7 +131,8 @@ function resolveCharRoll(store, data, userId, charName, skillToken, customTn) {
         skillRank: rank,
         trait,
         traitValue,
-        note: `${def.name} ${rank} (${trait} ${traitValue})`,
+        woundPenalty,
+        note: `${def.name} ${rank} (${trait} ${traitValue})${woundPenalty > 0 ? `, wound TN +${woundPenalty}` : ""}`,
     };
 }
 

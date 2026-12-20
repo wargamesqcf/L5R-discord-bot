@@ -69,4 +69,3 @@ client.login( config.token );
 
 robot.load( path.resolve( __dirname, "commands" ) );
 robot.load( path.resolve( __dirname, "guides" ) );
-robot.load( path.resolve( __dirname, "schools" ) );

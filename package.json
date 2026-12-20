@@ -2,7 +2,7 @@
   "name": "onnotangu",
   "version": "1.0.0",
   "description": "A dice bot for L5R 4e",
-  "main": "devbot.js",
+  "main": "bot.js",
   "scripts": {
     "start": "node devbot.js",
     "test": "node --test"

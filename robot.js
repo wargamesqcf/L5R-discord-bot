@@ -80,6 +80,7 @@ class Robot extends EventEmitter
 
 				// Best-effort async logging; never block the message handler or
 				// crash if the disk write fails.
+				this.rotateLog();
 				fs.appendFile( path.join(__dirname, 'logFile.txt'), logMsg , function (err) {
 					if ( err !== null )
 					{
@@ -90,6 +91,25 @@ class Robot extends EventEmitter
 				command( message, test );
 			}
 		})
+	}
+
+	rotateLog(maxBytes = 1024 * 1024)
+	{
+		const logPath = path.join(__dirname, 'logFile.txt');
+		try
+		{
+			if (!fs.existsSync(logPath)) return;
+			const stat = fs.statSync(logPath);
+			if (stat.size < maxBytes) return;
+			const rotated = `${logPath}.${Date.now()}`;
+			fs.renameSync(logPath, rotated);
+			fs.writeFileSync(logPath, '', 'utf8');
+			console.log(`Rotated logFile.txt to ${rotated}`);
+		}
+		catch (err)
+		{
+			console.error(`Failed to rotate logFile.txt: ${err && err.message}`);
+		}
 	}
 
 	registerCommand( activator, help, command )

@@ -111,7 +111,7 @@ module.exports = (robot) =>
 		currPool.explodeOn = customExplode || res.explodeOn;
 		currPool.emphasis = customEmphasis || res.emphasis;
 		currPool.keepHigh = keepHigh;
-		currPool.TN = res.tn;
+		currPool.TN = res.tn + (res.woundPenalty || 0);
 		currPool.raises = (customRaises != null ? customRaises : res.raises);
 		currPool.bonus += customBonus || 0;
 		currPool.owner = `${message.author.username} (${res.character.name})`;
@@ -124,7 +124,7 @@ module.exports = (robot) =>
 	//   ~xpgrant <Name> <Amount> [player|@user]   - one character (owner only / boss / admin)
 	//   ~xpgrant allserver <Amount>               - every character owned by a member of this server
 	//                                                          (server admins only, or boss)
-	robot.registerCommand( /xpgrant\s+([^\s]+)\s+(\d+)(?:\s+(.+))?/i, async (message, syll) =>
+	robot.registerCommand( /xpgrant\s+([^\s]+)(?:\s+(\d+))?(?:\s+(.+))?/i, async (message, syll) =>
 	{
 		// Admin role (server Administrator permission) or boss.
 		const boss = robot.config ? robot.config.boss : undefined;
@@ -145,7 +145,7 @@ module.exports = (robot) =>
 		}
 
 		const target = (syll[1] || "").trim();
-		const amount = Number(syll[2]);
+		const amount = syll[2] ? Number(syll[2]) : 1; // default 1 XP if no amount specified
 		const recipient = (syll[3] || "").trim();
 		const store = sharedStore();
 
@@ -203,14 +203,14 @@ module.exports = (robot) =>
 		if (recipient && recipient.toLowerCase() !== "player") {
 			// A Discord server user was specified: register the character to them.
 			const mention = recipient.match(/^<@!?(\d+)>$/);
-			const id = mention ? mention[1] : recipient.replace(/^@/, "");
-			const recipientMember = id ? message.guild && message.guild.members.cache.get(id) : null;
-			targetUserId = id || char.userId;
-			targetLabel = recipientMember ? `@${recipientMember.user.username}` : `user ${id}`;
-			// Re-parent the character to the new owner so they can manage it.
-			try {
+			// Only re-parent if a valid user mention was provided
+			if (mention) {
+				const id = mention[1];
+				const recipientMember = message.guild && message.guild.members.cache.get(id);
+				targetUserId = id;
+				targetLabel = recipientMember ? `@${recipientMember.user.username}` : `user <@!${id}>`;
 				store.update(char.userId, char.id, { userId: targetUserId });
-			} catch (e) { /* field may not be patchable; handled below */ }
+			}
 		}
 		try {
 			const updated = store.earnXp(targetUserId, char.id, amount);
