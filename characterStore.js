@@ -50,6 +50,20 @@ const ATTRIBUTE_KEYS = [
     "agility", "intelligence",
 ];
 
+// Normalize techs to ensure they have the { rank, tech } format.
+// This handles edge cases where techs might be stored in a different format.
+function normalizeTechs(techs)
+{
+    if (!Array.isArray(techs)) return [];
+    return techs.map(t => {
+        if (typeof t === "string") return { rank: 1, tech: t };
+        if (t && typeof t === "object" && !Array.isArray(t)) {
+            return { rank: Number(t.rank) || 1, tech: String(t.tech || t.name || "").trim() || "Unnamed Tech" };
+        }
+        return { rank: 1, tech: "Unnamed Tech" };
+    });
+}
+
 // Skill Mastery abilities that grant extra Insight (L5R 4e).
 // Courtier and Etiquette: Rank 3 gives +3 Insight, Rank 7 gives +7 more.
 // Keyed by normalized skill id; entries are [minimum rank, bonus Insight].
@@ -98,7 +112,7 @@ function cleanName(v)
 
 function cleanOptionalString(v, field)
 {
-    if (v === null) return null;
+    if (v === null || v === undefined) return null;
     if (typeof v !== "string")
         fail("INVALID", `${field} must be a string or null`);
     const s = v.trim();
@@ -189,9 +203,7 @@ function cleanTechs(v)
         if (typeof t === "string") t = { tech: t };
         if (typeof t !== "object" || t === null || Array.isArray(t))
             fail("INVALID", `techs[${i}] must be an object { rank, tech }`);
-        const tech = cleanOptionalString(t.tech, `techs[${i}].tech`);
-        if (!tech)
-            fail("INVALID", `techs[${i}].tech is required`);
+        const tech = cleanOptionalString(t.tech, `techs[${i}].tech`) || cleanOptionalString(t.name, `techs[${i}].name`) || `Unknown Tech ${i + 1}`;
         const rank = t.rank === undefined ? 1 : cleanInt(t.rank, `techs[${i}].rank`);
         return { rank, tech };
     });
@@ -329,6 +341,8 @@ function applyPatch(char, patch)
                 break;
             case "techs":
                 char.techs = cleanTechs(v);
+                // Additional normalization to handle any edge cases
+                char.techs = normalizeTechs(char.techs);
                 break;
             case "spells":
                 char.spells = cleanSpells(v);
@@ -603,6 +617,8 @@ class CharacterStore
                 fail("DUPLICATE_NAME", `You already have a character named "${String(patch.name).trim()}"`);
         }
         applyPatch(char, patch);
+        // Normalize techs to ensure they have the { rank, tech } format
+        if (char.techs) char.techs = normalizeTechs(char.techs);
         this.save();
         return clone(char);
     }

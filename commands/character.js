@@ -1,3 +1,5 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const {
     ModalBuilder,
     TextInputBuilder,
@@ -8,11 +10,108 @@ const {
     StringSelectMenuBuilder,
     EmbedBuilder,
 } = require("discord.js");
-const { CharacterStore, MAX_CHARACTERS_PER_USER, ATTRIBUTE_KEYS, EMPHASIS_XP_COST } = require("../characterStore");
+const {
+    CharacterStore,
+    MAX_CHARACTERS_PER_USER,
+    ATTRIBUTE_KEYS,
+    EMPHASIS_XP_COST,
+    STARTING_ATTRIBUTE,
+    MAX_ATTRIBUTE,
+} = require("../characterStore");
 const l5r = require("../characterData");
 const { skillIdForToken, ATTR_ALIASES } = require("../charRoll");
 
 const NS = "ch";
+const ERROR_LOG_FILE = path.resolve(__dirname, "..", "data", "characterErrors.log");
+
+function appendErrorLog(kind, entry) {
+    try {
+        const line = JSON.stringify({ kind, ...entry }) + "\n";
+        fs.mkdir(path.dirname(ERROR_LOG_FILE), { recursive: true }, (dirErr) => {
+            if (dirErr) {
+                console.error("appendErrorLog mkdir failed:", dirErr.message);
+                return;
+            }
+            fs.appendFile(ERROR_LOG_FILE, line, (err) => {
+                if (err) console.error("appendErrorLog write failed:", err.message);
+            });
+        });
+    } catch (err) {
+        console.error("appendErrorLog failed:", err && err.message);
+    }
+}
+
+// --- Robust Error Handling System ---
+
+// Safe interaction response helper that handles already-acknowledged interactions.
+async function safeRespond(interaction, payload)
+{
+    try
+    {
+        // Don't force ephemeral on editReply (not supported after deferUpdate/deferReply)
+        const isEphemeral = payload.ephemeral === true;
+        const cleanPayload = { ...payload };
+        delete cleanPayload.ephemeral;
+
+        if (interaction.replied || interaction.deferred)
+        {
+            await interaction.editReply(cleanPayload);
+        }
+        else
+        {
+            await interaction.reply({ ...cleanPayload, ephemeral: isEphemeral });
+        }
+    }
+    catch (err)
+    {
+        try
+        {
+            await interaction.followUp({ ...payload, ephemeral: true });
+        }
+        catch (followErr)
+        {
+            console.error("safeRespond failed (all methods):", followErr && followErr.message);
+        }
+    }
+}
+
+// Safe defer helper.
+async function safeDefer(interaction, { update = false, ephemeral = false } = {})
+{
+    try
+    {
+        if (update)
+        {
+            await interaction.deferUpdate();
+        }
+        else
+        {
+            await interaction.deferReply({ ephemeral });
+        }
+        return true;
+    }
+    catch (err)
+    {
+        console.error("safeDefer failed:", err && err.message);
+        return false;
+    }
+}
+
+// Wrap an interaction handler with robust error handling.
+// Ensures pending state is cleared on error and user gets a clear message.
+async function withErrorHandling(interaction, userId, handler, context = "")
+{
+    try
+    {
+        await handler();
+    }
+    catch (err)
+    {
+        console.error(`Error in character interaction${context ? ` (${context})` : ""}:`, err && err.stack || err);
+        clearPending(userId);
+        await safeRespond(interaction, { content: "Something went wrong with that character command. Please try again." });
+    }
+}
 
 module.exports = (robot) => {
     const prefix = robot.config.prefix;
@@ -20,6 +119,8 @@ module.exports = (robot) => {
 
     const pending = new Map();
     const panelMessages = new Map(); // userId -> { msg, name } the original ~character Message object + owner name
+    const userErrors = new Map(); // userId -> { error: string, context: string, screen: string, stack?: string, time: number }
+    const userScreens = new Map(); // userId -> last screen name shown to this user
 
     // Edit (or create) the original ~character panel message for a user.
     async function editPanel(interaction, userId, payload) {
@@ -30,6 +131,70 @@ module.exports = (robot) => {
         const next = { ...payload };
         if (!('embeds' in payload)) next.embeds = [];
         if (!('components' in payload)) next.components = [];
+        else next.components = [...payload.components];
+
+        // Discord does not allow mixing buttons (type 2) with select menus (type 3+)
+        // in the same ActionRow — a select menu fills the entire row width.
+        function appendButtonToRows(rows, btn) {
+            const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
+            const lastIsButtonRow = Boolean(
+                lastRow &&
+                Array.isArray(lastRow.components) &&
+                lastRow.components.length > 0 &&
+                lastRow.components.length < 5 &&
+                lastRow.components.every(c => c && c.data && c.data.type === 2)
+            );
+            if (lastIsButtonRow) {
+                lastRow.components.push(btn);
+            } else if (rows.length < 5) {
+                rows.push(new ActionRowBuilder().addComponents(btn));
+            } else if (lastRow && lastRow.components && lastRow.components.length > 0) {
+                // Only replace inside a button row; never overwrite a select menu.
+                if (lastRow.components.every(c => c && c.data && c.data.type === 2)) {
+                    lastRow.components[lastRow.components.length - 1] = btn;
+                }
+            }
+        }
+
+        // Ensure every panel message has a single combined Cancel / Close button so users can always exit.
+        const closeId = `${NS}:close`;
+        let hasClose = false;
+        for (const row of (next.components || [])) {
+            for (const comp of row.components || []) {
+                if (comp.data && comp.data.custom_id === closeId) { hasClose = true; break; }
+            }
+            if (hasClose) break;
+        }
+        if (!hasClose) {
+            const closeBtn = new ButtonBuilder().setCustomId(closeId).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary);
+            appendButtonToRows(next.components, closeBtn);
+        }
+
+        // Always add an Error Details button so users can report errors with context.
+        const errId = `${NS}:error:details`;
+        let hasErrBtn = false;
+        for (const row of (next.components || [])) {
+            for (const comp of row.components || []) {
+                if (comp.data && comp.data.custom_id === errId) { hasErrBtn = true; break; }
+            }
+            if (hasErrBtn) break;
+        }
+        if (!hasErrBtn) {
+            const errBtn = new ButtonBuilder()
+                .setCustomId(errId)
+                .setLabel("⚠️ Error Details")
+                .setStyle(ButtonStyle.Danger);
+            appendButtonToRows(next.components, errBtn);
+        }
+
+        // Add error context line to content if a tracked error exists.
+        const trackedErr = userErrors.get(String(userId));
+        if (trackedErr && typeof next.content === "string") {
+            const where = trackedErr.screen && trackedErr.screen !== "unknown" ? ` on screen \`${trackedErr.screen}\`` : "";
+            const prefixLine = `⚠️ **An error occurred${where}:** ${trackedErr.error}\n${trackedErr.context ? `*Context: ${trackedErr.context}*\n` : ""}`;
+            next.content = (prefixLine + next.content).slice(0, 2000);
+        }
+
         try {
             if (msg) {
                 await msg.edit(next);
@@ -41,7 +206,17 @@ module.exports = (robot) => {
             }
         } catch (err) {
             console.error("editPanel failed:", err && err.message);
-            try { await interaction.followUp({ ...next, ephemeral: true }); } catch {}
+            trackError(userId, err, "editPanel", "panel");
+            // Try multiple fallback methods to notify the user
+            try {
+                if (interaction.replied || interaction.deferred) {
+                    await interaction.editReply({ content: `❌ Panel update failed: ${err.message}`, ephemeral: false });
+                } else {
+                    await interaction.reply({ content: `❌ Panel update failed: ${err.message}`, ephemeral: true });
+                }
+            } catch (replyErr) {
+                try { await interaction.followUp({ content: `❌ Panel update failed: ${err.message}`, ephemeral: true }); } catch {}
+            }
         }
     }
     function panelOwnerName(userId) {
@@ -94,6 +269,62 @@ module.exports = (robot) => {
         pending.delete(String(userId));
     }
 
+    // --- Screen & error tracking system ---
+    function setScreen(userId, screen) {
+        if (userId != null && screen) userScreens.set(String(userId), String(screen));
+    }
+
+    function getScreen(userId) {
+        return userScreens.get(String(userId)) || null;
+    }
+
+    function inferScreen(userId, interaction = null) {
+        const st = pending.get(String(userId));
+        if (st && st.step) {
+            if (st.step === "done") {
+                const slot = (st.queue || [])[st.queueIndex || 0];
+                if (slot) return `post:${slot.kind}`;
+                return st.xpPrompted ? "save" : "xp_prompt";
+            }
+            return st.step;
+        }
+        const tracked = getScreen(userId);
+        if (tracked) return tracked;
+        const cid = interaction && interaction.customId;
+        if (typeof cid === "string" && cid.startsWith(`${NS}:`)) {
+            const parts = cid.split(":");
+            if (parts[1] === "create" && parts[2]) return parts[2];
+            if (parts[1] === "post" && parts[2]) return `post:${parts[2]}`;
+            if (parts[1]) return parts[1];
+        }
+        return "unknown";
+    }
+
+    function trackError(userId, error, context = "", screen = "", interaction = null) {
+        const resolvedScreen = screen || inferScreen(userId, interaction);
+        const entry = {
+            userId: String(userId),
+            error: error && error.message ? error.message : String(error),
+            context,
+            screen: resolvedScreen,
+            stack: error && error.stack ? error.stack : undefined,
+            time: Date.now(),
+            timestamp: new Date().toISOString(),
+        };
+        userErrors.set(String(userId), entry);
+        setScreen(userId, resolvedScreen);
+        console.error(`[CHARACTER ERROR] user=${userId} screen="${entry.screen}" context="${context}"`, error && error.stack || error);
+        appendErrorLog("error", entry);
+    }
+
+    function clearError(userId) {
+        userErrors.delete(String(userId));
+    }
+
+    function getError(userId) {
+        return userErrors.get(String(userId)) || null;
+    }
+
     function checkName(userId, rawName) {
         const name = String(rawName || "").trim();
         if (name.length < 1 || name.length > 32)
@@ -121,7 +352,7 @@ module.exports = (robot) => {
     }
 
     function cancelButton() {
-        return new ButtonBuilder().setCustomId(`${NS}:cancel`).setLabel("Cancel").setStyle(ButtonStyle.Danger);
+        return new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary);
     }
 
     function progressLine(st) {
@@ -176,6 +407,7 @@ module.exports = (robot) => {
 
         const view = l5r.pageOf(step.items, st.page || 1);
         st.page = view.page;
+        setScreen(userId, step.ctx);
 
         let rows = [];
         let context = step.title;
@@ -236,7 +468,7 @@ module.exports = (robot) => {
         }
 
         editPanel(interaction, userId, {
-            content: `${context}\n${progressLine(st)}\n_Pick one, or **Cancel** to start over._`,
+            content: `${context}\n${progressLine(st)}\n_Pick one, or **Cancel / Close** to start over._`,
             components: rows,
         });
     }
@@ -274,128 +506,161 @@ module.exports = (robot) => {
         return cats.some(c => type === c || name.includes(c));
     }
 
-    function startPostCreationUI(interaction, userId, st) {
-        const d = data();
-        if (!d.ok) {
+    async function startPostCreationUI(interaction, userId, st) {
+        try {
+            const d = data();
+            if (!d.ok) {
+                clearPending(userId);
+                clearError(userId);
+                await editPanel(interaction, userId, { content: dataNotice() });
+                return;
+            }
+            st.step = "done";
+            st.schoolData = schoolOf(d, st);
+            st.customSkills = [];
+            st.customSpells = [];
+            st.queue = buildPostQueue(st, d);
+            st.queueIndex = 0;
+            st.postPage = 1;
+            clearError(userId);
+            await renderPostCreation(interaction, userId, st, d);
+        } catch (err) {
+            trackError(userId, err, "startPostCreationUI");
             clearPending(userId);
-            editPanel(interaction, userId, { content: dataNotice() });
-            return;
+            await safeRespond(interaction, { content: `❌ Error starting post-creation: ${err.message}`, ephemeral: true });
         }
-        st.step = "done";
-        st.schoolData = schoolOf(d, st);
-        st.customSkills = [];
-        st.customSpells = [];
-        st.queue = buildPostQueue(st, d);
-        st.queueIndex = 0;
-        st.postPage = 1;
-        renderPostCreation(interaction, userId, st, d);
     }
 
     // Render ONE post-creation slot (skill or spell), or the save screen at the end.
-    function renderPostCreation(interaction, userId, st, d) {
-        const queue = st.queue || [];
-        const idx = st.queueIndex || 0;
+    async function renderPostCreation(interaction, userId, st, d) {
+        try {
+            const queue = st.queue || [];
+            const idx = st.queueIndex || 0;
 
-        if (idx >= queue.length) {
-            if (st.xpPrompted) {
-                renderSaveScreen(interaction, userId, st);
-            } else {
-                renderXpPrompt(interaction, userId, st);
+            if (idx >= queue.length) {
+                if (st.xpPrompted) {
+                    await renderSaveScreen(interaction, userId, st);
+                } else {
+                    await renderXpPrompt(interaction, userId, st);
+                }
+                return;
             }
-            return;
-        }
 
-        const slot = queue[idx];
-        const candidates = slot.kind === "skill"
-            ? l5r.skillsForCategories(d, slot.categories)
-            : l5r.spellsForElement(d, slot.element);
+            const slot = queue[idx];
+            setScreen(userId, `post:${slot.kind}`);
+            const candidates = slot.kind === "skill"
+                ? l5r.skillsForCategories(d, slot.categories)
+                : l5r.spellsForElement(d, slot.element);
 
-        const view = l5r.pageOf(candidates, st.postPage || 1);
-        st.postPage = view.page;
+            const view = l5r.pageOf(candidates, st.postPage || 1);
+            st.postPage = view.page;
 
-        const rows = [];
-        if (candidates.length > 0) {
-            const menu = new StringSelectMenuBuilder()
-                .setCustomId(`${NS}:post:pick`)
-                .setPlaceholder(view.count > 1 ? `Page ${view.page}/${view.count} - pick one…` : "Pick one…")
-                .addOptions(l5r.selectOptions(view.options));
-            // Select menu lives in its own row; Prev/Next go in a second buttons row.
-            rows.push(new ActionRowBuilder().addComponents(menu));
-            if (view.count > 1) {
-                rows.push(new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId(`${NS}:post:page:${view.page - 1}`).setLabel("‹ Prev").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasPrev),
-                    new ButtonBuilder().setCustomId(`${NS}:post:page:${view.page + 1}`).setLabel("Next ›").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasNext),
-                ));
+            const rows = [];
+            if (candidates.length > 0) {
+                const menu = new StringSelectMenuBuilder()
+                    .setCustomId(`${NS}:post:pick`)
+                    .setPlaceholder(view.count > 1 ? `Page ${view.page}/${view.count} - pick one…` : "Pick one…")
+                    .addOptions(l5r.selectOptions(view.options));
+                rows.push(new ActionRowBuilder().addComponents(menu));
+                if (view.count > 1) {
+                    rows.push(new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId(`${NS}:post:page:${view.page - 1}`).setLabel("‹ Prev").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasPrev),
+                        new ButtonBuilder().setCustomId(`${NS}:post:page:${view.page + 1}`).setLabel("Next ›").setStyle(ButtonStyle.Secondary).setDisabled(!view.hasNext),
+                    ));
+                }
             }
-        }
 
-        const btnRow = new ActionRowBuilder();
-        // For skill slots, offer a free-text "Custom…" button (opens a modal).
-        if (slot.kind === "skill") {
+            const btnRow = new ActionRowBuilder();
+            if (slot.kind === "skill") {
+                btnRow.addComponents(
+                    new ButtonBuilder().setCustomId(`${NS}:post:custom`).setLabel("Custom…").setStyle(ButtonStyle.Primary),
+                );
+            }
             btnRow.addComponents(
-                new ButtonBuilder().setCustomId(`${NS}:post:custom`).setLabel("Custom…").setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId(`${NS}:post:skip`).setLabel("Skip slot").setStyle(ButtonStyle.Secondary),
+                new ButtonBuilder().setCustomId(`${NS}:post:save`).setLabel("Finish & Save").setStyle(ButtonStyle.Success),
+                cancelButton()
             );
+            rows.push(btnRow);
+
+            const slotLabel = slot.kind === "skill"
+                ? `${slot.rank} rank${slot.rank > 1 ? "s" : ""} of: ${slot.categories.join(", ")}`
+                : `${slot.element} spell`;
+            const content = candidates.length === 0
+                ? `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}\n_No matching entry found. **Custom…** to type your own, **Skip slot**, or **Finish & Save**._`
+                : `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}`;
+
+            await editPanel(interaction, userId, { content, components: rows });
+        } catch (err) {
+            trackError(userId, err, "renderPostCreation");
+            clearPending(userId);
+            await safeRespond(interaction, { content: `❌ Error in post-creation flow: ${err.message}`, ephemeral: true });
         }
-        btnRow.addComponents(
-            new ButtonBuilder().setCustomId(`${NS}:post:skip`).setLabel("Skip slot").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId(`${NS}:post:save`).setLabel("Finish & Save").setStyle(ButtonStyle.Success),
-            cancelButton()
-        );
-        rows.push(btnRow);
-
-        const slotLabel = slot.kind === "skill"
-            ? `${slot.rank} rank${slot.rank > 1 ? "s" : ""} of: ${slot.categories.join(", ")}`
-            : `${slot.element} spell`;
-        const content = candidates.length === 0
-            ? `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}\n_No matching entry found. **Custom…** to type your own, **Skip slot**, or **Finish & Save**._`
-            : `**${st.schoolName}** — Slot ${idx + 1}/${queue.length}: ${slotLabel}`;
-
-        editPanel(interaction, userId, { content, components: rows });
     }
 
     // Advance past the current slot without choosing anything.
-    function advancePost(interaction, userId, st, d) {
-        st.queueIndex = (st.queueIndex || 0) + 1;
-        st.postPage = 1;
-        renderPostCreation(interaction, userId, st, d);
+    async function advancePost(interaction, userId, st, d) {
+        try {
+            st.queueIndex = (st.queueIndex || 0) + 1;
+            st.postPage = 1;
+            await renderPostCreation(interaction, userId, st, d);
+        } catch (err) {
+            trackError(userId, err, "advancePost");
+            clearPending(userId);
+            await safeRespond(interaction, { content: `❌ Error advancing post-creation: ${err.message}`, ephemeral: true });
+        }
     }
 
     // The final confirmation screen before writing the character to disk.
-    function renderSaveScreen(interaction, userId, st) {
-        const skillNames = (st.customSkills || []).map(s => {
-            if (s && s.name) return s.name;
-            const def = (data().skills || []).find(x => x.id === s.id);
-            return def ? def.name : s.id;
-        });
-        const spellNames = (st.customSpells || []).map(s => s.spell);
-        const lines = [];
-        lines.push(`**Name:** ${st.name}`);
-        lines.push(`**Clan:** ${st.clanName || "—"} · **Family:** ${st.familyName || "—"} · **School:** ${st.schoolName || "—"}`);
-        if (st.heritage && st.heritage.subtable)
-            lines.push(`**Heritage (${st.heritage.subtable}):** ${st.heritage.text}`);
-        if (skillNames.length) lines.push(`**Bonus skills:** ${skillNames.join(", ")}`);
-        if (spellNames.length) lines.push(`**Bonus spells:** ${spellNames.join(", ")}`);
-        if (st.xpSpendResult) lines.push(`\n${st.xpSpendResult}`);
-        if (!skillNames.length && !spellNames.length && !st.heritage && !st.xpSpendResult) lines.push("_(no bonus selections)_");
+    async function renderSaveScreen(interaction, userId, st) {
+        try {
+            const skillNames = (st.customSkills || []).map(s => {
+                if (s && s.name) return s.name;
+                const def = (data().skills || []).find(x => x.id === s.id);
+                return def ? def.name : s.id;
+            });
+            const spellNames = (st.customSpells || []).map(s => s.spell);
+            const lines = [];
+            lines.push(`**Name:** ${st.name}`);
+            lines.push(`**Clan:** ${st.clanName || "—"} · **Family:** ${st.familyName || "—"} · **School:** ${st.schoolName || "—"}`);
+            if (st.heritage && st.heritage.subtable)
+                lines.push(`**Heritage (${st.heritage.subtable}):** ${st.heritage.text}`);
+            if (skillNames.length) lines.push(`**Bonus skills:** ${skillNames.join(", ")}`);
+            if (spellNames.length) lines.push(`**Bonus spells:** ${spellNames.join(", ")}`);
+            if (st.xpSpendResult) lines.push(`\n${st.xpSpendResult}`);
+            if (!skillNames.length && !spellNames.length && !st.heritage && !st.xpSpendResult) lines.push("_(no bonus selections)_");
 
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(`${NS}:post:save`).setLabel("Save Character").setStyle(ButtonStyle.Success),
-            cancelButton()
-        );
-        editPanel(interaction, userId, { content: `**Ready to save ${st.name}?**\n${lines.join("\n")}`, components: [row] });
+            setScreen(userId, "save");
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId(`${NS}:post:save`).setLabel("Save Character").setStyle(ButtonStyle.Success),
+                cancelButton()
+            );
+            await editPanel(interaction, userId, { content: `**Ready to save ${st.name}?**\n${lines.join("\n")}`, components: [row] });
+        } catch (err) {
+            trackError(userId, err, "renderSaveScreen");
+            clearPending(userId);
+            await safeRespond(interaction, { content: `❌ Error rendering save screen: ${err.message}`, ephemeral: true });
+        }
     }
 
     // Ask whether the player wants to spend their XP before finalizing the character.
-    function renderXpPrompt(interaction, userId, st) {
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(`${NS}:post:xp:yes`).setLabel("Yes, spend XP").setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId(`${NS}:post:xp:no`).setLabel("No, save").setStyle(ButtonStyle.Success),
-            cancelButton()
-        );
-        editPanel(interaction, userId, {
-            content: `**${st.name}** is ready to be created.\nYou have **40 XP** to spend on traits, skills, or other advancements.\nWould you like to spend XP before saving?`,
-            components: [row],
-        });
+    async function renderXpPrompt(interaction, userId, st) {
+        try {
+            setScreen(userId, "xp_prompt");
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder().setCustomId(`${NS}:post:xp:yes`).setLabel("Yes, spend XP").setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId(`${NS}:post:xp:no`).setLabel("No, save").setStyle(ButtonStyle.Success),
+                cancelButton()
+            );
+            await editPanel(interaction, userId, {
+                content: `**${st.name}** is ready to be created.\nYou have **40 XP** to spend on traits, skills, or other advancements.\nWould you like to spend XP before saving?`,
+                components: [row],
+            });
+        } catch (err) {
+            trackError(userId, err, "renderXpPrompt");
+            clearPending(userId);
+            await safeRespond(interaction, { content: `❌ Error rendering XP prompt: ${err.message}`, ephemeral: true });
+        }
     }
 
     // Free-text modal for a skill slot: lets the player type in any skill they want.
@@ -417,110 +682,119 @@ module.exports = (robot) => {
     }
 
     // Actually persist the character via the store.
-    function persistCharacter(interaction, userId, st) {
-        const d = data();
-        const school = schoolOf(d, st);
-        const spec = {
-            name: st.name,
-            clan: st.clanName || null,
-            family: st.familyName || null,
-            school: st.schoolName || null,
-            skills: {},
-            attributes: {},
-            spells: [],
-            techs: [],
-        };
-
-        // Base school skills (rank + emphasis).
-        for (const sk of (school && school.skills) || []) {
-            spec.skills[sk.id] = { rank: Number(sk.rank) || 1, emphasis: sk.emphasis || null };
-        }
-        // Bonus skills chosen during post-creation.
-        for (const cs of st.customSkills || []) {
-            const base = spec.skills[cs.id];
-            spec.skills[cs.id] = {
-                rank: (base ? base.rank : 0) + (cs.rank || 1),
-                emphasis: (base ? base.emphasis : null) ?? cs.emphasis ?? null,
+    async function persistCharacter(interaction, userId, st) {
+        try {
+            const d = data();
+            const school = schoolOf(d, st);
+            const spec = {
+                name: st.name,
+                clan: st.clanName || null,
+                family: st.familyName || null,
+                school: st.schoolName || null,
+                skills: {},
+                attributes: {},
+                spells: [],
+                techs: [],
             };
-        }
-        // Skills purchased during the creation XP step override the base rank.
-        for (const [sid, sspec] of Object.entries(st.skills || {})) {
-            spec.skills[sid] = { rank: Number(sspec.rank) || 1, emphasis: sspec.emphasis || (spec.skills[sid] && spec.skills[sid].emphasis) || null };
-        }
-        // Attributes / void purchased during the creation XP step.
-        for (const [k, v] of Object.entries(st.attributes || {})) {
-            if (v != null && ATTRIBUTE_KEYS.includes(k)) spec.attributes[k] = v;
-        }
-        if (st.void != null) spec.void = st.void;
-        if (st.xp != null) spec.xp = Math.max(0, Number(st.xp) || 0);
 
-        // Base school spells + bonus spells.
-        const allSpells = d.spells || [];
-        for (const sp of (school && school.spells) || []) {
-            const def = allSpells.find(x => x.id === sp.id);
-            spec.spells.push({ spell: (def && def.name) || sp.id, element: (def && def.element) || null, rank: 1 });
-        }
-        for (const cs of st.customSpells || []) {
-            spec.spells.push({ spell: cs.spell, element: cs.element || null, rank: cs.rank || 1 });
-        }
-
-        // School techs.
-        for (const t of (school && school.techs) || []) {
-            spec.techs.push({ rank: Number(t.rank) || 1, tech: t.name || t.id });
-        }
-
-        // Starting purse from the school's outfit.
-        const o = (school && school.outfit) || {};
-        spec.money = { koku: Number(o.koku) || 0, bu: Number(o.bu) || 0, zeni: Number(o.zeni) || 0, fu: 0 };
-
-        // Apply heritage roll effects (honor/glory/infamy/status/taint/money/skills/merits/flaws).
-        const eff = (st.heritage && st.heritage.effects) || {};
-        if (Object.keys(eff).length) {
-            const adj = (key, delta) => {
-                if (delta === undefined || delta === null) return;
-                spec[key] = Math.max(0, (Number(spec[key]) || 0) + Number(delta));
-            };
-            for (const key of ["honor", "glory", "infamy", "status", "taint"])
-                adj(key, eff[key]);
-            if (typeof eff.money === "number") {
-                spec.money.koku = Math.max(0, spec.money.koku + eff.money);
-            } else if (eff.money) {
-                spec.money.koku = Math.max(0, spec.money.koku + (Number(eff.money.koku) || 0));
-                spec.money.bu = Math.max(0, spec.money.bu + (Number(eff.money.bu) || 0));
-                spec.money.zeni = Math.max(0, spec.money.zeni + (Number(eff.money.zeni) || 0));
+            // Base school skills (rank + emphasis).
+            for (const sk of (school && school.skills) || []) {
+                spec.skills[sk.id] = { rank: Number(sk.rank) || 1, emphasis: sk.emphasis || null };
             }
-            for (const [sid, sspec] of Object.entries(eff.skills || {})) {
-                const base = spec.skills[sid];
-                spec.skills[sid] = {
-                    rank: (base ? base.rank : 0) + (Number((sspec && sspec.rank) || 1) || 0),
-                    emphasis: base ? base.emphasis : (sspec && sspec.emphasis) || null,
+            // Bonus skills chosen during post-creation.
+            for (const cs of st.customSkills || []) {
+                const base = spec.skills[cs.id];
+                spec.skills[cs.id] = {
+                    rank: (base ? base.rank : 0) + (cs.rank || 1),
+                    emphasis: (base ? base.emphasis : null) ?? cs.emphasis ?? null,
                 };
             }
-            spec.merits = [].concat(spec.merits || [], eff.merits || []);
-            spec.flaws = [].concat(spec.flaws || [], eff.flaws || []);
-            if (eff.discounts) spec.xpDiscounts = { ...(spec.xpDiscounts || {}), ...eff.discounts };
-            if (eff.notes) spec.notes = String(spec.notes || "") + (spec.notes ? "\n" : "") + eff.notes;
-        }
+            // Skills purchased during the creation XP step override the base rank.
+            for (const [sid, sspec] of Object.entries(st.skills || {})) {
+                spec.skills[sid] = { rank: Number(sspec.rank) || 1, emphasis: sspec.emphasis || (spec.skills[sid] && spec.skills[sid].emphasis) || null };
+            }
+            // Attributes / void purchased during the creation XP step.
+            for (const [k, v] of Object.entries(st.attributes || {})) {
+                if (v != null && ATTRIBUTE_KEYS.includes(k)) spec.attributes[k] = v;
+            }
+            if (st.void != null) spec.void = st.void;
+            if (st.xp != null) spec.xp = Math.max(0, Number(st.xp) || 0);
 
-        let char;
-        try {
-            char = store.add(userId, spec);
-        } catch (err) {
-            const code = (err && err.code) || "";
-            const msg = code === "TOO_MANY"
-                ? `You can have at most ${MAX_CHARACTERS_PER_USER} characters. Delete one first.`
-                : code === "DUPLICATE_NAME"
-                    ? `You already have a character named "${st.name}".`
-                    : `Could not save the character: ${(err && err.message) || err}`;
+            // Base school spells + bonus spells.
+            const allSpells = d.spells || [];
+            for (const sp of (school && school.spells) || []) {
+                const def = allSpells.find(x => x.id === sp.id);
+                spec.spells.push({ spell: (def && def.name) || sp.id, element: (def && def.element) || null, rank: 1 });
+            }
+            for (const cs of st.customSpells || []) {
+                spec.spells.push({ spell: cs.spell, element: cs.element || null, rank: cs.rank || 1 });
+            }
+
+            // School techs.
+            for (const t of (school && school.techs) || []) {
+                const techName = t.name || t.id || `Unknown Technique`;
+                spec.techs.push({ rank: Number(t.rank) || 1, tech: String(techName) });
+            }
+
+            // Starting purse from the school's outfit.
+            const o = (school && school.outfit) || {};
+            spec.money = { koku: Number(o.koku) || 0, bu: Number(o.bu) || 0, zeni: Number(o.zeni) || 0, fu: 0 };
+
+            // Apply heritage roll effects (honor/glory/infamy/status/taint/money/skills/merits/flaws).
+            const eff = (st.heritage && st.heritage.effects) || {};
+            if (Object.keys(eff).length) {
+                const adj = (key, delta) => {
+                    if (delta === undefined || delta === null) return;
+                    spec[key] = Math.max(0, (Number(spec[key]) || 0) + Number(delta));
+                };
+                for (const key of ["honor", "glory", "infamy", "status", "taint"])
+                    adj(key, eff[key]);
+                if (typeof eff.money === "number") {
+                    spec.money.koku = Math.max(0, spec.money.koku + eff.money);
+                } else if (eff.money) {
+                    spec.money.koku = Math.max(0, spec.money.koku + (Number(eff.money.koku) || 0));
+                    spec.money.bu = Math.max(0, spec.money.bu + (Number(eff.money.bu) || 0));
+                    spec.money.zeni = Math.max(0, spec.money.zeni + (Number(eff.money.zeni) || 0));
+                }
+                for (const [sid, sspec] of Object.entries(eff.skills || {})) {
+                    const base = spec.skills[sid];
+                    spec.skills[sid] = {
+                        rank: (base ? base.rank : 0) + (Number((sspec && sspec.rank) || 1) || 0),
+                        emphasis: base ? base.emphasis : (sspec && sspec.emphasis) || null,
+                    };
+                }
+                spec.merits = [].concat(spec.merits || [], eff.merits || []);
+                spec.flaws = [].concat(spec.flaws || [], eff.flaws || []);
+                if (eff.discounts) spec.xpDiscounts = { ...(spec.xpDiscounts || {}), ...eff.discounts };
+                if (eff.notes) spec.notes = String(spec.notes || "") + (spec.notes ? "\n" : "") + eff.notes;
+            }
+
+            let char;
+            try {
+                char = store.add(userId, spec);
+            } catch (err) {
+                const code = (err && err.code) || "";
+                const msg = code === "TOO_MANY"
+                    ? `You can have at most ${MAX_CHARACTERS_PER_USER} characters. Delete one first.`
+                    : code === "DUPLICATE_NAME"
+                        ? `You already have a character named "${st.name}".`
+                        : `Could not save the character: ${(err && err.message) || err}`;
+                clearPending(userId);
+                clearError(userId);
+                await editPanel(interaction, userId, { content: `❌ ${msg}` });
+                return;
+            }
             clearPending(userId);
-            editPanel(interaction, userId, { content: `❌ ${msg}` });
-            return;
+            clearError(userId);
+            await editPanel(interaction, userId, { content: `✅ **${char.name}** saved!` });
+            // Close the panel shortly after saving.
+            const pmsg = panelMessages.get(String(userId));
+            if (pmsg && pmsg.msg) setTimeout(() => { try { pmsg.msg.delete().catch(() => {}); } catch {} }, 2500);
+        } catch (err) {
+            trackError(userId, err, "persistCharacter");
+            clearPending(userId);
+            await safeRespond(interaction, { content: `❌ Error saving character: ${err.message}`, ephemeral: true });
         }
-        clearPending(userId);
-        editPanel(interaction, userId, { content: `✅ **${char.name}** saved!` });
-        // Close the panel shortly after saving.
-        const pmsg = panelMessages.get(String(userId));
-        if (pmsg && pmsg.msg) setTimeout(() => { try { pmsg.msg.delete().catch(() => {}); } catch {} }, 2500);
     }
 
     // --- Step 4: Editing & Deletion -------------------------------------------
@@ -793,15 +1067,40 @@ module.exports = (robot) => {
         return new ActionRowBuilder().addComponents(menu);
     }
 
-    // Render the "add" picker for an asset manager (list not yet owned) and reply.
-    async function renderAddMenu(interaction, r, d, cfg, pickId, placeholder, labelFor) {
+    // Render the "add" picker for an asset manager (list not yet owned) with pagination and reply.
+    async function renderAddMenu(interaction, r, d, cfg, pickId, placeholder, labelFor, page = 1, pagePrefix = null) {
+        if (!r) return false;
+        const userId = interaction.user && interaction.user.id;
+        setScreen(userId, `assets:${cfg.ownedField}`);
         const owned = new Set((r.character[cfg.ownedField] || []));
-        const avail = (d[cfg.listField] || []).filter(x => !owned.has(x.id)).slice(0, 25);
-        if (!avail.length) {
-            await editPanel(interaction, interaction.user && interaction.user.id, { content: `No ${cfg.label.toLowerCase()}s available to add (you may have them all).` });
+        const allAvail = (d[cfg.listField] || []).filter(x => !owned.has(x.id));
+        if (!allAvail.length) {
+            await editPanel(interaction, userId, { content: `No ${cfg.label.toLowerCase()}s available to add (you may have them all).` });
             return false;
         }
-        await editPanel(interaction, interaction.user && interaction.user.id, { content: placeholder, components: [availableMenu(avail, pickId, placeholder, labelFor)] });
+        const view = l5r.pageOf(allAvail, page);
+        const menuPlaceholder = view.count > 1
+            ? `Page ${view.page}/${view.count} - pick one…`
+            : placeholder;
+        const rows = [availableMenu(view.options, pickId, menuPlaceholder, labelFor)];
+        if (pagePrefix && view.count > 1) {
+            rows.push(new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`${pagePrefix}:${view.page - 1}`)
+                    .setLabel("‹ Prev")
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(!view.hasPrev),
+                new ButtonBuilder()
+                    .setCustomId(`${pagePrefix}:${view.page + 1}`)
+                    .setLabel("Next ›")
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(!view.hasNext),
+            ));
+        }
+        const content = view.count > 1
+            ? `${placeholder} _(Page ${view.page}/${view.count} — ${allAvail.length} available)_`
+            : placeholder;
+        await editPanel(interaction, userId, { content, components: rows });
         return true;
     }
 
@@ -1050,13 +1349,21 @@ module.exports = (robot) => {
     }
 
     // Compute the mastery abilities a skill rank qualifies for (ranks 3/5/7/10).
+    // Always returns every qualifying ability at or below the current rank, sorted ascending.
     function masteryFor(skill, rank) {
+        const rNum = Number(rank) || 0;
         const m = (skill && skill.mastery) || {};
         const hits = [];
+        let hasRank10 = false;
         for (const [r, text] of Object.entries(m)) {
             const rn = Number(r);
-            if (rn === 10 && rank >= 10) hits.push([rn, text]);
-            else if (rn <= rank) hits.push([rn, text]);
+            if (!Number.isFinite(rn) || !text) continue;
+            if (rn === 10) hasRank10 = true;
+            if (rn <= rNum) hits.push([rn, text]);
+        }
+        // L5R 4e universal Rank 10 mastery ability.
+        if (rNum >= 10 && !hasRank10) {
+            hits.push([10, "A Free Raise on all rolls made using this Skill."]);
         }
         return hits.sort((a, b) => a[0] - b[0]);
     }
@@ -1066,6 +1373,7 @@ module.exports = (robot) => {
     function rowAfterEdit(charId, char) {
         const buttons = [
             new ButtonBuilder().setCustomId(`${NS}:edit:${charId}`).setLabel("Edit").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId(`${NS}:editdetails:${charId}`).setLabel("Wounds & Money").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:skills:${charId}`).setLabel("Skills").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:assets:${charId}`).setLabel("Advantages/Disadvantages").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:katas:${charId}`).setLabel("Kata").setStyle(ButtonStyle.Secondary),
@@ -1080,7 +1388,7 @@ module.exports = (robot) => {
             new ButtonBuilder().setCustomId(`${NS}:promote:${charId}`).setLabel("Promote").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId(`${NS}:xp:${charId}`).setLabel("Advance (XP)").setStyle(ButtonStyle.Success),
             new ButtonBuilder().setCustomId(`${NS}:delete:${charId}`).setLabel("Delete").setStyle(ButtonStyle.Danger),
-            new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary),
         ];
         const rows = [];
         for (let i = 0; i < buttons.length; i += 5) {
@@ -1327,13 +1635,13 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         .setDisabled(chars.length === 0),
                     new ButtonBuilder()
                         .setCustomId(`${NS}:close`)
-                        .setLabel("Close")
+                        .setLabel("Cancel / Close")
                         .setStyle(ButtonStyle.Secondary)
                 );
-                if (pending.has(userId)) row.addComponents(cancelButton());
 
                 const sent = await message.reply({ embeds: [embed], components: [row], ephemeral: true });
                 panelMessages.set(String(userId), { msg: sent, name: message.author.username });
+                setScreen(userId, "roster");
             } catch (err) {
                 console.error("Error in character command:", err);
                 await message.reply("Something went wrong processing that character command.").catch(() => {});
@@ -1342,12 +1650,12 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
     );
 
     robot.on("interactionCreate", async (interaction) => {
+        if (!interaction.customId || !interaction.customId.startsWith(`${NS}:`)) return;
+
+        const userId = String(interaction.user.id);
+        const id = interaction.customId;
+
         try {
-            if (!interaction.customId || !interaction.customId.startsWith(`${NS}:`)) return;
-
-            const userId = String(interaction.user.id);
-            const id = interaction.customId;
-
             if (interaction.isButton()) {
                 if (id === `${NS}:new`) {
                     const d = data();
@@ -1358,6 +1666,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     }
                     clearPending(userId);
                     pending.set(userId, { step: "name", page: 1 });
+                    setScreen(userId, "name");
                     await interaction.showModal(nameModal());
                     return;
                 }
@@ -1433,6 +1742,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                 // Choose which character is the user's active/default character.
                 if (id === `${NS}:active`) {
                     await interaction.deferUpdate();
+                    setScreen(userId, "active");
                     const chars = store.list(userId);
                     const activeId = store.getActive(userId);
                     if (chars.length === 0) {
@@ -1458,6 +1768,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                 // Manage: pick a character to view/edit/delete.
                 if (id === `${NS}:manage`) {
                     await interaction.deferUpdate();
+                    setScreen(userId, "manage");
                     const chars = store.list(userId);
                     if (chars.length === 0) {
                         editPanel(interaction, userId, { content: "You have no characters to manage yet." });
@@ -1487,6 +1798,18 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         return;
                     }
                     await interaction.showModal(editModal(r.character));
+                    return;
+                }
+
+                // Open the wounds & money edit modal (must be the first reply).
+                if (id.startsWith(`${NS}:editdetails:`)) {
+                    const charId = charIdOf(id);
+                    const r = resolveChar(userId, charId);
+                    if (!r.ok) {
+                        await interaction.reply({ content: r.reason, ephemeral: true });
+                        return;
+                    }
+                    await interaction.showModal(editDetailsModal(r.character));
                     return;
                 }
 
@@ -1544,7 +1867,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         new ButtonBuilder().setCustomId(`${NS}:skills:add:${charId}`).setLabel("+ Add Skill").setStyle(ButtonStyle.Primary).setDisabled(owned.length >= 25),
                         new ButtonBuilder().setCustomId(`${NS}:skills:edit:${charId}`).setLabel("Edit Rank / Remove").setStyle(ButtonStyle.Secondary).setDisabled(owned.length === 0),
                         new ButtonBuilder().setCustomId(`${NS}:skills:emph:${charId}`).setLabel(`+ Emphasis (${EMPHASIS_XP_COST} XP)`).setStyle(ButtonStyle.Success).setDisabled(owned.length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1631,7 +1954,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:katas:add:${charId}`).setLabel("+ Add Kata").setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId(`${NS}:katas:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.katas || []).length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1696,7 +2019,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:kiho:add:${charId}`).setLabel("+ Add Kiho").setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId(`${NS}:kiho:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.kiho || []).length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1761,7 +2084,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:spells:add:${charId}`).setLabel("+ Add Spell").setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId(`${NS}:spells:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.spells || []).length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1823,7 +2146,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:namemagic:add:${charId}`).setLabel("+ Add Spell").setStyle(ButtonStyle.Primary).setDisabled((c.nameMagic || []).length >= max),
                         new ButtonBuilder().setCustomId(`${NS}:namemagic:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.nameMagic || []).length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1890,7 +2213,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const row = new ActionRowBuilder().addComponents(
                         new ButtonBuilder().setCustomId(`${NS}:sticks:add:${charId}`).setLabel("+ Add Stick").setStyle(ButtonStyle.Primary).setDisabled((c.memorySticks || []).length >= max),
                         new ButtonBuilder().setCustomId(`${NS}:sticks:remove:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Secondary).setDisabled((c.memorySticks || []).length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, {
                         embeds: [new EmbedBuilder()
@@ -1962,23 +2285,49 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         new ButtonBuilder().setCustomId(`${NS}:assets:merits:${charId}`).setLabel("+ Advantage").setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId(`${NS}:assets:flaws:${charId}`).setLabel("+ Disadvantage").setStyle(ButtonStyle.Secondary),
                         new ButtonBuilder().setCustomId(`${NS}:assets:edit:${charId}`).setLabel("Remove…").setStyle(ButtonStyle.Danger),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, { embeds: [charSheet(c)], content: `**Manage Advantages & Disadvantages**\n${lines.join("\n")}\n\n+ to add, Remove… to take one off.`, components: [row] });
                     return;
                 }
 
-                // Show merits picker to add.
+                // Show merits picker to add (paginated).
                 if (id.startsWith(`${NS}:assets:merits:`)) {
-                    const cid = id.split(":")[3];
-                    await renderAddMenu(interaction, (await resolveFor(interaction, userId, { charId: cid })), data(), listCfg.merits, `${NS}:assets:pickMerit:${cid}`, "**Add Advantage** — pick one to add.", (m) => `${m.name} (${m.type})`);
+                    await interaction.deferUpdate();
+                    const parts = id.split(":");
+                    const cid = parts[3];
+                    const page = Number(parts[4]) || 1;
+                    await renderAddMenu(
+                        interaction,
+                        (await resolveFor(interaction, userId, { charId: cid })),
+                        data(),
+                        listCfg.merits,
+                        `${NS}:assets:pickMerit:${cid}`,
+                        "**Add Advantage** — pick one to add.",
+                        (m) => `${m.name} (${m.type})`,
+                        page,
+                        `${NS}:assets:merits:${cid}`
+                    );
                     return;
                 }
 
-                // Show flaws picker to add.
+                // Show flaws picker to add (paginated).
                 if (id.startsWith(`${NS}:assets:flaws:`)) {
-                    const cid = id.split(":")[3];
-                    await renderAddMenu(interaction, (await resolveFor(interaction, userId, { charId: cid })), data(), listCfg.flaws, `${NS}:assets:pickFlaw:${cid}`, "**Add Disadvantage** — pick one to add.", (f) => `${f.name} (${f.type})`);
+                    await interaction.deferUpdate();
+                    const parts = id.split(":");
+                    const cid = parts[3];
+                    const page = Number(parts[4]) || 1;
+                    await renderAddMenu(
+                        interaction,
+                        (await resolveFor(interaction, userId, { charId: cid })),
+                        data(),
+                        listCfg.flaws,
+                        `${NS}:assets:pickFlaw:${cid}`,
+                        "**Add Disadvantage** — pick one to add.",
+                        (f) => `${f.name} (${f.type})`,
+                        page,
+                        `${NS}:assets:flaws:${cid}`
+                    );
                     return;
                 }
 
@@ -2050,17 +2399,59 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         new ButtonBuilder().setCustomId(`${NS}:new`).setLabel("New Character").setStyle(ButtonStyle.Primary),
                         new ButtonBuilder().setCustomId(`${NS}:manage`).setLabel("Manage").setStyle(ButtonStyle.Secondary).setDisabled(chars.length === 0),
                         new ButtonBuilder().setCustomId(`${NS}:active`).setLabel("Set Active").setStyle(ButtonStyle.Secondary).setDisabled(chars.length === 0),
-                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Close").setStyle(ButtonStyle.Secondary)
+                        new ButtonBuilder().setCustomId(`${NS}:close`).setLabel("Cancel / Close").setStyle(ButtonStyle.Secondary)
                     );
                     await editPanel(interaction, userId, { embeds: [embed], components: [row] });
                     return;
                 }
 
-                // Dismiss the roster panel (and any pending creation state).
-                if (id === `${NS}:close`) {
+                // Dismiss the panel and cancel any pending creation state.
+                if (id === `${NS}:close` || id === `${NS}:cancel`) {
                     clearPending(userId);
+                    clearError(userId);
+                    userScreens.delete(String(userId));
                     try { await interaction.deferUpdate(); } catch {}
                     try { await interaction.deleteReply(); } catch {}
+                    return;
+                }
+
+                // Show error details/report modal so the user can describe an error and log which screen it occurred on.
+                if (id === `${NS}:error:details`) {
+                    const err = getError(userId);
+                    const detectedScreen = (err && err.screen) || inferScreen(userId, interaction);
+                    const modal = new ModalBuilder()
+                        .setCustomId(`${NS}:error:report`)
+                        .setTitle("Report Character Error");
+                    modal.addComponents(new ActionRowBuilder().addComponents(
+                        new TextInputBuilder()
+                            .setCustomId(`${NS}:error:screen`)
+                            .setLabel("Which screen did the error occur on?")
+                            .setValue(String(detectedScreen || "unknown").slice(0, 50))
+                            .setStyle(TextInputStyle.Short)
+                            .setRequired(false)
+                            .setMaxLength(50)
+                    ));
+                    modal.addComponents(new ActionRowBuilder().addComponents(
+                        new TextInputBuilder()
+                            .setCustomId(`${NS}:error:description`)
+                            .setLabel("Describe the error (what happened?)")
+                            .setPlaceholder("Describe what you clicked, selected, or expected to happen...")
+                            .setStyle(TextInputStyle.Paragraph)
+                            .setRequired(false)
+                            .setMaxLength(1000)
+                    ));
+                    if (err && err.error) {
+                        modal.addComponents(new ActionRowBuilder().addComponents(
+                            new TextInputBuilder()
+                                .setCustomId(`${NS}:error:recorded`)
+                                .setLabel("Recorded error (auto-captured)")
+                                .setValue(String(err.error).slice(0, 1000))
+                                .setStyle(TextInputStyle.Paragraph)
+                                .setRequired(false)
+                                .setMaxLength(1000)
+                        ));
+                    }
+                    await interaction.showModal(modal);
                     return;
                 }
 
@@ -2100,23 +2491,11 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         return;
                     }
                     st.xpPrompted = true;
-                    renderSaveScreen(interaction, userId, st);
+                    await renderSaveScreen(interaction, userId, st);
                     return;
                 }
 
                 await interaction.deferUpdate();
-
-                if (id === `${NS}:cancel`) {
-                    const had = !!getState(userId);
-                    clearPending(userId);
-                    // Cancel the whole process and close the panel message.
-                    const entry = panelMessages.get(String(userId));
-                    const cmsg = entry && entry.msg;
-                    try { await interaction.deferUpdate(); } catch {}
-                    if (cmsg) { try { await cmsg.edit({ content: had ? "Character creation cancelled." : "Nothing to cancel." }); } catch {} }
-                    setTimeout(() => { try { if (cmsg) cmsg.delete().catch(() => {}); } catch {} }, 1500);
-                    return;
-                }
 
                 const pageMatch = id.match(new RegExp(`^${NS}:create:page:(clan|family|school):(\\d+)$`));
                 if (pageMatch) {
@@ -2153,7 +2532,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         return;
                     }
                     st.postPage = Number(postPageMatch[1]);
-                    renderPostCreation(interaction, userId, st, d);
+                    await renderPostCreation(interaction, userId, st, d);
                     return;
                 }
 
@@ -2171,9 +2550,9 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         return;
                     }
                     if (id === `${NS}:post:skip`) {
-                        advancePost(interaction, userId, st, d);
+                        await advancePost(interaction, userId, st, d);
                     } else {
-                        persistCharacter(interaction, userId, st);
+                        await persistCharacter(interaction, userId, st);
                     }
                     return;
                 }
@@ -2183,6 +2562,49 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
             }
 
             if (interaction.isStringSelectMenu()) {
+                // Modal-open selects must respond with showModal() as the initial
+                // response — they cannot be deferred first. Handle them here.
+                if (id.startsWith(`${NS}:skills:pickEdit:`)) {
+                    const charId = id.split(":")[3];
+                    try {
+                        const r = await resolveFor(interaction, userId, { charId });
+                        if (!r) return;
+                        const sid = interaction.values && interaction.values[0];
+                        if (!sid) {
+                            await safeRespond(interaction, { content: "No skill selected." });
+                            return;
+                        }
+                        const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
+                        await interaction.showModal(skillEditModal(charId, sid, spec));
+                    } catch (err) {
+                        console.error("skills:pickEdit error:", err);
+                        clearPending(userId);
+                        await safeRespond(interaction, { content: "Something went wrong opening the skill editor. Please try again." });
+                    }
+                    return;
+                }
+
+                if (id.startsWith(`${NS}:skills:pickEmph:`)) {
+                    const charId = id.split(":")[3];
+                    try {
+                        const r = await resolveFor(interaction, userId, { charId });
+                        if (!r) return;
+                        const sid = interaction.values && interaction.values[0];
+                        if (!sid) {
+                            await safeRespond(interaction, { content: "No skill selected." });
+                            return;
+                        }
+                        const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
+                        const def = (data().skills || []).find(x => x.id === sid) || null;
+                        await interaction.showModal(skillEmphasisModal(charId, sid, def, spec));
+                    } catch (err) {
+                        console.error("skills:pickEmph error:", err);
+                        clearPending(userId);
+                        await safeRespond(interaction, { content: "Something went wrong opening the emphasis editor. Please try again." });
+                    }
+                    return;
+                }
+
                 // Creation-flow and manage selects update the single in-progress message;
                 // other selects keep their own ephemeral message.
                 const isCreationSelect = id.startsWith(`${NS}:create:`) || id.startsWith(`${NS}:post:`) || id === `${NS}:manage:pick` || id === `${NS}:active:pick`;
@@ -2263,27 +2685,6 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                 if (id.startsWith(`${NS}:skills:pickAdd:`)) {
                     const cid = id.split(":")[3];
                     await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.skills);
-                    return;
-                }
-
-                if (id.startsWith(`${NS}:skills:pickEdit:`)) {
-                    const charId = id.split(":")[3];
-                    const r = await resolveFor(interaction, userId, { charId });
-                    if (!r) return;
-                    const sid = interaction.values && interaction.values[0];
-                    const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
-                    await interaction.showModal(skillEditModal(charId, sid, spec));
-                    return;
-                }
-
-                if (id.startsWith(`${NS}:skills:pickEmph:`)) {
-                    const charId = id.split(":")[3];
-                    const r = await resolveFor(interaction, userId, { charId });
-                    if (!r) return;
-                    const sid = interaction.values && interaction.values[0];
-                    const spec = (r.character.skills || {})[sid] || { rank: 1, emphasis: null };
-                    const def = (data().skills || []).find(x => x.id === sid) || null;
-                    await interaction.showModal(skillEmphasisModal(charId, sid, def, spec));
                     return;
                 }
 
@@ -2405,7 +2806,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     }
                     st.queueIndex = (st.queueIndex || 0) + 1;
                     st.postPage = 1;
-                    renderPostCreation(interaction, userId, st, d);
+                    await renderPostCreation(interaction, userId, st, d);
                     return;
                 }
 
@@ -2433,6 +2834,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const heritageTable = l5r.heritageTableForClan(d, clan.id);
                     if (heritageTable) {
                         st.step = "heritage";
+                        setScreen(userId, "heritage");
                         const row = new ActionRowBuilder().addComponents(
                             new ButtonBuilder().setCustomId(`${NS}:heritage:roll`).setLabel("Roll Heritage").setStyle(ButtonStyle.Primary),
                             new ButtonBuilder().setCustomId(`${NS}:heritage:skip`).setLabel("Skip").setStyle(ButtonStyle.Secondary),
@@ -2486,7 +2888,19 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     return;
                 }
 
+                const TRAIT_TO_ATTRIBUTE = {
+                    "stamina": "stamina",
+                    "willpower": "willpower",
+                    "reflexes": "reflexes",
+                    "awareness": "awareness",
+                    "strength": "strength",
+                    "perception": "perception",
+                    "agility": "agility",
+                    "intelligence": "intelligence",
+                };
+
                 if (id === `${NS}:create:school`) {
+                    setScreen(userId, "school");
                     const sch = l5r.basicSchoolsForClan(d, st.clanId).find(s => s.id === value);
                     if (!sch) {
                         clearPending(userId);
@@ -2495,8 +2909,23 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     }
                     st.schoolId = sch.id;
                     st.schoolName = sch.name;
+                    // Apply school trait bonus: +1 to the associated attribute
+                    const traitKey = sch.trait ? String(sch.trait).toLowerCase() : "";
+                    if (traitKey && TRAIT_TO_ATTRIBUTE[traitKey]) {
+                        const attrKey = TRAIT_TO_ATTRIBUTE[traitKey];
+                        // Initialize attribute if not set, then add bonus
+                        if (st.attributes === undefined) st.attributes = {};
+                        st.attributes[attrKey] = (st.attributes[attrKey] || STARTING_ATTRIBUTE) + 1;
+                        if (st.attributes[attrKey] > MAX_ATTRIBUTE) st.attributes[attrKey] = MAX_ATTRIBUTE;
+                    }
                     // startPostCreationUI owns the single reply for this interaction.
-                    startPostCreationUI(interaction, userId, st);
+                    try {
+                        await startPostCreationUI(interaction, userId, st);
+                    } catch (err) {
+                        trackError(userId, err, "school selection → post-creation", "school");
+                        clearPending(userId);
+                        await editPanel(interaction, userId, { content: `❌ Error advancing past school selection: ${err.message}` });
+                    }
                     return;
                 }
             }
@@ -2519,7 +2948,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const slot = (st.queue || [])[st.queueIndex || 0];
                     if (!slot || slot.kind !== "skill") {
                         editPanel(interaction, userId, { content: "This slot is no longer a skill slot. Skipping it." });
-                        advancePost(interaction, userId, st, d);
+                        await advancePost(interaction, userId, st, d);
                         return;
                     }
                     const rawName = interaction.fields.getTextInputValue(`${NS}:post:custom:name`).trim();
@@ -2548,7 +2977,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                         st.customSkills.push({ id: slug, rank, emphasis: null, name: rawName, custom: true });
                     }
 
-                    advancePost(interaction, userId, st, d);
+                    await advancePost(interaction, userId, st, d);
                     return;
                 }
 
@@ -2605,7 +3034,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const lines = results.length ? results.join("\n") : "_(nothing changed — leave a field empty to skip it)_";
                     st.xpSpendResult = `**XP spent: ${spent}**\n${lines}`;
                     st.xpPrompted = true;
-                    renderSaveScreen(interaction, userId, st);
+                    await renderSaveScreen(interaction, userId, st);
                     return;
                 }
 
@@ -2658,15 +3087,49 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     return;
                 }
 
-                // Edit modal submit: apply attribute/stat edits, then continue to wounds/money.
+                // Edit modal submit: apply attribute/stat edits (charging XP for increases), then offer Wounds & Money button.
                 if (id.startsWith(`${NS}:edit:`)) {
+                    await interaction.deferUpdate();
                     const charId = charIdOf(id);
                     const r = await resolveFor(interaction, userId, id);
                     if (!r) return;
                     const f = interaction.fields;
                     const attrRes = parseAttrs(f.getTextInputValue(`${NS}:edit:attrs`));
                     if (!attrRes.ok) {
-                        editPanel(interaction, userId, { content: `❌ ${attrRes.error}` });
+                        await safeRespond(interaction, { content: `❌ ${attrRes.error}`, ephemeral: true });
+                        return;
+                    }
+
+                    const curAttrs = r.character.attributes || {};
+                    const curVoid = Number(r.character.void) || 0;
+                    const curXp = store.xpOf(r.character);
+                    const traitSpends = [];
+                    const lowerAttrs = {};
+                    let lowerVoid;
+                    let totalCost = 0;
+
+                    for (const [k, newRank] of Object.entries(attrRes.patch || {})) {
+                        const curRank = Number(curAttrs[k]) || 0;
+                        if (newRank > curRank) {
+                            totalCost += CharacterStore.traitCost(curRank, newRank);
+                            traitSpends.push({ attr: k, rank: newRank });
+                        } else {
+                            lowerAttrs[k] = newRank;
+                        }
+                    }
+                    if (attrRes.voidPatch !== undefined) {
+                        if (attrRes.voidPatch > curVoid) {
+                            totalCost += CharacterStore.voidCost(curVoid, attrRes.voidPatch);
+                            traitSpends.push({ attr: "void", rank: attrRes.voidPatch });
+                        } else {
+                            lowerVoid = attrRes.voidPatch;
+                        }
+                    }
+                    if (totalCost > curXp) {
+                        await safeRespond(interaction, {
+                            content: `❌ Not enough XP for those attribute increases (needs **${totalCost} XP**, you have **${curXp} XP**).`,
+                            ephemeral: true,
+                        });
                         return;
                     }
 
@@ -2675,22 +3138,34 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const infamy = Number(f.getTextInputValue(`${NS}:edit:infamy`));
                     const taint = Number(f.getTextInputValue(`${NS}:edit:taint`));
                     const patch = {};
-                    if (attrRes.patch) patch.attributes = attrRes.patch;
-                    if (attrRes.voidPatch !== undefined) patch.void = attrRes.voidPatch;
+                    if (Object.keys(lowerAttrs).length) patch.attributes = lowerAttrs;
+                    if (lowerVoid !== undefined) patch.void = lowerVoid;
                     if (Number.isFinite(honor) && honor >= 0) patch.honor = honor;
                     if (Number.isFinite(glory) && glory >= 0) patch.glory = glory;
                     if (Number.isFinite(infamy) && infamy >= 0) patch.infamy = infamy;
                     if (Number.isInteger(taint) && taint >= 0) patch.taint = taint;
 
-                    let updated;
+                    let updated = r.character;
                     try {
-                        updated = store.update(r.userId, charId, patch);
+                        for (const s of traitSpends) {
+                            updated = store.spendXpTrait(r.userId, charId, s.attr, s.rank);
+                        }
+                        if (Object.keys(patch).length) {
+                            updated = store.update(r.userId, charId, patch);
+                        }
                     } catch (err) {
-                        editPanel(interaction, userId, { content: `❌ ${(err && err.message) || err}` });
+                        await safeRespond(interaction, { content: `❌ ${(err && err.message) || err}`, ephemeral: true });
                         return;
                     }
-                    // Continue to the wounds/money modal.
-                    await interaction.showModal(editDetailsModal(updated));
+                    const spent = curXp - store.xpOf(updated);
+                    const xpNote = spent > 0 ? ` (−${spent} XP; ${store.xpOf(updated)} XP left)` : "";
+                    // Discord does not allow opening a second modal directly from a modal submit,
+                    // so show the updated sheet where the Wounds & Money button is available.
+                    await editPanel(interaction, userId, {
+                        embeds: [charSheet(updated)],
+                        components: rowAfterEdit(charId, updated),
+                        content: `✅ **${updated.name}** stats updated${xpNote}. Click **Wounds & Money** to edit wounds or koku/bu/zeni.`,
+                    });
                     return;
                 }
 
@@ -2726,7 +3201,11 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
 
                 // Emphasis modal submit: buy the emphasis for EMPHASIS_XP_COST XP.
                 if (id.startsWith(`${NS}:skills:emphModal:`)) {
-                    await interaction.deferReply({ ephemeral: true });
+                    const deferred = await safeDefer(interaction, { ephemeral: true });
+                    if (!deferred) {
+                        await safeRespond(interaction, { content: "Failed to acknowledge interaction. Please try again." });
+                        return;
+                    }
                     const parts = id.split(":");
                     const charId = parts[3];
                     const sid = parts[4];
@@ -2741,34 +3220,93 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                             content: `✅ **${l5r.humanizeId(sid)}** now has the **${text}** emphasis (−${EMPHASIS_XP_COST} XP; ${store.xpOf(updated)} XP left).`,
                         });
                     } catch (err) {
-                        await interaction.editReply({ content: `❌ ${(err && err.message) || err}` });
+                        console.error("skills:emphModal error:", err);
+                        try { await interaction.editReply({ content: `❌ ${(err && err.message) || err}` }); } catch {}
                     }
                     return;
                 }
 
-                // Skill edit modal submit: change rank, or remove (rank 0).
+                // Skill edit modal submit: raise rank (consuming XP), lower rank, or remove (rank 0).
                 if (id.startsWith(`${NS}:skills:editModal:`)) {
-                    await interaction.deferReply({ ephemeral: true });
+                    const deferred = await safeDefer(interaction, { ephemeral: true });
+                    if (!deferred) {
+                        await safeRespond(interaction, { content: "Failed to acknowledge interaction. Please try again." });
+                        return;
+                    }
                     const parts = id.split(":");
                     const charId = parts[3];
                     const sid = parts[4];
-                    const r = await resolveFor(interaction, userId, { charId });
-                    if (!r) return;
-                    const f = interaction.fields;
-                    const rank = Number(f.getTextInputValue(`${NS}:skills:rank`));
-                    if (!Number.isInteger(rank) || rank < 0 || rank > 10) {
-                        await interaction.editReply({ content: "Rank must be an integer 0-10 (0 removes the skill)." });
+                    if (!charId || !sid) {
+                        await interaction.editReply({ content: "Invalid modal ID format." });
                         return;
                     }
-                    const skills = { ...(r.character.skills || {}) };
-                    if (rank <= 0) delete skills[sid];
-                    else skills[sid] = { rank, emphasis: (skills[sid] && skills[sid].emphasis) || null };
                     try {
-                        const updated = store.update(r.userId, charId, { skills });
-                        await interaction.editReply({ embeds: [charSheet(updated)], components: rowAfterEdit(charId, updated) });
+                        const r = await resolveFor(interaction, userId, { charId });
+                        if (!r) return;
+                        const f = interaction.fields;
+                        const rankInput = f.getTextInputValue(`${NS}:skills:rank`);
+                        const rank = Number(rankInput);
+                        if (!Number.isInteger(rank) || rank < 0 || rank > 10) {
+                            await interaction.editReply({ content: "Rank must be an integer 0-10 (0 removes the skill)." });
+                            return;
+                        }
+                        const skills = { ...(r.character.skills || {}) };
+                        const curRank = Number((skills[sid] && skills[sid].rank) || 0);
+                        let updated;
+                        let msg;
+                        if (rank > curRank) {
+                            const xpBefore = store.xpOf(r.character);
+                            updated = store.spendXpSkill(r.userId, charId, sid, rank);
+                            const spent = xpBefore - store.xpOf(updated);
+                            msg = `✅ **${l5r.humanizeId(sid)}** raised to rank **${rank}** (−${spent} XP; ${store.xpOf(updated)} XP left).`;
+                        } else {
+                            if (rank <= 0) delete skills[sid];
+                            else skills[sid] = { rank, emphasis: (skills[sid] && skills[sid].emphasis) || null };
+                            updated = store.update(r.userId, charId, { skills });
+                            msg = rank <= 0
+                                ? `✅ **${l5r.humanizeId(sid)}** removed.`
+                                : `✅ **${l5r.humanizeId(sid)}** set to rank **${rank}**.`;
+                        }
+                        await interaction.editReply({
+                            embeds: [charSheet(updated)],
+                            components: rowAfterEdit(charId, updated),
+                            content: msg,
+                        });
                     } catch (err) {
-                        await interaction.editReply({ content: `❌ ${(err && err.message) || err}` });
+                        console.error("skills:editModal error:", err);
+                        try { await interaction.editReply({ content: `❌ ${(err && err.message) || err}` }); } catch {}
                     }
+                    return;
+                }
+
+                // Error report modal submission: user describes what happened.
+                if (id === `${NS}:error:report`) {
+                    await interaction.deferReply({ ephemeral: true });
+                    const err = getError(userId);
+                    const description = interaction.fields.getTextInputValue(`${NS}:error:description`).trim();
+                    const screen = interaction.fields.getTextInputValue(`${NS}:error:screen`).trim() || (err && err.screen) || getScreen(userId) || "unknown";
+                    let recordedError = "";
+                    try {
+                        recordedError = interaction.fields.getTextInputValue(`${NS}:error:recorded`).trim();
+                    } catch {}
+                    const report = {
+                        userId,
+                        username: (interaction.user && interaction.user.username) || undefined,
+                        screen,
+                        error: (err && err.error) || recordedError || "No tracked error",
+                        context: err ? err.context : "User-initiated report",
+                        description,
+                        time: Date.now(),
+                        timestamp: new Date().toISOString(),
+                        stack: err && err.stack ? err.stack : undefined,
+                    };
+                    console.error("[CHARACTER ERROR REPORT]", JSON.stringify(report, null, 2));
+                    appendErrorLog("report", report);
+                    clearError(userId);
+                    const descNote = description ? `\n**Your description:** ${description.slice(0, 500)}` : "";
+                    await interaction.editReply({
+                        content: `✅ Error report logged for screen **${screen}**. Thank you for helping improve the bot!${descNote}`,
+                    });
                     return;
                 }
 
@@ -2823,10 +3361,19 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
             // is handled by the button + string-select handlers above.
 
         } catch (err) {
-            console.error("Error in character interaction:", err && err.stack || err);
-            try {
-                await interaction.followUp({ content: "Something went wrong with that character command.", ephemeral: true });
-            } catch {}
+            const screen = inferScreen(userId, interaction);
+            trackError(userId, err, `interaction:${id}`, screen, interaction);
+            clearPending(userId);
+            if (interaction.deferred && !interaction.replied && panelMessages.has(userId)) {
+                await editPanel(interaction, userId, {
+                    content: "Something went wrong handling that action. Click **⚠️ Error Details** to describe what happened, or **Close** to start over.",
+                });
+            } else {
+                await safeRespond(interaction, {
+                    content: `⚠️ Something went wrong on screen **${screen}**: ${err && err.message ? err.message : err}\nClick **⚠️ Error Details** to describe the error, or try again.`,
+                    ephemeral: true,
+                });
+            }
         }
     });
 };

@@ -112305,3 +112305,28 @@ Flesh cutter arrow
 @t,										~battle
 @.wargames,								~guide help
 @.wargames,								~guide blank
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@.wargames,								~character
+@krumthi,									~character
+@Usagi Ichiden,							~5k3 Defense / REF Full Defense, half added to armor TN for 1 round
+@2 Minuteman Cavalry Sentries,			~4k3 Spears / AGI sentries
+@2 Minuteman Cavalry Sentries,			~4k3 Spears / (🪖CC)Kaiu Rui TN30 vs Bandit Archer #3
+@Ōyure's 9 Ashigaru of 10,				~4k3 Kyujutsu / (🪖CC)Kaiu Rui TN30 vs Bandit Archer #3
+@Toritaka Ōyure, Nikutai,					~6k3! Spears(Mai Chong) / AGI TN30 vs Bandit Archer #5
+@yo____.,									~4k3
