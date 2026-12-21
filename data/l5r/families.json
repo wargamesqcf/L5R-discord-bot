@@ -1,0 +1,1144 @@
+[
+  {
+    "id": "phoenix_agasha",
+    "name": "Agasha",
+    "clanid": "phoenix",
+    "trait": "perception"
+  },
+  {
+    "id": "lion_akodo",
+    "name": "Akodo",
+    "clanid": "lion",
+    "trait": "agility"
+  },
+  {
+    "id": "scorpion_aotora",
+    "name": "Aotora",
+    "clanid": "scorpion",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Bayushi"
+  },
+  {
+    "id": "crane_asahina",
+    "name": "Asahina",
+    "clanid": "crane",
+    "trait": "intelligence"
+  },
+  {
+    "id": "phoenix_asako",
+    "name": "Asako",
+    "clanid": "phoenix",
+    "trait": "awareness"
+  },
+  {
+    "id": "crane_ashidaka",
+    "name": "Ashidaka",
+    "clanid": "crane",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Kakita"
+  },
+  {
+    "id": "phoenix_atsumaru",
+    "name": "Atsumaru",
+    "clanid": "phoenix",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Agasha"
+  },
+  {
+    "id": "unicorn_battue",
+    "name": "Battue",
+    "clanid": "unicorn",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Iuchi"
+  },
+  {
+    "id": "scorpion_bayushi",
+    "name": "Bayushi",
+    "clanid": "scorpion",
+    "trait": "agility"
+  },
+  {
+    "id": "mantis_byako",
+    "name": "Byako",
+    "clanid": "mantis",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Kitsune"
+  },
+  {
+    "id": "dragon_chiyu",
+    "name": "Chiyu",
+    "clanid": "dragon",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Tamori"
+  },
+  {
+    "id": "snake_chuda",
+    "name": "Chuda",
+    "clanid": "snake",
+    "trait": "strength"
+  },
+  {
+    "id": "spider_chuda",
+    "name": "Chuda",
+    "clanid": "spider",
+    "trait": "intelligence"
+  },
+  {
+    "id": "phoenix_chukan",
+    "name": "Chukan",
+    "clanid": "phoenix",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Asako"
+  },
+  {
+    "id": "crane_daidoji",
+    "name": "Daidoji",
+    "clanid": "crane",
+    "trait": "stamina"
+  },
+  {
+    "id": "spider_daigotsu",
+    "name": "Daigotsu",
+    "clanid": "spider",
+    "trait": "stamina"
+  },
+  {
+    "id": "crane_doji",
+    "name": "Doji",
+    "clanid": "crane",
+    "trait": "awareness"
+  },
+  {
+    "id": "crab_endo",
+    "name": "Endo",
+    "clanid": "crab",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Hiruma"
+  },
+  {
+    "id": "monks_four_temples",
+    "name": "Four Temples",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "crab_fundai",
+    "name": "Fundai",
+    "clanid": "crab",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Kaiu"
+  },
+  {
+    "id": "monkey_fuzake",
+    "name": "Fuzake",
+    "clanid": "monkey",
+    "trait": "perception"
+  },
+  {
+    "id": "spider_goju",
+    "name": "Goju",
+    "clanid": "spider",
+    "trait": "agility"
+  },
+  {
+    "id": "mantis_goraiku",
+    "name": "Goraiku",
+    "clanid": "mantis",
+    "trait": "reflexes",
+    "vassal": true,
+    "parent": "Moshi"
+  },
+  {
+    "id": "imperial_hantei",
+    "name": "Hantei",
+    "clanid": "imperial",
+    "trait": "void"
+  },
+  {
+    "id": "ronin_hateru",
+    "name": "Hateru",
+    "clanid": "ronin",
+    "trait": "intelligence"
+  },
+  {
+    "id": "unicorn_hateru",
+    "name": "Hateru",
+    "clanid": "unicorn",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Ide"
+  },
+  {
+    "id": "boar_heichi",
+    "name": "Heichi",
+    "clanid": "boar",
+    "trait": "willpower"
+  },
+  {
+    "id": "dragon_hiasobi",
+    "name": "Hiasobi",
+    "clanid": "dragon",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Tamori"
+  },
+  {
+    "id": "crab_hida",
+    "name": "Hida",
+    "clanid": "crab",
+    "trait": "strength"
+  },
+  {
+    "id": "crane_hiramichi",
+    "name": "Hiramichi",
+    "clanid": "crane",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Daidoji"
+  },
+  {
+    "id": "crane_hiramori",
+    "name": "Hiramori",
+    "clanid": "crane",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Daidoji"
+  },
+  {
+    "id": "crab_hiruma",
+    "name": "Hiruma",
+    "clanid": "crab",
+    "trait": "agility"
+  },
+  {
+    "id": "dragon_hitomi",
+    "name": "Hitomi",
+    "clanid": "dragon",
+    "trait": "strength"
+  },
+  {
+    "id": "mantis_hogosha",
+    "name": "Hogosha",
+    "clanid": "mantis",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Yoritomo"
+  },
+  {
+    "id": "unicorn_horiuchi",
+    "name": "Horiuchi",
+    "clanid": "unicorn",
+    "trait": "willpower"
+  },
+  {
+    "id": "dragon_hoshi",
+    "name": "Hoshi",
+    "clanid": "dragon",
+    "trait": "void"
+  },
+  {
+    "id": "lion_hosokawa",
+    "name": "Hosokawa",
+    "clanid": "lion",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Ikoma"
+  },
+  {
+    "id": "House_Asmari",
+    "name": "House Asmari",
+    "clanid": "gaijin",
+    "trait": "strength"
+  },
+  {
+    "id": "House_Basiri",
+    "name": "House Basiri",
+    "clanid": "gaijin",
+    "trait": "intelligence"
+  },
+  {
+    "id": "House_Enour",
+    "name": "House Enour",
+    "clanid": "gaijin",
+    "trait": "willpower"
+  },
+  {
+    "id": "House_Haffit",
+    "name": "House Haffit",
+    "clanid": "gaijin",
+    "trait": "agility"
+  },
+  {
+    "id": "House_Hazaad",
+    "name": "House Hazaad",
+    "clanid": "gaijin",
+    "trait": "awareness"
+  },
+  {
+    "id": "House_Mendadi",
+    "name": "House Mendadi",
+    "clanid": "gaijin",
+    "trait": "reflexes"
+  },
+  {
+    "id": "House_Menjari",
+    "name": "House Menjari",
+    "clanid": "gaijin",
+    "trait": "perception"
+  },
+  {
+    "id": "House_Rashid",
+    "name": "House Rashid",
+    "clanid": "gaijin",
+    "trait": "stamina"
+  },
+  {
+    "id": "unicorn_hyuga",
+    "name": "Hyuga",
+    "clanid": "unicorn",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Utaku"
+  },
+  {
+    "id": "badger_ichiro",
+    "name": "Ichiro",
+    "clanid": "badger",
+    "trait": "strength"
+  },
+  {
+    "id": "unicorn_ide",
+    "name": "Ide",
+    "clanid": "unicorn",
+    "trait": "perception"
+  },
+  {
+    "id": "lion_ikeda",
+    "name": "Ikeda",
+    "clanid": "lion",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Matsu"
+  },
+  {
+    "id": "lion_ikoma",
+    "name": "Ikoma",
+    "clanid": "lion",
+    "trait": "awareness"
+  },
+  {
+    "id": "phoenix_isawa",
+    "name": "Isawa",
+    "clanid": "phoenix",
+    "trait": "willpower"
+  },
+  {
+    "id": "lion_ise",
+    "name": "Ise",
+    "clanid": "lion",
+    "trait": "strength",
+    "vassal": true,
+    "parent": "Kitsu"
+  },
+  {
+    "id": "unicorn_iuchi",
+    "name": "Iuchi",
+    "clanid": "unicorn",
+    "trait": "intelligence"
+  },
+  {
+    "id": "crane_iwasaki",
+    "name": "Iwasaki",
+    "clanid": "crane",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Kakita"
+  },
+  {
+    "id": "dragon_izaku",
+    "name": "Izaku",
+    "clanid": "dragon",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Tamori"
+  },
+  {
+    "id": "phoenix_izaku",
+    "name": "Izaku",
+    "clanid": "phoenix",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Agasha"
+  },
+  {
+    "id": "ronin_kareu",
+    "name": "Kaeru",
+    "clanid": "ronin",
+    "trait": "awareness"
+  },
+  {
+    "id": "lion_kaeru",
+    "name": "Kaeru",
+    "clanid": "lion",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Ikoma"
+  },
+  {
+    "id": "mantis_kagehisa",
+    "name": "Kagehisa",
+    "clanid": "mantis",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Tsuruchi"
+  },
+  {
+    "id": "crab_kaiu",
+    "name": "Kaiu",
+    "clanid": "crab",
+    "trait": "intelligence"
+  },
+  {
+    "id": "crab_kakeguchi",
+    "name": "Kakeguchi",
+    "clanid": "crab",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Hida"
+  },
+  {
+    "id": "crane_kakita",
+    "name": "Kakita",
+    "clanid": "crane",
+    "trait": "agility"
+  },
+  {
+    "id": "crab_kano",
+    "name": "Kano",
+    "clanid": "crab",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Yasuki"
+  },
+  {
+    "id": "tortoise_kasuga",
+    "name": "Kasuga",
+    "clanid": "tortoise",
+    "trait": "perception"
+  },
+  {
+    "id": "lion_katai",
+    "name": "Katai",
+    "clanid": "lion",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Akodo"
+  },
+  {
+    "id": "crane_katogama",
+    "name": "Katogama",
+    "clanid": "crane",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Doji"
+  },
+  {
+    "id": "unicorn_kenshin",
+    "name": "Kenshin",
+    "clanid": "unicorn",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Iuchi"
+  },
+  {
+    "id": "lion_kitsu",
+    "name": "Kitsu",
+    "clanid": "lion",
+    "trait": "intelligence"
+  },
+  {
+    "id": "dragon_kitsuki",
+    "name": "Kitsuki",
+    "clanid": "dragon",
+    "trait": "awareness"
+  },
+  {
+    "id": "fox_kitsune",
+    "name": "Kitsune",
+    "clanid": "fox",
+    "trait": "willpower"
+  },
+  {
+    "id": "mantis_kitsune",
+    "name": "Kitsune",
+    "clanid": "mantis",
+    "trait": "awareness"
+  },
+  {
+    "id": "scorpion_kochako",
+    "name": "Kochako",
+    "clanid": "scorpion",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Shosuro"
+  },
+  {
+    "id": "peasant_koga",
+    "name": "Koga",
+    "clanid": "peasant",
+    "trait": "awareness"
+  },
+  {
+    "id": "bat_komori",
+    "name": "Komori",
+    "clanid": "bat",
+    "trait": "intelligence"
+  },
+  {
+    "id": "lion_koritome",
+    "name": "Koritome",
+    "clanid": "lion",
+    "trait": "reflexes",
+    "vassal": true,
+    "parent": "Matsu"
+  },
+  {
+    "id": "dragon_kouken",
+    "name": "Kouken",
+    "clanid": "dragon",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Mirumoto"
+  },
+  {
+    "id": "crab_kuni",
+    "name": "Kuni",
+    "clanid": "crab",
+    "trait": "intelligence"
+  },
+  {
+    "id": "crab_maisuna",
+    "name": "Maisuna",
+    "clanid": "crab",
+    "trait": "strength",
+    "vassal": true,
+    "parent": "Kaiu"
+  },
+  {
+    "id": "unicorn_marta",
+    "name": "Marta",
+    "clanid": "unicorn",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Shinjo"
+  },
+  {
+    "id": "lion_matsu",
+    "name": "Matsu",
+    "clanid": "lion",
+    "trait": "strength"
+  },
+  {
+    "id": "crab_meishozo",
+    "name": "Meishozo",
+    "clanid": "crab",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Kuni"
+  },
+  {
+    "id": "dragon_mirumoto",
+    "name": "Mirumoto",
+    "clanid": "dragon",
+    "trait": "agility"
+  },
+  {
+    "id": "imperial_miya",
+    "name": "Miya",
+    "clanid": "imperial",
+    "trait": "reflexes"
+  },
+  {
+    "id": "ox_morito",
+    "name": "Morito",
+    "clanid": "ox",
+    "trait": "stamina"
+  },
+  {
+    "id": "mantis_moshi",
+    "name": "Moshi",
+    "clanid": "mantis",
+    "trait": "intelligence"
+  },
+  {
+    "id": "crab_moshibaru",
+    "name": "Moshibaru",
+    "clanid": "crab",
+    "trait": "stamina",
+    "vassal": true,
+    "parent": "Hida"
+  },
+  {
+    "id": "unicorn_moto",
+    "name": "Moto",
+    "clanid": "unicorn",
+    "trait": "agility"
+  },
+  {
+    "id": "lion_murame",
+    "name": "Murame",
+    "clanid": "lion",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Ikoma"
+  },
+  {
+    "id": "scorpion_naganori",
+    "name": "Naganori",
+    "clanid": "scorpion",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Yogo"
+  },
+  {
+    "id": "scorpion_nanbu",
+    "name": "Nanbu",
+    "clanid": "scorpion",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Soshi"
+  },
+  {
+    "id": "phoenix_nani",
+    "name": "Nani",
+    "clanid": "phoenix",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Asako"
+  },
+  {
+    "id": "unicorn_naoko",
+    "name": "Naoko",
+    "clanid": "unicorn",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Utaku"
+  },
+  {
+    "id": "imperial_nasu",
+    "name": "Nasu",
+    "clanid": "imperial",
+    "trait": "awareness"
+  },
+  {
+    "id": "phoenix_nasu",
+    "name": "Nasu",
+    "clanid": "phoenix",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Shiba"
+  },
+  {
+    "id": "spider_ninube",
+    "name": "Ninube",
+    "clanid": "spider",
+    "trait": "reflexes"
+  },
+  {
+    "id": "crab_nobuto",
+    "name": "Nobuto",
+    "clanid": "crab",
+    "trait": "strength",
+    "vassal": true,
+    "parent": "Yasuki"
+  },
+  {
+    "id": "lion_noroko",
+    "name": "Noroko",
+    "clanid": "lion",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Kitsu"
+  },
+  {
+    "id": "unicorn_onshigawa",
+    "name": "Onshigawa",
+    "clanid": "unicorn",
+    "trait": "stamina",
+    "vassal": true,
+    "parent": "Moto"
+  },
+  {
+    "id": "monks_order_of_heroes",
+    "name": "Order of Heroes",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "imperial_otomo",
+    "name": "Otomo",
+    "clanid": "imperial",
+    "trait": "intelligence"
+  },
+  {
+    "id": "crab_raikuto",
+    "name": "Raikuto",
+    "clanid": "crab",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Hiruma"
+  },
+  {
+    "id": "scorpion_rokugo",
+    "name": "Rokugo",
+    "clanid": "scorpion",
+    "trait": "strength",
+    "vassal": true,
+    "parent": "Bayushi"
+  },
+  {
+    "id": "dragon_sakura",
+    "name": "Sakura",
+    "clanid": "dragon",
+    "trait": "willpower",
+    "vassal": true,
+    "parent": "Kitsuki"
+  },
+  {
+    "id": "lion_seizuka",
+    "name": "Seizuka",
+    "clanid": "lion",
+    "trait": "awareness",
+    "vassal": true,
+    "parent": "Akodo"
+  },
+  {
+    "id": "senpet",
+    "name": "Senpet",
+    "clanid": "gaijin",
+    "trait": "void"
+  },
+  {
+    "id": "imperial_seppun",
+    "name": "Seppun",
+    "clanid": "imperial",
+    "trait": "agility"
+  },
+  {
+    "id": "phoenix_sesai",
+    "name": "Sesai",
+    "clanid": "phoenix",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Shiba"
+  },
+  {
+    "id": "phoenix_shiba",
+    "name": "Shiba",
+    "clanid": "phoenix",
+    "trait": "perception"
+  },
+  {
+    "id": "phoenix_shingon",
+    "name": "Shingon",
+    "clanid": "phoenix",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Isawa"
+  },
+  {
+    "id": "unicorn_shinjo",
+    "name": "Shinjo",
+    "clanid": "unicorn",
+    "trait": "reflexes"
+  },
+  {
+    "id": "scorpion_shosuro",
+    "name": "Shosuro",
+    "clanid": "scorpion",
+    "trait": "awareness"
+  },
+  {
+    "id": "mantis_shudo",
+    "name": "Shudo",
+    "clanid": "mantis",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Kitsune"
+  },
+  {
+    "id": "phoenix_sodona",
+    "name": "Sodona",
+    "clanid": "phoenix",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Shiba"
+  },
+  {
+    "id": "scorpion_soshi",
+    "name": "Soshi",
+    "clanid": "scorpion",
+    "trait": "intelligence"
+  },
+  {
+    "id": "spider_spider_monks",
+    "name": "Spider Monks",
+    "clanid": "spider",
+    "trait": "reflexes"
+  },
+  {
+    "id": "mantis_suguru",
+    "name": "Suguru",
+    "clanid": "mantis",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Tsuruchi"
+  },
+  {
+    "id": "unicorn_suio",
+    "name": "Suio",
+    "clanid": "unicorn",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Ide"
+  },
+  {
+    "id": "sparrow_suzume",
+    "name": "Suzume",
+    "clanid": "sparrow",
+    "trait": "awareness"
+  },
+  {
+    "id": "dragon_tamori",
+    "name": "Tamori",
+    "clanid": "dragon",
+    "trait": "willpower"
+  },
+  {
+    "id": "scorpion_tansaku",
+    "name": "Tansaku",
+    "clanid": "scorpion",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Yogo"
+  },
+  {
+    "id": "commerce",
+    "name": "The Great Caravan of Commerce",
+    "clanid": "gaijin",
+    "trait": "willpower"
+  },
+  {
+    "id": "entertainment",
+    "name": "The Great Caravan of Entertainment",
+    "clanid": "gaijin",
+    "trait": "awareness"
+  },
+  {
+    "id": "memory",
+    "name": "The Great Caravan of Memory",
+    "clanid": "gaijin",
+    "trait": "intelligence"
+  },
+  {
+    "id": "mysticism",
+    "name": "The Great Caravan of Mysticism",
+    "clanid": "gaijin",
+    "trait": "perception"
+  },
+  {
+    "id": "monks_the_shrine_of_the_seven_thunders",
+    "name": "The Shrine Of The Seven Thunders",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "monks_the_temple_of_kaimetsu_uo",
+    "name": "The Temple Of Kaimetsu-Uo",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "monks_the_temple_of_osanowo",
+    "name": "The Temple of Osano-Wo",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "monks_the_temples_of_the_thousand_fortunes",
+    "name": "The Temples of the Thousand Fortunes",
+    "clanid": "monks",
+    "trait": "void"
+  },
+  {
+    "id": "dragon_togashi",
+    "name": "Togashi",
+    "clanid": "dragon",
+    "trait": "reflexes"
+  },
+  {
+    "id": "scorpion_tokagure",
+    "name": "Tokagure",
+    "clanid": "scorpion",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Shosuro"
+  },
+  {
+    "id": "monkey_toku",
+    "name": "Toku",
+    "clanid": "monkey",
+    "trait": "stamina"
+  },
+  {
+    "id": "dragonfly_tonbo",
+    "name": "Tonbo",
+    "clanid": "dragonfly",
+    "trait": "awareness"
+  },
+  {
+    "id": "crab_toritaka",
+    "name": "Toritaka",
+    "clanid": "crab",
+    "trait": "perception"
+  },
+  {
+    "id": "falcon_toritaka",
+    "name": "Toritaka",
+    "clanid": "falcon",
+    "trait": "perception"
+  },
+  {
+    "id": "imperial_toturi",
+    "name": "Toturi",
+    "clanid": "imperial",
+    "trait": "willpower"
+  },
+  {
+    "id": "ronin_tsi",
+    "name": "Tsi",
+    "clanid": "ronin",
+    "trait": "willpower"
+  },
+  {
+    "id": "oriole_tsi",
+    "name": "Tsi",
+    "clanid": "oriole",
+    "trait": "strength"
+  },
+  {
+    "id": "ronin_tsume",
+    "name": "Tsume",
+    "clanid": "ronin",
+    "trait": "reflexes"
+  },
+  {
+    "id": "crane_tsume",
+    "name": "Tsume",
+    "clanid": "crane",
+    "trait": "agility",
+    "vassal": true,
+    "parent": "Doji"
+  },
+  {
+    "id": "mantis_tsuruchi",
+    "name": "Tsuruchi",
+    "clanid": "mantis",
+    "trait": "perception"
+  },
+  {
+    "id": "crab_ugawari",
+    "name": "Ugawari",
+    "clanid": "crab",
+    "trait": "strength",
+    "vassal": true,
+    "parent": "Kuni"
+  },
+  {
+    "id": "hare_ujina",
+    "name": "Ujina",
+    "clanid": "hare",
+    "trait": "agility"
+  },
+  {
+    "id": "hare_usagi",
+    "name": "Usagi",
+    "clanid": "hare",
+    "trait": "awareness"
+  },
+  {
+    "id": "unicorn_utaku",
+    "name": "Utaku",
+    "clanid": "unicorn",
+    "trait": "stamina"
+  },
+  {
+    "id": "mantis_watanabe",
+    "name": "Watanabe",
+    "clanid": "mantis",
+    "trait": "perception",
+    "vassal": true,
+    "parent": "Yoritomo"
+  },
+  {
+    "id": "crab_yasuki",
+    "name": "Yasuki",
+    "clanid": "crab",
+    "trait": "awareness"
+  },
+  {
+    "id": "scorpion_yogo",
+    "name": "Yogo",
+    "clanid": "scorpion",
+    "trait": "willpower"
+  },
+  {
+    "id": "mantis_yoritomo",
+    "name": "Yoritomo",
+    "clanid": "mantis",
+    "trait": "stamina"
+  },
+  {
+    "id": "ronin_yotsu",
+    "name": "Yotsu",
+    "clanid": "ronin",
+    "trait": "intelligence"
+  },
+  {
+    "id": "tiger_yotsu",
+    "name": "Yotsu",
+    "clanid": "tiger",
+    "trait": "intelligence"
+  },
+  {
+    "id": "dragon_zurui",
+    "name": "Zurui",
+    "clanid": "dragon",
+    "trait": "intelligence",
+    "vassal": true,
+    "parent": "Mirumoto"
+  },
+  {
+    "id": "naga_asp",
+    "name": "Asp",
+    "clanid": "naga",
+    "trait": "strength"
+  },
+  {
+    "id": "naga_chameleon",
+    "name": "Chameleon",
+    "clanid": "naga",
+    "trait": "awareness"
+  },
+  {
+    "id": "naga_cobra",
+    "name": "Cobra",
+    "clanid": "naga",
+    "trait": "perception"
+  },
+  {
+    "id": "naga_constrictor",
+    "name": "Constrictor",
+    "clanid": "naga",
+    "trait": "stamina"
+  },
+  {
+    "id": "naga_greensnake",
+    "name": "Greensnake",
+    "clanid": "naga",
+    "trait": "reflexes"
+  },
+  {
+    "id": "naga_abomination",
+    "name": "Abomination",
+    "clanid": "naga",
+    "trait": "willpower"
+  },
+  {
+    "id": "nezumi_blue_fur",
+    "name": "Blue Fur",
+    "clanid": "nezumi",
+    "trait": "awareness"
+  },
+  {
+    "id": "nezumi_broken_shinbone",
+    "name": "Broken Shinbone",
+    "clanid": "nezumi",
+    "trait": "stamina"
+  },
+  {
+    "id": "nezumi_chipped_tooth",
+    "name": "Chipped Tooth",
+    "clanid": "nezumi",
+    "trait": "agility"
+  },
+  {
+    "id": "nezumi_crippled_bone",
+    "name": "Crippled Bone",
+    "clanid": "nezumi",
+    "trait": "strength"
+  },
+  {
+    "id": "nezumi_crooked_tail",
+    "name": "Crooked Tail",
+    "clanid": "nezumi",
+    "trait": "intelligence"
+  },
+  {
+    "id": "nezumi_grasping_paw",
+    "name": "Grasping Paw",
+    "clanid": "nezumi",
+    "trait": "reflexes"
+  },
+  {
+    "id": "nezumi_green_green_white",
+    "name": "Green-Green White",
+    "clanid": "nezumi",
+    "trait": "perception"
+  },
+  {
+    "id": "nezumi_squeaky_eyeball",
+    "name": "Squeaky Eyeball",
+    "clanid": "nezumi",
+    "trait": "awareness"
+  },
+  {
+    "id": "nezumi_stained_paw",
+    "name": "Stained Paw",
+    "clanid": "nezumi",
+    "trait": "stamina"
+  },
+  {
+    "id": "nezumi_tattered_ear",
+    "name": "Tattered Ear",
+    "clanid": "nezumi",
+    "trait": "awareness"
+  },
+  {
+    "id": "nezumi_third_whisker",
+    "name": "Third Whisker",
+    "clanid": "nezumi",
+    "trait": "willpower"
+  },
+  {
+    "id": "tsuno_ravager",
+    "name": "Ravager",
+    "clanid": "tsuno",
+    "trait": "strength"
+  },
+  {
+    "id": "tsuno_soultwister",
+    "name": "Soultwister",
+    "clanid": "tsuno",
+    "trait": "intelligence"
+  }
+]

@@ -1,0 +1,465 @@
+{
+  "description": "Special spell categories beyond standard elements: Dragon spells (Dragon Channeler), Multi-Element spells (various shugenja), Kagaku (Dragon alchemy), Fetishes (Crane), and Gaijin spells (Sahir, Cokaloi). Sources: talesofrokugan.com.",
+  "spells": [
+    {
+      "id": "dragon_courage_of_thunder",
+      "name": "Courage of the Thunder Dragon",
+      "element": "multi",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 1 hour. Immune to Fear; all Traits one Rank higher for Skill/Trait rolls."
+    },
+    {
+      "id": "dragon_ferocity_of_fire",
+      "name": "Ferocity of the Fire Dragon",
+      "element": "fire",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 5 Rounds. Wreathed in flames; anyone you strike in melee suffers XkX Wounds (X = Fire Ring)."
+    },
+    {
+      "id": "dragon_mystery_of_void",
+      "name": "Mystery of the Void Dragon",
+      "element": "void",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 10 Rounds. Fear 5 aura; gain bonus Void Points equal to Void Ring; melee attacks are Crystal."
+    },
+    {
+      "id": "dragon_perfection_of_celestial",
+      "name": "Perfection of the Celestial Dragon",
+      "element": "multi",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 1 hour. Automatically succeed on a Skill/Spell roll with max Raises, lowest Ring + Insight Rank times."
+    },
+    {
+      "id": "dragon_protection_of_earth",
+      "name": "Protection of the Earth Dragon",
+      "element": "earth",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 10 Rounds. Gain Reduction 10 and the creature ability of Invulnerability."
+    },
+    {
+      "id": "dragon_tranquility_of_water",
+      "name": "Tranquility of the Water Dragon",
+      "element": "water",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 5 Rounds. Heal all Wounds, poisons, and diseases; heal others by touch."
+    },
+    {
+      "id": "dragon_whim_of_air",
+      "name": "Whim of the Air Dragon",
+      "element": "air",
+      "mastery": "6",
+      "tags": [
+        "dragon"
+      ],
+      "effect": "Duration 1 hour. +1k1 to Social Skill rolls; fly at 3x ground movement."
+    },
+    {
+      "id": "multi_air_and_earth",
+      "name": "Air and Earth",
+      "element": "multi",
+      "mastery": "3",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Jade. Cyclone blast deals 4k2 Wounds (Jade), Dazed, Contested Earth or Prone."
+    },
+    {
+      "id": "multi_fire_and_air",
+      "name": "Fire and Air",
+      "element": "multi",
+      "mastery": "3",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Travel. Fire blast XkX to others, caster flies up to Air x20' away."
+    },
+    {
+      "id": "multi_fire_and_water",
+      "name": "Fire and Water",
+      "element": "multi",
+      "mastery": "2",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Battle. Scalding steam cloud deals 2k2 Wounds per Round; vision impaired."
+    },
+    {
+      "id": "multi_earth_and_fire",
+      "name": "Earth and Fire",
+      "element": "multi",
+      "mastery": "4",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Jade. Magma blast deals 5k4 Wounds (Jade), knocked Prone, bypasses 5 Reduction."
+    },
+    {
+      "id": "multi_water_and_air",
+      "name": "Water and Air",
+      "element": "multi",
+      "mastery": "2",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Divination. Gaze into water to see/hear any location within 1 mile."
+    },
+    {
+      "id": "multi_water_and_earth",
+      "name": "Water and Earth",
+      "element": "multi",
+      "mastery": "2",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Battle. Ground becomes mud impeding movement."
+    },
+    {
+      "id": "multi_cleansing_the_body",
+      "name": "Cleansing the Body",
+      "element": "multi",
+      "mastery": "2",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Jade. Kuni: +2k1 to resist/ recover from disease/poison/Taint for 24 hours."
+    },
+    {
+      "id": "multi_mountains_wrath",
+      "name": "The Mountain's Wrath",
+      "element": "multi",
+      "mastery": "4",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Defense. Tamori: Reduction Earth x3; fire sheath; Xk1 to touchers."
+    },
+    {
+      "id": "multi_wrath_of_the_sun",
+      "name": "Wrath of the Sun",
+      "element": "multi",
+      "mastery": "3",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Thunder. Moshi: 5k3 Wounds, Prone, Dazed, Blinded; extra 2k2 vs Nothing."
+    },
+    {
+      "id": "multi_whispering_flames",
+      "name": "Whispering Flames",
+      "element": "multi",
+      "mastery": "4",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Illusion. Isawa: transfixing image; targets unable to act while staring."
+    },
+    {
+      "id": "multi_stifling_wind",
+      "name": "Stifling Wind",
+      "element": "multi",
+      "mastery": "3",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Soshi: choking cloud; Blinded; Stamina roll or only Free Actions."
+    },
+    {
+      "id": "multi_soul_sword",
+      "name": "Soul Sword",
+      "element": "multi",
+      "mastery": "5",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Craft. Agasha: elemental 5k4 katana; +2k2 attack; Jade/Crystal; ignores enemy armor."
+    },
+    {
+      "id": "multi_drown_the_spirit",
+      "name": "Drown the Spirit",
+      "element": "multi",
+      "mastery": "4",
+      "tags": [
+        "multi"
+      ],
+      "effect": "Void shugenja only (Isawa ishiken): reduce target's Strength by Air + Water for duration."
+    },
+    {
+      "id": "kagaku_flash_paper",
+      "name": "Flash Paper (Moeagaru)",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "kagaku"
+      ],
+      "effect": "Ignite before an opponent's eyes, blinding them until the Reactions stage of next Round (Reflexes TN 20 negates)."
+    },
+    {
+      "id": "kagaku_kitsuki_powder",
+      "name": "Kitsuki Powder",
+      "element": "earth",
+      "mastery": "1",
+      "tags": [
+        "kagaku"
+      ],
+      "effect": "Scatter over an area to reveal footprints or bloodstains from the last 24 hours."
+    },
+    {
+      "id": "kagaku_liquid_smoke",
+      "name": "Liquid Smoke (Ekitai Kemuri)",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "kagaku"
+      ],
+      "effect": "Gummy liquid set on fire; emits thick smoke that Dazes victims (Earth roll to shake off), burning 10 min per dose."
+    },
+    {
+      "id": "kagaku_sleeping_fire",
+      "name": "Sleeping Fire (Hinemuri)",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "kagaku"
+      ],
+      "effect": "Thin clear liquid that ignites on temperature change, causing 1k1 damage and possible fire."
+    },
+    {
+      "id": "fetish_brooch_of_plenty",
+      "name": "Brooch of Plenty",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Ignore thirst and hunger; +bonus to Meditation (Fasting) rolls."
+    },
+    {
+      "id": "fetish_makeup_kit",
+      "name": "Makeup Kit",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Enhances Acting Skill rolls; advanced version lets the user pass as someone else for an hour."
+    },
+    {
+      "id": "fetish_feather_of_the_crane",
+      "name": "Feather of the Crane",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Grants grace and speed; +bonus to Perform: Dancing rolls."
+    },
+    {
+      "id": "fetish_acorn_of_vision",
+      "name": "Acorn of Vision",
+      "element": "water",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Brief insight into the future; enhances Divination rolls."
+    },
+    {
+      "id": "fetish_white_sheaf_of_grain",
+      "name": "White Sheaf of Grain",
+      "element": "earth",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Helps the injured recover; enhances Medicine rolls."
+    },
+    {
+      "id": "fetish_black_fan",
+      "name": "Black Fan",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Enhances Courtier (Manipulation) rolls, but evokes fear more than respect."
+    },
+    {
+      "id": "fetish_blue_fan",
+      "name": "Blue Fan",
+      "element": "water",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Enhances Etiquette rolls; advanced versions award a temporary Advantage such as Benten's Blessing."
+    },
+    {
+      "id": "fetish_crow_feather",
+      "name": "Crow Feather",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Invokes the wisdom of the Tao; enhances Lore: Theology rolls."
+    },
+    {
+      "id": "fetish_incense_of_concentration",
+      "name": "Incense of Concentration",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "fetish"
+      ],
+      "effect": "Calms the mind; enhances Meditation rolls, purges Fatigue, or restores Void Points."
+    },
+    {
+      "id": "sahir_jinn_summoning",
+      "name": "Jinn Summoning",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Summon and bind a jinn; gain bonus to bargain with it (Commerce/Awareness)."
+    },
+    {
+      "id": "sahir_primal_elements",
+      "name": "Primal Elements",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Move or command the four basic Elements (earth, air, fire, water)."
+    },
+    {
+      "id": "sahir_implement_summoning",
+      "name": "Implement Summoning",
+      "element": "air",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Bend, warp, summon, or banish inanimate objects."
+    },
+    {
+      "id": "sahir_farsight",
+      "name": "Farsight",
+      "element": "void",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Telescopic vision (+3k0 to sight-based Perception rolls)."
+    },
+    {
+      "id": "sahir_astrology",
+      "name": "Astrology",
+      "element": "void",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Glean an oblique clue about a person's immediate destiny."
+    },
+    {
+      "id": "sahir_ghul_creation",
+      "name": "Ghul Creation",
+      "element": "earth",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Control, create, or destroy ghuls (undead)."
+    },
+    {
+      "id": "sahir_life_magic",
+      "name": "Life Magic",
+      "element": "earth",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Heal Wounds equal to Earth x1; cures mundane diseases."
+    },
+    {
+      "id": "sahir_death_magic",
+      "name": "Death Magic",
+      "element": "earth",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Inflict Wounds (XkX, X = School Rank) or diseases on targets."
+    },
+    {
+      "id": "sahir_influence_magic",
+      "name": "Influence Magic",
+      "element": "water",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Alter or plant thoughts in a target's mind via a Contested roll."
+    },
+    {
+      "id": "sahir_illusion_magic",
+      "name": "Illusion Magic",
+      "element": "water",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Alter a single detail of a scene; banish illusions."
+    },
+    {
+      "id": "sahir_transformation_magic",
+      "name": "Transformation Magic",
+      "element": "water",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Transform yourself into an animal or creature for an hour."
+    },
+    {
+      "id": "sahir_blessing_magic",
+      "name": "Blessing Magic",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Grant a +2k0/+2k1 bonus to a chosen task or skill for an hour."
+    },
+    {
+      "id": "sahir_curse_magic",
+      "name": "Curse Magic",
+      "element": "fire",
+      "mastery": "1",
+      "tags": [
+        "gaijin"
+      ],
+      "effect": "Inflict a -2k0/-2k1 penalty on a chosen task or skill for an hour."
+    }
+  ]
+}

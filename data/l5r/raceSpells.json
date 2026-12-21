@@ -1,0 +1,31 @@
+{
+  "description": "Race-specific magic: Naga Pearl Magic and Tsuno Soultwister (Spirit Realm) magic, sourced from talesofrokugan.com. These use the Akasha (Naga) or Spirit Realm (Tsuno) mechanics instead of standard element spell slots.",
+  "spells": [
+    { "id": "naga_pearl_commune", "name": "Pearl Commune", "element": "water", "mastery": "1", "effect": "Commune with spirits using a magical pearl. Requires a spell-pearl." },
+    { "id": "naga_pearl_sense", "name": "Pearl Sense", "element": "air", "mastery": "1", "effect": "Sense spirits and magic using a magical pearl. Requires a spell-pearl." },
+    { "id": "naga_pearl_summon", "name": "Pearl Summon", "element": "water", "mastery": "1", "effect": "Summon a minor spirit using a magical pearl. Requires a spell-pearl." },
+    { "id": "tsuno_benevolence_of_tengoku", "name": "Benevolence of Tengoku", "element": "fire", "mastery": "1", "effect": "Target gains +1k0 on all Skill rolls and suffers no unskilled penalties. Realm: Tengoku (Fire)." },
+    { "id": "tsuno_bloodlust_of_toshigoku", "name": "Bloodlust of Toshigoku", "element": "water", "mastery": "1", "effect": "Target is filled with mindless bloodlust, forced into Full Attack and attacking the nearest creature. Realm: Toshigoku (Water)." },
+    { "id": "tsuno_dream_messages_of_yume_do", "name": "Dream Messages of Yume-Do", "element": "water", "mastery": "1", "effect": "Send a message to a sleeping target through their dreams. Realm: Yume-do (Water)." },
+    { "id": "tsuno_gaki_dos_grasping_hunger", "name": "Gaki-Do's Grasping Hunger", "element": "earth", "mastery": "1", "effect": "Target gains bonus damage from a ravenous hunger; suffers damage if it fails to strike. Realm: Gaki-do (Earth)." },
+    { "id": "tsuno_meidos_lethargic_introspection", "name": "Meido's Lethargic Introspection", "element": "earth", "mastery": "1", "effect": "Target's Initiative is reduced but gains clarity to Lore/memory rolls. Realm: Meido (Earth)." },
+    { "id": "tsuno_primal_senses_of_chikushudo", "name": "Primal Senses of Chikushudo", "element": "air", "mastery": "1", "effect": "Enhance senses: two Free Raises on Perception rolls and a Rank of Hunting. Realm: Chikushudo (Air)." },
+    { "id": "tsuno_sakkakus_vandalism", "name": "Sakkaku's Vandalism", "element": "fire", "mastery": "1", "effect": "Mystically cause a single non-magical object to break. Realm: Sakkaku (Fire)." },
+    { "id": "tsuno_yomis_ancestral_separation", "name": "Yomi's Ancestral Separation", "element": "air", "mastery": "1", "effect": "Target's connection to ancestors is diminished (+5 TN to all Skill and Trait rolls). Realm: Yomi (Air)." },
+    { "id": "tsuno_agony_of_toshigoku", "name": "Agony of Toshigoku", "element": "water", "mastery": "2", "effect": "Target wracked with spiritual pain; must roll Willpower or be unable to act (and suffer 2k2 Wounds). Realm: Toshigoku (Water)." },
+    { "id": "tsuno_bestial_nature_of_chikushudo", "name": "Bestial Nature of Chikushudo", "element": "air", "mastery": "2", "effect": "Increase one physical Trait by School Rank, decreasing the paired mental Trait equally. Realm: Chikushudo (Air)." },
+    { "id": "tsuno_gaki_dos_consuming_hunger", "name": "Gaki-Do's Consuming Hunger", "element": "earth", "mastery": "2", "effect": "Target adds +2k2 to melee damage; wounded foes must roll Willpower or be Dazed. Realm: Gaki-do (Earth)." },
+    { "id": "tsuno_knowledge_of_yomi", "name": "Knowledge of Yomi", "element": "air", "mastery": "2", "effect": "Ask the target's ancestors questions about that mortal's capabilities. Realm: Yomi (Air)." },
+    { "id": "tsuno_malicious_pranks_of_sakkaku", "name": "Malicious Pranks of Sakkaku", "element": "fire", "mastery": "2", "effect": "Target suffers phantom pain (Stamina roll or suffer 3k3 Wounds and fall Prone). Realm: Sakkaku (Fire)." },
+    { "id": "tsuno_meidos_call", "name": "Meido's Call", "element": "earth", "mastery": "2", "effect": "Target functions as one Wound Rank lower than it truly is. Realm: Meido (Earth)." },
+    { "id": "tsuno_shield_of_tengoku", "name": "Shield of Tengoku", "element": "fire", "mastery": "2", "effect": "Target gains Reduction equal to the Soultwister's School Rank x2. Realm: Tengoku (Fire)." },
+    { "id": "tsuno_yume_dos_horrific_nightmares", "name": "Yume-Do's Horrific Nightmares", "element": "water", "mastery": "2", "effect": "Target suffers terrible nightmares; cannot recover Void/Wounds/Slots by resting. Realm: Yume-do (Water)." },
+    { "id": "tsuno_banished_from_yomi", "name": "Banished from Yomi", "element": "air", "mastery": "3", "effect": "Sever the target's connection to their ancestors (+5 TN to all Actions). Realm: Yomi (Air)." },
+    { "id": "tsuno_consumed_by_gaki_do", "name": "Consumed by Gaki-Do", "element": "earth", "mastery": "3", "effect": "Target feels insatiable hunger, suffering a TN penalty equal to 5x School Rank. Realm: Gaki-do (Earth)." },
+    { "id": "tsuno_one_with_chikushudo", "name": "One with Chikushudo", "element": "air", "mastery": "3", "effect": "Target gains claws (+3k2 unarmed), +3 Reduction, Swift 3, and one Free unarmed attack per Round. Realm: Chikushudo (Air)." },
+    { "id": "tsuno_questioned_by_meido", "name": "Questioned by Meido", "element": "earth", "mastery": "3", "effect": "Target must roll Honor before acting or stand dithering. Realm: Meido (Earth)." },
+    { "id": "tsuno_spurned_by_sakkaku", "name": "Spurned by Sakkaku", "element": "fire", "mastery": "3", "effect": "Target gains Ranks of Unlucky equal to School Rank; loses equal Ranks of Luck. Realm: Sakkaku (Fire)." },
+    { "id": "tsuno_tengokus_grace", "name": "Tengoku's Grace", "element": "fire", "mastery": "3", "effect": "Target ignores Wound penalties, gains Great Destiny effects, +1k1 to Skill rolls, and Taint immunity. Realm: Tengoku (Fire)." },
+    { "id": "tsuno_trapped_in_yume_do", "name": "Trapped in Yume-Do", "element": "water", "mastery": "3", "effect": "Target lives out a dream, ignoring reality until an Awareness roll awakens it. Realm: Yume-do (Water)." }
+  ]
+}

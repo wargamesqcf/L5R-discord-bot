@@ -1,0 +1,2204 @@
+{
+  "description": "L5R 4e Heritage Tables (source: http://talesofrokugan.com/heritage/). Each entry maps a clan id to its Heritage table. Roll d10 on the initial ranges to pick a subtable, then roll d10 on that subtable (0 = 10).",
+  "clanTable": {
+    "crab": "crab",
+    "crane": "crane",
+    "dragon": "dragon",
+    "lion": "lion",
+    "mantis": "mantis",
+    "phoenix": "phoenix",
+    "scorpion": "scorpion",
+    "unicorn": "unicorn",
+    "spider": "shadowlands",
+    "monks": "monks",
+    "ronin": "ronin",
+    "imperial": "imperial",
+    "badger": "minor",
+    "bat": "minor",
+    "boar": "minor",
+    "dragonfly": "minor",
+    "falcon": "minor",
+    "fox": "minor",
+    "hare": "minor",
+    "monkey": "minor",
+    "oriole": "minor",
+    "ox": "minor",
+    "snake": "minor",
+    "sparrow": "minor",
+    "tiger": "minor",
+    "tortoise": "minor"
+  },
+  "tables": {
+    "crab": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor summoned a powerful kami during a time of need... but never followed through. Gain the Disadvantage Wrath of the Kami.",
+            "effects": {
+              "flaws": [
+                "wrath_of_the_kami"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was a merchant patron... Your family has been impoverished ever since. Start with three less koku in your Outfit.",
+            "effects": {
+              "money": {
+                "koku": -3
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor fell to the Shadowlands and returned as one of the Lost. Start with 0.1 Taint and your starting Honor is 1.0 lower.",
+            "effects": {
+              "taint": 0.1,
+              "honor": -1
+            }
+          },
+          {
+            "6-7": "A creature from the Shadowlands cursed your line. Start with Disadvantage Bad Fortune: Lingering Misfortune.",
+            "effects": {
+              "flaws": [
+                "bad_fortune"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor abandoned a comrade to die. You gain the Sworn Enemy Disadvantage.",
+            "effects": {
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was seduced by the Shadowlands... You are next on the list.",
+            "effects": {
+              "notes": "You are next on the Shadowlands list."
+            }
+          }
+        ],
+        [
+          {
+            "1": "A kami took an interest in your family line. Take the Friendly Kami (shugenja) or Friend of the Elements Advantage for one less XP.",
+            "effects": {
+              "notes": "May take Friendly Kami or Friend of the Elements Advantage for 1 less XP.",
+              "discounts": {
+                "friendly_kami": 1,
+                "friend_of_the_elements": 1
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor made political connections. Gain a 3-point Ally Advantage in that clan for free.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor turned back an enemy sally. Gain 1.0 Glory.",
+            "effects": {
+              "glory": 1
+            }
+          },
+          {
+            "6-7": "Your ancestor died a hero's death. Gain 1 free Rank in a Weapon Skill of your choice.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Weapon Skill of your choice."
+            }
+          },
+          {
+            "8-9": "Your ancestor saved a dignitary. Your starting Outfit gains 2 koku.",
+            "effects": {
+              "money": {
+                "koku": 2
+              }
+            }
+          },
+          {
+            "0": "Your ancestor saved an enemy's life. Gain a free 3-point Obligation with their clan.",
+            "effects": {
+              "notes": "Gain a free 3-point Obligation with their clan."
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your family is known for something disreputable. Gain the Infamous Disadvantage and one free Rank in a Low Skill.",
+            "effects": {
+              "flaws": [
+                "infamous"
+              ],
+              "notes": "Gain one free Rank in a Low Skill."
+            }
+          },
+          {
+            "2-3": "Your ancestor discovered something taboo. Take the Forbidden Knowledge Advantage for one less XP.",
+            "effects": {
+              "notes": "Take Forbidden Knowledge for 1 less XP.",
+              "discounts": {
+                "forbidden_knowledge": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your family has good relations with the Nezumi. Gain a free 2-point Ally who is a Nezumi.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "6-7": "You are the last of your line. Gain 0.5 Status but a 3-point Obligation to the Crab.",
+            "effects": {
+              "status": 0.5,
+              "flaws": [
+                "obligation"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor distinguished himself in a duel. Gain 1.0 Glory but a Sworn Enemy.",
+            "effects": {
+              "glory": 1,
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was a Kaiu craftsman. Gain the Sacred Weapon: Kaiu Blade Advantage, but the blade is cursed.",
+            "effects": {
+              "merits": [
+                "sacred_weapon_kaiu_blade"
+              ],
+              "notes": "The Kaiu Blade is cursed (GM details).",
+              "discounts": {
+                "sacred_weapon": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "crane": {
+      "initial": {
+        "1-3": 1,
+        "4-8": 2,
+        "9-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was in charge when a clan treasure vanished. Gain the Driven Disadvantage.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was obsessed with her looks. Gain a 2-point Compulsion: Always Look Your Best.",
+            "effects": {
+              "flaws": [
+                "compulsion"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a corrupt magistrate. Gain the Greedy Disadvantage.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor deserted. Start with 0.5 less Status and 0.5 less Glory.",
+            "effects": {
+              "status": -0.5,
+              "glory": -0.5
+            }
+          },
+          {
+            "8-9": "Your ancestor lost an important duel. Start with 1.0 less Honor and 0.5 less Status.",
+            "effects": {
+              "honor": -1,
+              "status": -0.5
+            }
+          },
+          {
+            "0": "Your ancestor claimed a rival's art as his own. Gain the Dark Secret Disadvantage.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor created an admired work of art. Gain 1 free Rank in an Artisan skill and 0.5 Glory.",
+            "effects": {
+              "glory": 0.5,
+              "notes": "Gain 1 free Rank in an Artisan skill."
+            }
+          },
+          {
+            "2-3": "Your family has ties to another clan. Take the Different School Advantage for 2 less XP.",
+            "effects": {
+              "notes": "Take Different School for 2 less XP.",
+              "discounts": {
+                "different_school": 2
+              }
+            }
+          },
+          {
+            "4-6": "Your ancestor served the bureaucracy. Take the Precise Memory Advantage for 2 less points.",
+            "effects": {
+              "notes": "Take Precise Memory for 2 less points.",
+              "discounts": {
+                "precise_memory": 2
+              }
+            }
+          },
+          {
+            "7-0": "Your ancestor fought in a famous battle. Gain 0.5 Glory and a free Rank in Battle or a Weapon Skill.",
+            "effects": {
+              "glory": 0.5,
+              "notes": "Gain a free Rank in Battle or a Weapon Skill."
+            }
+          },
+          {
+            "8-9": "Your ancestor averted a political catastrophe. Take the Clear Thinker Advantage for 1 less XP.",
+            "effects": {
+              "notes": "Take Clear Thinker for 1 less XP.",
+              "discounts": {
+                "clear_thinker": 1
+              }
+            }
+          },
+          {
+            "0": "Your ancestor saved an Asahina Fetish Master. You gain a fetish (chosen by the GM).",
+            "effects": {
+              "notes": "Gain an Asahina fetish (GM choice)."
+            }
+          }
+        ],
+        [
+          {
+            "1": "At gempukku you were given a mysterious item as its keeper.",
+            "effects": {
+              "notes": "You are the keeper of a mysterious item (GM determines its use)."
+            }
+          },
+          {
+            "2-3": "Your ancestor slew a major enemy in a duel. Gain 0.5 Glory but a Sworn Enemy.",
+            "effects": {
+              "glory": 0.5,
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "4-6": "Your ancestor followed a personal quest to another school. Take the Different School Advantage for two less points, but have the Driven Disadvantage.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ],
+              "notes": "Take Different School for 2 less points.",
+              "discounts": {
+                "different_school": 2
+              }
+            }
+          },
+          {
+            "7-0": "Your ancestor was an uncompromising magistrate. Gain a free Rank in Investigation and the Contrary Disadvantage.",
+            "effects": {
+              "flaws": [
+                "contrary"
+              ],
+              "skills": {
+                "investigation": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a successful merchant patron. Gain 3 koku in your Outfit, but gain the Insensitive Disadvantage.",
+            "effects": {
+              "money": {
+                "koku": 3
+              },
+              "flaws": [
+                "insensitive"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was a renowned artist. Take the Soul of Artistry Advantage for 2 less points, but gain Consumed by Perfection.",
+            "effects": {
+              "merits": [
+                "soul_of_artistry_artisan"
+              ],
+              "flaws": [
+                "consumed_perfection"
+              ],
+              "discounts": {
+                "soul_of_artistry": 2
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "dragon": {
+      "initial": {
+        "1-2": 1,
+        "3-5": 2,
+        "6-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor gave away vital information. Gain the Infamous Disadvantage.",
+            "effects": {
+              "flaws": [
+                "infamous"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was the victim of a confidence scheme. Gain the Gullible Disadvantage and lose 0.5 Status.",
+            "effects": {
+              "flaws": [
+                "gullible"
+              ],
+              "status": -0.5
+            }
+          },
+          {
+            "4-5": "Your ancestor fled from battle. Start with 0.0 Glory and take twice as long to reach Glory Rank 1.",
+            "effects": {
+              "glory": 0,
+              "notes": "It takes twice as long to reach Glory Rank 1."
+            }
+          },
+          {
+            "6-7": "Your mother swore an oath of celibacy. Start with the Black Sheep disadvantage.",
+            "effects": {
+              "flaws": [
+                "black_sheep"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor pursued a love match in another clan. Gain a Nemesis within that clan.",
+            "effects": {
+              "flaws": [
+                "nemesis"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor's alchemy experiment failed horribly. Your family is cursed with Epilepsy.",
+            "effects": {
+              "flaws": [
+                "epilepsy"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was in a famous battle. Gain a free 2-point Ally and 1 rank in that clan's Lore skill.",
+            "effects": {
+              "merits": [
+                "ally"
+              ],
+              "notes": "Gain 1 rank in that clan's Lore skill."
+            }
+          },
+          {
+            "2-3": "Your ancestor held a high-profile position. Gain 1 free Rank in a High Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a High Skill of your choice."
+            }
+          },
+          {
+            "4-5": "Your ancestor had a romantic affair. Gain 0.5 Glory and take Benten's Blessing for 1 less XP.",
+            "effects": {
+              "glory": 0.5,
+              "notes": "Take Benten's Blessing for 1 less XP.",
+              "discounts": {
+                "bentens_blessing": 1
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor played a key role in a small battle. Gain 1 free Rank in a Bugei Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Bugei Skill."
+            }
+          },
+          {
+            "8-9": "Your ancestor died holding the clan banner. Gain 1.0 Glory and 0.5 Honor.",
+            "effects": {
+              "glory": 1,
+              "honor": 0.5
+            }
+          },
+          {
+            "0": "Your ancestor was a tattooed man. Gain 1 free Rank in any non-School Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in any non-School Skill."
+            }
+          }
+        ],
+        [
+          {
+            "1": "One of your parents was of the Tattooed Order. Gain a Togashi tattoo of the GM's choice, but also Enlightened Madness.",
+            "effects": {
+              "flaws": [
+                "enlightened_madness"
+              ],
+              "notes": "Gain a Togashi tattoo (GM choice)."
+            }
+          },
+          {
+            "2-3": "Your ancestor picked up a battlefield item. A spirit makes its home within it.",
+            "effects": {
+              "notes": "Gain a haunted battlefield item (spirit dwells within)."
+            }
+          },
+          {
+            "4-5": "Your ancestor escalated a matter into a duel to the death. Gain 1.0 Glory and a Lore rank, but the Brash Disadvantage.",
+            "effects": {
+              "glory": 1,
+              "flaws": [
+                "brash"
+              ],
+              "notes": "Gain 1 free Rank in the Lore skill of the defeated duelist's clan."
+            }
+          },
+          {
+            "6-7": "Your family is ascetic. Gain 1 free Rank in Meditation, but have the Ascetic Disadvantage.",
+            "effects": {
+              "flaws": [
+                "ascetic"
+              ],
+              "skills": {
+                "meditation": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor saw too deeply into the Elements. Gain +1k0 to Craft rolls, but the Frail Mind Disadvantage.",
+            "effects": {
+              "flaws": [
+                "frail_mind"
+              ],
+              "notes": "Gain +1k0 to Craft rolls."
+            }
+          },
+          {
+            "0": "Your ancestor followed a False Path. Take the Sage Advantage for 1 less XP, but the Disbeliever Disadvantage.",
+            "effects": {
+              "merits": [
+                "sage"
+              ],
+              "flaws": [
+                "disbeliever"
+              ],
+              "discounts": {
+                "sage": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "lion": {
+      "initial": {
+        "1-2": 1,
+        "3-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was a Deathseeker who never redeemed his name. Start with 2.0 less Honor.",
+            "effects": {
+              "honor": -2
+            }
+          },
+          {
+            "2-3": "Your ancestor had a vice. You have the Blackmailed Disadvantage.",
+            "effects": {
+              "flaws": [
+                "blackmailed"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor fled the front lines. Start with 0.0 Glory and Phobia: Combat (1 point).",
+            "effects": {
+              "glory": 0,
+              "flaws": [
+                "phobia"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor made an enemy in another clan. Gain a Sworn Enemy.",
+            "effects": {
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor served in an inglorious army. Lose 0.5 Glory and gain Driven: Prove Self.",
+            "effects": {
+              "glory": -0.5,
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor fell in love with a Crane. Gain either True Love or Lost Love (your choice).",
+            "effects": {
+              "flaws": [
+                "true_love"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestors run strong in your veins. Take a Lion Ancestor for 2 less points.",
+            "effects": {
+              "notes": "Take a Lion Ancestor for 2 less points.",
+              "discounts": {
+                "lion_ancestor": 2
+              }
+            }
+          },
+          {
+            "2-3": "You trace your line to your founder. Take the Lion Sacred Weapon Advantage for 2 less points.",
+            "effects": {
+              "notes": "Take Lion Sacred Weapon for 2 less points.",
+              "discounts": {
+                "lion_sacred_weapon": 2,
+                "sacred_weapon": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor served in the Imperial Legions. Gain 0.5 Honor and 0.5 Status.",
+            "effects": {
+              "honor": 0.5,
+              "status": 0.5
+            }
+          },
+          {
+            "6-7": "Your ancestor died a hero's death. Gain 1 free Rank in a Weapon Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Weapon Skill."
+            }
+          },
+          {
+            "8-9": "Your ancestor rose to be a Rikugunshokan. Take the Leadership Advantage for 2 less XP.",
+            "effects": {
+              "notes": "Take Leadership for 2 less XP.",
+              "discounts": {
+                "leadership": 2
+              }
+            }
+          },
+          {
+            "0": "Your ancestor died defending the Emperor. His line is Sacrosanct.",
+            "effects": {
+              "notes": "Your line is Sacrosanct."
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a Kitsu who met a spirit. Gain Cursed by the Realm but take Inner Gift for 2 less XP.",
+            "effects": {
+              "flaws": [
+                "cursed_by_the_realm_toshigoku"
+              ],
+              "notes": "Take Inner Gift for 2 less XP.",
+              "discounts": {
+                "inner_gift": 2
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was a famous Ikoma Bard. Take the Sensation Advantage for 1 less point, but gain Compulsion: Perform (2 points).",
+            "effects": {
+              "merits": [
+                "sensation"
+              ],
+              "flaws": [
+                "compulsion"
+              ],
+              "discounts": {
+                "sensation": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your gempukku was on the battlefield where your ancestor died. Gain the Haunted Disadvantage but a free Rank in a Bugei Skill.",
+            "effects": {
+              "flaws": [
+                "haunted"
+              ],
+              "notes": "Gain 1 free Rank in a Bugei Skill."
+            }
+          },
+          {
+            "6-7": "Your ancestor fought in a losing battle now taught at the War College. Lose 1.0 Glory but gain 0.5 Honor.",
+            "effects": {
+              "glory": -1,
+              "honor": 0.5
+            }
+          },
+          {
+            "8-9": "Your ancestor was of the Ikoma Lion's Shadow. Start with 1.5 less Honor, but take Crafty or Silent for 2 less XP.",
+            "effects": {
+              "honor": -1.5,
+              "notes": "Take Crafty or Silent for 2 less XP.",
+              "discounts": {
+                "crafty": 2,
+                "silent": 2
+              }
+            }
+          },
+          {
+            "0": "Your ancestor fought in a victoriously-but-ineptly-run battle. Lose 1.0 Glory but gain a free Rank in a Weapon Skill.",
+            "effects": {
+              "glory": -1,
+              "notes": "Gain a free Rank in a Weapon Skill."
+            }
+          }
+        ]
+      ]
+    },
+    "mantis": {
+      "initial": {
+        "1-4": 1,
+        "5-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor thought he ran the scam. Gain the Can't Lie Disadvantage.",
+            "effects": {
+              "flaws": [
+                "cant_lie"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor fought on the losing side. Gain the Overconfident Disadvantage.",
+            "effects": {
+              "flaws": [
+                "overconfident"
+              ]
+            }
+          },
+          {
+            "4-5": "Your line is filled with pirates. Gain a Sworn Enemy in a clan of the GM's choice.",
+            "effects": {
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor died in a far war. Lose 1.0 Glory.",
+            "effects": {
+              "glory": -1
+            }
+          },
+          {
+            "8-9": "Your family lost a commercial dispute. Gain Seven Fortune's Curse: Daikoku.",
+            "effects": {
+              "flaws": [
+                "daikokus_curse"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor committed seppuku over the Gusai treachery. Gain Social Disadvantage: Gusai Ancestor.",
+            "effects": {
+              "flaws": [
+                "social_disadvantage"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a merchant patron. Start with 2 extra koku in your Outfit.",
+            "effects": {
+              "money": {
+                "koku": 2
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor proved himself in a great battle. Take the Daredevil Advantage for 1 less XP.",
+            "effects": {
+              "notes": "Take Daredevil for 1 less XP.",
+              "discounts": {
+                "daredevil": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor was a legendary sailor. Gain 1 free Rank in Sailing or Navigation.",
+            "effects": {
+              "notes": "Gain 1 free Rank in Sailing or Navigation."
+            }
+          },
+          {
+            "6-7": "You trace your line to Kaimetsu-Uo. Take the Blood of Osano-Wo Advantage for 1 less point.",
+            "effects": {
+              "notes": "Take Blood of Osano-Wo for 1 less point.",
+              "discounts": {
+                "blood_of_osano_wo": 1
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a mercenary. Gain a free 3-point Ally in another clan.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor won the Thunder Dragon's blessing. Take a Rank of Magic Resistance for 1 less XP.",
+            "effects": {
+              "notes": "Take Magic Resistance for 1 less XP.",
+              "discounts": {
+                "magic_resistance": 1
+              }
+            }
+          }
+        ],
+        [
+          {
+            "1": "You are a secret descendant of the Gusai. Gain Dark Secret: Gusai Family but also 1.0 Status.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ],
+              "status": 1
+            }
+          },
+          {
+            "2-3": "Your ancestor traded covertly with gaijin. Take Gaijin Gear for 1 less XP, but an Obligation (3 points).",
+            "effects": {
+              "flaws": [
+                "obligation"
+              ],
+              "notes": "Take Gaijin Gear for 1 less XP.",
+              "discounts": {
+                "gaijin_gear": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor learned things no Rokugani should know. Gain Forbidden Knowledge: Gaijin Pepper.",
+            "effects": {
+              "merits": [
+                "forbidden_knowledge_gaijin_pepper"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor was a prosperous smuggler. Start with 1 koku more, but lose 0.5 Glory.",
+            "effects": {
+              "money": {
+                "koku": 1
+              },
+              "glory": -0.5
+            }
+          },
+          {
+            "8-9": "Your family is full of scoundrels. Gain 1.0 Infamy and a free Rank in Lore: Underworld.",
+            "effects": {
+              "infamy": 1,
+              "skills": {
+                "lore_underworld": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "0": "Your ancestor married a komouri spirit. You may purchase the Child of Chikushudo Advantage.",
+            "effects": {
+              "notes": "May purchase Child of Chikushudo.",
+              "discounts": {
+                "child_of_chikushudo": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "phoenix": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was forced to undergo the Forgotten ritual. Gain the Momoku Disadvantage.",
+            "effects": {
+              "flaws": [
+                "momoku"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor lost vital knowledge. Gain the Driven Disadvantage.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor failed as a yojimbo. Gain 1.0 Infamy.",
+            "effects": {
+              "infamy": 1
+            }
+          },
+          {
+            "6-7": "Your ancestor was an Ishiken too close to the Void. Gain the Touch of the Void Disadvantage.",
+            "effects": {
+              "flaws": [
+                "touch_of_the_void"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor dabbled in maho and an oni haunts your line.",
+            "effects": {
+              "flaws": [
+                "haunted"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor vanished researching magic. Gain the Consumed by Knowledge Disadvantage.",
+            "effects": {
+              "flaws": [
+                "consumed_knowledge"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "You trace your line to your founder. Take a Phoenix Ancestor for 2 less XP.",
+            "effects": {
+              "notes": "Take a Phoenix Ancestor for 2 less XP.",
+              "discounts": {
+                "phoenix_ancestor": 2
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was an Elemental Master. Gain 1.0 Glory and 1.0 Status.",
+            "effects": {
+              "glory": 1,
+              "status": 1
+            }
+          },
+          {
+            "4-5": "You were reborn as your own descendant. Take the Enlightened Advantage for 1 less point.",
+            "effects": {
+              "notes": "Take Enlightened for 1 less point.",
+              "discounts": {
+                "enlightened": 1
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor negotiated peace. Gain 1.0 Honor and take Paragon of Compassion for 2 less XP.",
+            "effects": {
+              "honor": 1,
+              "notes": "Take Paragon of Compassion for 2 less XP.",
+              "discounts": {
+                "paragon_of_compassion": 2
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor won a glorious duel as yojimbo. Gain a free Rank in Iaijutsu and 0.5 Glory.",
+            "effects": {
+              "glory": 0.5,
+              "skills": {
+                "iaijutsu": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "0": "Your ancestor achieved a magical breakthrough. Gain 1 free Rank in Lore: Shugenja or Spellcraft.",
+            "effects": {
+              "notes": "Gain 1 free Rank in Lore: Shugenja or Spellcraft."
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was terrible with an opposing Element. Take Friend of the Elements for 1 less XP, but gain Wrath of the Kami.",
+            "effects": {
+              "flaws": [
+                "wrath_of_the_kami"
+              ],
+              "notes": "Take Friend of the Elements for 1 less XP.",
+              "discounts": {
+                "friend_of_the_elements": 1
+              }
+            }
+          },
+          {
+            "2-3": "A kansen tempted your ancestor. It now acts as a Friendly Kami for Maho spells only.",
+            "effects": {
+              "notes": "A kansen acts as a Friendly Kami for Maho spells only.",
+              "discounts": {
+                "friendly_kami": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor returned with a message from the Heavens. Take Chosen by the Oracles for 2 less XP, but gain Lord Moon's Curse.",
+            "effects": {
+              "flaws": [
+                "lord_moons_curse"
+              ],
+              "notes": "Take Chosen by the Oracles for 2 less XP.",
+              "discounts": {
+                "chosen_by_the_oracles": 2
+              }
+            }
+          },
+          {
+            "6-7": "Your family is determined to be best at one Skill. Gain the Jealousy Disadvantage but 2 free Ranks or an Emphasis in that Skill.",
+            "effects": {
+              "flaws": [
+                "jealousy"
+              ],
+              "notes": "Gain 2 free Ranks or an Emphasis in a Skill of your choice."
+            }
+          },
+          {
+            "8-9": "Your ancestor took dishonorable measures to preserve peace. Start with 1.0 less Honor but a 2-point Ally.",
+            "effects": {
+              "honor": -1,
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "0": "Your family guards Gisei Toshi. Gain Dark Secret: Location of Gisei Toshi.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    "scorpion": {
+      "initial": {
+        "1-2": 1,
+        "3-5": 2,
+        "6-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was branded junshin, and so are you. The clan may never trust you.",
+            "effects": {
+              "notes": "The clan may never trust you."
+            }
+          },
+          {
+            "2-3": "Your ancestor was played for a fool in the courts. Gain the Gullible Disadvantage.",
+            "effects": {
+              "flaws": [
+                "gullible"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a failed spy. Gain the Social Disadvantage: Pariah (1 point).",
+            "effects": {
+              "flaws": [
+                "social_disadvantage"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor was discovered betraying the clan. Gain 1.0 less Glory.",
+            "effects": {
+              "glory": -1
+            }
+          },
+          {
+            "8-9": "Your ancestor was disloyal to the Emperor. Gain the Disloyal Disadvantage.",
+            "effects": {
+              "flaws": [
+                "disloyal"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was one of the Lost. Start with 1.0 Taint and the Dark Secret Disadvantage.",
+            "effects": {
+              "taint": 1,
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a master spy. Gain a free 3-point Ally in a rival clan.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was a master of poison. Gain 1 free Rank in the Poison skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in the Poison skill."
+            }
+          },
+          {
+            "4-5": "Your ancestor held a high position in the courts. Gain 1.0 Status and 0.5 Glory.",
+            "effects": {
+              "status": 1,
+              "glory": 0.5
+            }
+          },
+          {
+            "6-7": "Your ancestor was a master duelist. Gain 1 free Rank in Iaijutsu.",
+            "effects": {
+              "skills": {
+                "iaijutsu": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a spymaster. Take the Advantage: Connections (Scorpion) for 1 less XP.",
+            "effects": {
+              "notes": "Take Connections (Scorpion) for 1 less XP.",
+              "discounts": {
+                "connections_scorpion": 1
+              }
+            }
+          },
+          {
+            "0": "Your ancestor served the Black Scrolls. Gain the Advantage: Lucky for 2 less points.",
+            "effects": {
+              "notes": "Take Lucky for 2 less points."
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a Scorpion who had a crisis of conscience. Gain the Torn Between Two Paths Disadvantage.",
+            "effects": {
+              "flaws": [
+                "torn_between_two_paths"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was a master of disguise. Gain the Advantage: Disguise for 1 less XP.",
+            "effects": {
+              "notes": "Take Disguise for 1 less XP."
+            }
+          },
+          {
+            "4-5": "Your ancestor was a brilliant tactician. Gain 1 free Rank in the Battle skill, but the Brash Disadvantage.",
+            "effects": {
+              "skills": {
+                "battle": {
+                  "rank": 1
+                }
+              },
+              "flaws": [
+                "brash"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor was a master of the courts. Gain the Advantage: Political Power for 2 less points.",
+            "effects": {
+              "notes": "Take Political Power for 2 less points.",
+              "discounts": {
+                "political_power": 2
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a corrupt official. Gain 1.0 Status but the Greedy Disadvantage.",
+            "effects": {
+              "status": 1,
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was a survivor. Gain the Advantage: Self-Reliant for 1 less XP.",
+            "effects": {
+              "notes": "Take Self-Reliant for 1 less XP.",
+              "discounts": {
+                "self_reliant": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "unicorn": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Shameful Past",
+        "Illustrious Past",
+        "Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was a failed cavalryman. Gain the Disadvantage: Phobia: Horses.",
+            "effects": {
+              "flaws": [
+                "phobia"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was a gambler. Gain the Disadvantage: Compulsion: Gambling.",
+            "effects": {
+              "flaws": [
+                "compulsion"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a deserter. Start with 0.5 less Glory.",
+            "effects": {
+              "glory": -0.5
+            }
+          },
+          {
+            "6-7": "Your ancestor was a brute. Gain the Disadvantage: Brash.",
+            "effects": {
+              "flaws": [
+                "brash"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor was a coward. Gain the Disadvantage: Coward.",
+            "effects": {
+              "flaws": [
+                "coward"
+              ]
+            }
+          },
+          {
+            "0": "Your ancestor was a traitor to the clan. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a master of the saddle. Gain 1 free Rank in Horsemanship.",
+            "effects": {
+              "skills": {
+                "horsemanship": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was a great explorer. Gain the Advantage: Way of the Land for 1 less XP.",
+            "effects": {
+              "notes": "Take Way of the Land for 1 less XP.",
+              "discounts": {
+                "way_of_the_land": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor was a brilliant tactician. Gain 1.0 Glory.",
+            "effects": {
+              "glory": 1
+            }
+          },
+          {
+            "6-7": "Your ancestor was a master of the way. Gain the Advantage: Sage for 1 less XP.",
+            "effects": {
+              "notes": "Take Sage for 1 less XP."
+            }
+          },
+          {
+            "8-9": "Your ancestor was a hero of the clan. Gain 1.0 Honor.",
+            "effects": {
+              "honor": 1
+            }
+          },
+          {
+            "0": "Your ancestor was a legendary rider. Gain the Advantage: Horse-Souled for 1 less XP.",
+            "effects": {
+              "notes": "Take Horse-Souled for 1 less XP.",
+              "discounts": {
+                "horse_souled": 1
+              }
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a gaijin rider. Gain the Advantage: Gaijin Gear for 1 less XP.",
+            "effects": {
+              "notes": "Take Gaijin Gear for 1 less XP.",
+              "discounts": {
+                "gaijin_gear": 1
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was a horse thief. Gain the Disadvantage: Greedy.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a wanderer. Gain the Advantage: Indomitable for 1 less XP.",
+            "effects": {
+              "notes": "Take Indomitable for 1 less XP.",
+              "discounts": {
+                "indomitable": 1
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor was a raider. Gain the Disadvantage: Brash.",
+            "effects": {
+              "flaws": [
+                "brash"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor was a nomad. Gain the Advantage: Way of the Land for 1 less XP.",
+            "effects": {
+              "notes": "Take Way of the Land for 1 less XP.",
+              "discounts": {
+                "way_of_the_land": 1
+              }
+            }
+          },
+          {
+            "0": "Your ancestor was a survivor. Gain the Advantage: Self-Reliant for 1 less XP.",
+            "effects": {
+              "notes": "Take Self-Reliant for 1 less XP.",
+              "discounts": {
+                "self_reliant": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "shadowlands": {
+      "initial": {
+        "1-4": 1,
+        "5-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Born of Darkness",
+        "Fallen from Grace",
+        "Omens & Portents"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "You were born in the Shadowlands. Start with 1.0 Taint.",
+            "effects": {
+              "taint": 1
+            }
+          },
+          {
+            "2-3": "Your ancestor was a Lost One. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "4-5": "You were raised among the Lost. Start with 0.5 Taint.",
+            "effects": {
+              "taint": 0.5
+            }
+          },
+          {
+            "6-7": "Your ancestor made a pact with the Darkness. Gain the Disadvantage: Cursed by the Realm.",
+            "effects": {
+              "flaws": [
+                "cursed_by_the_realm_toshigoku"
+              ]
+            }
+          },
+          {
+            "8-9": "Your family is corrupt. Start with 1.0 Taint.",
+            "effects": {
+              "taint": 1
+            }
+          },
+          {
+            "0": "You are the spawn of an oni. Start with 2.0 Taint.",
+            "effects": {
+              "taint": 2
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor fell from grace. Start with 1.0 less Honor.",
+            "effects": {
+              "honor": -1
+            }
+          },
+          {
+            "2-3": "Your ancestor was a maho-tsukai. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "4-5": "Your family is tainted. Start with 0.5 Taint.",
+            "effects": {
+              "taint": 0.5
+            }
+          },
+          {
+            "6-7": "Your ancestor was a traitor. Gain the Disadvantage: Social Disadvantage: Pariah.",
+            "effects": {
+              "flaws": [
+                "social_disadvantage"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor was exiled. Start with 0.0 Status.",
+            "effects": {
+              "status": 0
+            }
+          },
+          {
+            "0": "Your ancestor was a Bloodspeaker. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "You were born under an evil star. Gain the Disadvantage: Bad Fortune.",
+            "effects": {
+              "flaws": [
+                "bad_fortune"
+              ]
+            }
+          },
+          {
+            "2-3": "Your family is cursed. Gain the Disadvantage: Bad Fortune: Lingering Misfortune.",
+            "effects": {
+              "flaws": [
+                "bad_fortune"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a prophet. Gain the Advantage: Oracle for 1 less XP.",
+            "effects": {
+              "notes": "Take Oracle for 1 less XP.",
+              "discounts": {
+                "oracle": 1
+              }
+            }
+          },
+          {
+            "6-7": "You have a dark destiny. Gain the Disadvantage: Dark Destiny.",
+            "effects": {
+              "flaws": [
+                "dark_destiny"
+              ]
+            }
+          },
+          {
+            "8-9": "Your family is haunted. Gain the Disadvantage: Haunted.",
+            "effects": {
+              "flaws": [
+                "haunted"
+              ]
+            }
+          },
+          {
+            "0": "You were chosen by a dark power. Gain the Advantage: Chosen by the Oracles for 2 less XP.",
+            "effects": {
+              "notes": "Take Chosen by the Oracles for 2 less XP.",
+              "discounts": {
+                "chosen_by_the_oracles": 2
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "minor": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Minor Clans Shameful Past",
+        "Minor Clans Illustrious Past",
+        "Minor Clans Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor failed his clan. Gain the Disadvantage: Driven.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was a coward. Gain the Disadvantage: Coward.",
+            "effects": {
+              "flaws": [
+                "coward"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a thief. Gain the Disadvantage: Greedy.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor was a traitor. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor was a failure. Start with 0.5 less Glory.",
+            "effects": {
+              "glory": -0.5
+            }
+          },
+          {
+            "0": "Your ancestor was a fool. Gain the Disadvantage: Gullible.",
+            "effects": {
+              "flaws": [
+                "gullible"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a hero. Gain 1 free Rank in a Bugei Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Bugei Skill."
+            }
+          },
+          {
+            "2-3": "Your ancestor was a great leader. Gain the Advantage: Leadership for 2 less XP.",
+            "effects": {
+              "notes": "Take Leadership for 2 less XP.",
+              "discounts": {
+                "leadership": 2
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor was a master craftsman. Gain 1 free Rank in a Craft Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Craft Skill."
+            }
+          },
+          {
+            "6-7": "Your ancestor was a renowned diplomat. Gain the Advantage: Clear Thinker for 1 less XP.",
+            "effects": {
+              "notes": "Take Clear Thinker for 1 less XP.",
+              "discounts": {
+                "clear_thinker": 1
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a great warrior. Gain 1.0 Glory.",
+            "effects": {
+              "glory": 1
+            }
+          },
+          {
+            "0": "Your ancestor was a wise sage. Gain the Advantage: Sage for 1 less XP.",
+            "effects": {
+              "notes": "Take Sage for 1 less XP."
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a merchant. Gain the Advantage: Wealthy for 2 less XP.",
+            "effects": {
+              "notes": "Take Wealthy for 2 less XP.",
+              "discounts": {
+                "wealthy": 2
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was a smuggler. Gain the Disadvantage: Greedy but 1 extra koku.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ],
+              "money": {
+                "koku": 1
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor was a wanderer. Gain the Advantage: Way of the Land for 1 less XP.",
+            "effects": {
+              "notes": "Take Way of the Land for 1 less XP.",
+              "discounts": {
+                "way_of_the_land": 1
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor was a sage. Gain the Advantage: Sage for 1 less XP.",
+            "effects": {
+              "notes": "Take Sage for 1 less XP."
+            }
+          },
+          {
+            "8-9": "Your ancestor was a master. Gain the Advantage: Sage for 1 less XP.",
+            "effects": {
+              "notes": "Take Sage for 1 less XP."
+            }
+          },
+          {
+            "0": "Your ancestor was a legend. Gain the Advantage: Paragon for 2 less XP.",
+            "effects": {
+              "notes": "Take Paragon for 2 less XP.",
+              "discounts": {
+                "paragon": 2
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "monks": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Brotherhood Shameful Past",
+        "Brotherhood Illustrious Past",
+        "Brotherhood Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your temple was destroyed. Gain the Disadvantage: Driven.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "2-3": "Your master was a fraud. Gain the Disadvantage: Gullible.",
+            "effects": {
+              "flaws": [
+                "gullible"
+              ]
+            }
+          },
+          {
+            "4-5": "You were cast out. Start with 0.5 less Glory.",
+            "effects": {
+              "glory": -0.5
+            }
+          },
+          {
+            "6-7": "Your order fell to corruption. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "8-9": "You failed your vows. Gain the Disadvantage: Compulsion.",
+            "effects": {
+              "flaws": [
+                "compulsion"
+              ]
+            }
+          },
+          {
+            "0": "Your past is a lie. Gain the Disadvantage: Amnesia.",
+            "effects": {
+              "flaws": [
+                "amnesia"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your master was a saint. Gain 1 free Rank in Meditation.",
+            "effects": {
+              "skills": {
+                "meditation": {
+                  "rank": 1
+                }
+              }
+            }
+          },
+          {
+            "2-3": "Your temple is renowned. Gain the Advantage: Clear Thinker for 1 less XP.",
+            "effects": {
+              "notes": "Take Clear Thinker for 1 less XP.",
+              "discounts": {
+                "clear_thinker": 1
+              }
+            }
+          },
+          {
+            "4-5": "You studied a great teacher. Gain 1 free Rank in a High Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a High Skill."
+            }
+          },
+          {
+            "6-7": "Your order is respected. Gain 1.0 Status.",
+            "effects": {
+              "status": 1
+            }
+          },
+          {
+            "8-9": "Your temple has powerful allies. Gain a free 3-point Ally.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "0": "Your spirit is enlightened. Take the Enlightened Advantage for 1 less point.",
+            "effects": {
+              "notes": "Take Enlightened for 1 less point.",
+              "discounts": {
+                "enlightened": 1
+              }
+            }
+          }
+        ],
+        [
+          {
+            "1": "You found a sacred relic. Gain the Advantage: Sacred Weapon for 1 less XP.",
+            "effects": {
+              "notes": "Take Sacred Weapon for 1 less XP.",
+              "discounts": {
+                "sacred_weapon": 1
+              }
+            }
+          },
+          {
+            "2-3": "Your temple is poor. Gain the Disadvantage: Ascetic.",
+            "effects": {
+              "flaws": [
+                "ascetic"
+              ]
+            }
+          },
+          {
+            "4-5": "You were tested by the kami. Gain 1 free Rank in a Lore Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Lore Skill."
+            }
+          },
+          {
+            "6-7": "Your past is mysterious. Gain the Disadvantage: Amnesia.",
+            "effects": {
+              "flaws": [
+                "amnesia"
+              ]
+            }
+          },
+          {
+            "8-9": "You have a dark vision. Gain the Disadvantage: Dark Destiny.",
+            "effects": {
+              "flaws": [
+                "dark_destiny"
+              ]
+            }
+          },
+          {
+            "0": "You are blessed by the Fortunes. Take the Seven Fortunes Blessing Advantage for 1 less XP.",
+            "effects": {
+              "notes": "Take Seven Fortunes Blessing for 1 less XP.",
+              "discounts": {
+                "seven_fortunes_blessing": 1
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "ronin": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Ronin Shameful Past",
+        "Ronin Illustrious Past",
+        "Ronin Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your family was destroyed. Gain the Disadvantage: Driven.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "2-3": "You are an exile. Gain the Disadvantage: Social Disadvantage: Pariah.",
+            "effects": {
+              "flaws": [
+                "social_disadvantage"
+              ]
+            }
+          },
+          {
+            "4-5": "Your lord was a tyrant. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "6-7": "You were a bandit. Gain the Disadvantage: Greedy.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "8-9": "You were betrayed. Gain the Disadvantage: Sworn Enemy.",
+            "effects": {
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "0": "You are a criminal. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "You are a survivor. Gain 1 free Rank in a Bugei Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Bugei Skill."
+            }
+          },
+          {
+            "2-3": "You were a great warrior. Gain 1.0 Glory.",
+            "effects": {
+              "glory": 1
+            }
+          },
+          {
+            "4-5": "You have a powerful patron. Gain a free 3-point Ally.",
+            "effects": {
+              "merits": [
+                "ally"
+              ]
+            }
+          },
+          {
+            "6-7": "You are a master of a trade. Gain 1 free Rank in a Craft Skill.",
+            "effects": {
+              "notes": "Gain 1 free Rank in a Craft Skill."
+            }
+          },
+          {
+            "8-9": "You are a legendary wanderer. Gain the Advantage: Way of the Land for 1 less XP.",
+            "effects": {
+              "notes": "Take Way of the Land for 1 less XP.",
+              "discounts": {
+                "way_of_the_land": 1
+              }
+            }
+          },
+          {
+            "0": "You are a hero of the people. Gain the Advantage: Leadership for 2 less XP.",
+            "effects": {
+              "notes": "Take Leadership for 2 less XP.",
+              "discounts": {
+                "leadership": 2
+              }
+            }
+          }
+        ],
+        [
+          {
+            "1": "You are a mercenary. Gain the Advantage: Self-Reliant for 1 less XP.",
+            "effects": {
+              "notes": "Take Self-Reliant for 1 less XP.",
+              "discounts": {
+                "self_reliant": 1
+              }
+            }
+          },
+          {
+            "2-3": "You are a wanderer. Gain the Advantage: Way of the Land for 1 less XP.",
+            "effects": {
+              "notes": "Take Way of the Land for 1 less XP.",
+              "discounts": {
+                "way_of_the_land": 1
+              }
+            }
+          },
+          {
+            "4-5": "You are a scavenger. Gain the Disadvantage: Greedy.",
+            "effects": {
+              "flaws": [
+                "greedy"
+              ]
+            }
+          },
+          {
+            "6-7": "You are a lone wolf. Gain the Disadvantage: Ascetic.",
+            "effects": {
+              "flaws": [
+                "ascetic"
+              ]
+            }
+          },
+          {
+            "8-9": "You are a shadow. Gain the Advantage: Silent for 2 less XP.",
+            "effects": {
+              "notes": "Take Silent for 2 less XP.",
+              "discounts": {
+                "silent": 2
+              }
+            }
+          },
+          {
+            "0": "You are a legend. Gain the Advantage: Paragon for 2 less XP.",
+            "effects": {
+              "notes": "Take Paragon for 2 less XP.",
+              "discounts": {
+                "paragon": 2
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "imperial": {
+      "initial": {
+        "1-3": 1,
+        "4-7": 2,
+        "8-0": 3
+      },
+      "subtableNames": [
+        "Imperial Shameful Past",
+        "Imperial Illustrious Past",
+        "Imperial Mixed Blessings"
+      ],
+      "subtables": [
+        [
+          {
+            "1": "Your ancestor was a traitor to the throne. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          },
+          {
+            "2-3": "Your ancestor was an exile. Gain the Disadvantage: Social Disadvantage: Pariah.",
+            "effects": {
+              "flaws": [
+                "social_disadvantage"
+              ]
+            }
+          },
+          {
+            "4-5": "Your ancestor was a usurper. Gain the Disadvantage: Driven.",
+            "effects": {
+              "flaws": [
+                "driven"
+              ]
+            }
+          },
+          {
+            "6-7": "Your ancestor was a villain. Gain the Disadvantage: Sworn Enemy.",
+            "effects": {
+              "flaws": [
+                "sworn_enemy"
+              ]
+            }
+          },
+          {
+            "8-9": "Your ancestor fell from favor. Start with 0.5 less Status.",
+            "effects": {
+              "status": -0.5
+            }
+          },
+          {
+            "0": "Your ancestor was disgraced. Gain the Disadvantage: Dark Secret.",
+            "effects": {
+              "flaws": [
+                "dark_secret"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a great emperor. Gain 1.0 Status.",
+            "effects": {
+              "status": 1
+            }
+          },
+          {
+            "2-3": "Your ancestor was a hero of the throne. Gain 1.0 Glory.",
+            "effects": {
+              "glory": 1
+            }
+          },
+          {
+            "4-5": "Your ancestor was a wise ruler. Gain the Advantage: Clear Thinker for 1 less XP.",
+            "effects": {
+              "notes": "Take Clear Thinker for 1 less XP.",
+              "discounts": {
+                "clear_thinker": 1
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor was a great general. Gain the Advantage: Leadership for 2 less XP.",
+            "effects": {
+              "notes": "Take Leadership for 2 less XP.",
+              "discounts": {
+                "leadership": 2
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a beloved lord. Gain 1.0 Honor.",
+            "effects": {
+              "honor": 1
+            }
+          },
+          {
+            "0": "Your ancestor was a saint. Gain the Advantage: Paragon for 2 less XP.",
+            "effects": {
+              "notes": "Take Paragon for 2 less XP.",
+              "discounts": {
+                "paragon": 2
+              }
+            }
+          }
+        ],
+        [
+          {
+            "1": "Your ancestor was a schemer. Gain the Advantage: Crafty for 2 less XP.",
+            "effects": {
+              "notes": "Take Crafty for 2 less XP.",
+              "discounts": {
+                "crafty": 2
+              }
+            }
+          },
+          {
+            "2-3": "Your ancestor was a diplomat. Gain the Advantage: Diplomacy for 2 less XP.",
+            "effects": {
+              "notes": "Take Diplomacy for 2 less XP.",
+              "discounts": {
+                "diplomacy": 2
+              }
+            }
+          },
+          {
+            "4-5": "Your ancestor was a politician. Gain the Advantage: Political Power for 2 less points.",
+            "effects": {
+              "notes": "Take Political Power for 2 less points.",
+              "discounts": {
+                "political_power": 2
+              }
+            }
+          },
+          {
+            "6-7": "Your ancestor was a shadow. Gain the Advantage: Silent for 2 less XP.",
+            "effects": {
+              "notes": "Take Silent for 2 less XP.",
+              "discounts": {
+                "silent": 2
+              }
+            }
+          },
+          {
+            "8-9": "Your ancestor was a manipulator. Gain the Advantage: Manipulative for 2 less XP.",
+            "effects": {
+              "notes": "Take Manipulative for 2 less XP.",
+              "discounts": {
+                "manipulative": 2
+              }
+            }
+          },
+          {
+            "0": "Your ancestor was a legend. Gain the Advantage: Paragon for 2 less XP.",
+            "effects": {
+              "notes": "Take Paragon for 2 less XP.",
+              "discounts": {
+                "paragon": 2
+              }
+            }
+          }
+        ]
+      ]
+    }
+  }
+}

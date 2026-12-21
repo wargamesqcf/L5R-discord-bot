@@ -1,0 +1,870 @@
+{
+  "description": "Families and basic schools for the Naga, Nezumi, and Tsuno races, sourced from talesofrokugan.com. These are non-human races not present in the standard data packs.",
+  "families": {
+    "naga": [
+      {
+        "id": "naga_asp",
+        "name": "Asp",
+        "clanid": "naga",
+        "trait": "strength"
+      },
+      {
+        "id": "naga_chameleon",
+        "name": "Chameleon",
+        "clanid": "naga",
+        "trait": "awareness"
+      },
+      {
+        "id": "naga_cobra",
+        "name": "Cobra",
+        "clanid": "naga",
+        "trait": "perception"
+      },
+      {
+        "id": "naga_constrictor",
+        "name": "Constrictor",
+        "clanid": "naga",
+        "trait": "stamina"
+      },
+      {
+        "id": "naga_greensnake",
+        "name": "Greensnake",
+        "clanid": "naga",
+        "trait": "reflexes"
+      },
+      {
+        "id": "naga_abomination",
+        "name": "Abomination",
+        "clanid": "naga",
+        "trait": "willpower"
+      }
+    ],
+    "nezumi": [
+      {
+        "id": "nezumi_blue_fur",
+        "name": "Blue Fur",
+        "clanid": "nezumi",
+        "trait": "awareness"
+      },
+      {
+        "id": "nezumi_broken_shinbone",
+        "name": "Broken Shinbone",
+        "clanid": "nezumi",
+        "trait": "stamina"
+      },
+      {
+        "id": "nezumi_chipped_tooth",
+        "name": "Chipped Tooth",
+        "clanid": "nezumi",
+        "trait": "agility"
+      },
+      {
+        "id": "nezumi_crippled_bone",
+        "name": "Crippled Bone",
+        "clanid": "nezumi",
+        "trait": "strength"
+      },
+      {
+        "id": "nezumi_crooked_tail",
+        "name": "Crooked Tail",
+        "clanid": "nezumi",
+        "trait": "intelligence"
+      },
+      {
+        "id": "nezumi_grasping_paw",
+        "name": "Grasping Paw",
+        "clanid": "nezumi",
+        "trait": "reflexes"
+      },
+      {
+        "id": "nezumi_green_green_white",
+        "name": "Green-Green White",
+        "clanid": "nezumi",
+        "trait": "perception"
+      },
+      {
+        "id": "nezumi_squeaky_eyeball",
+        "name": "Squeaky Eyeball",
+        "clanid": "nezumi",
+        "trait": "awareness"
+      },
+      {
+        "id": "nezumi_stained_paw",
+        "name": "Stained Paw",
+        "clanid": "nezumi",
+        "trait": "stamina"
+      },
+      {
+        "id": "nezumi_tattered_ear",
+        "name": "Tattered Ear",
+        "clanid": "nezumi",
+        "trait": "awareness"
+      },
+      {
+        "id": "nezumi_third_whisker",
+        "name": "Third Whisker",
+        "clanid": "nezumi",
+        "trait": "willpower"
+      }
+    ],
+    "tsuno": [
+      {
+        "id": "tsuno_ravager",
+        "name": "Ravager",
+        "clanid": "tsuno",
+        "trait": "strength"
+      },
+      {
+        "id": "tsuno_soultwister",
+        "name": "Soultwister",
+        "clanid": "tsuno",
+        "trait": "intelligence"
+      }
+    ]
+  },
+  "schools": {
+    "naga": [
+      {
+        "id": "naga_jakla",
+        "name": "Naga Jakla",
+        "clanid": "naga",
+        "basic": true,
+        "tags": [
+          "shugenja",
+          "naga_shugenja"
+        ],
+        "trait": "intelligence",
+        "honor": 5.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "kyujutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "medicine",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "meditation",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "spellcraft",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "high"
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "id": "naga_pearl_commune"
+          },
+          {
+            "id": "naga_pearl_sense"
+          },
+          {
+            "id": "naga_pearl_summon"
+          }
+        ],
+        "spellsPC": [
+          {
+            "count": 3,
+            "element": "water",
+            "wildcards": []
+          },
+          {
+            "count": 2,
+            "element": "earth",
+            "wildcards": []
+          },
+          {
+            "count": 1,
+            "element": "air",
+            "wildcards": []
+          }
+        ],
+        "techs": [
+          {
+            "id": "naga_shining_heart",
+            "name": "Shining Heart",
+            "rank": 1
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "naga_scout",
+        "name": "Naga Scout",
+        "clanid": "naga",
+        "basic": true,
+        "tags": [
+          "bushi",
+          "naga_bushi"
+        ],
+        "trait": "perception",
+        "honor": 4.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "hunting",
+            "rank": 1,
+            "emphasis": "Tracking"
+          },
+          {
+            "id": "investigation",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "kyujutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "stealth",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "bugei"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "naga_silent_stalker",
+            "name": "The Silent Stalker",
+            "rank": 1
+          },
+          {
+            "id": "naga_great_enemy",
+            "name": "The Great Enemy",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "naga_vedic",
+        "name": "Naga Vedic",
+        "clanid": "naga",
+        "basic": true,
+        "tags": [
+          "courtier",
+          "naga_courtier"
+        ],
+        "trait": "awareness",
+        "honor": 6.5,
+        "skills": [
+          {
+            "id": "courtier",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "divination",
+            "rank": 1,
+            "emphasis": "Astrology"
+          },
+          {
+            "id": "etiquette",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_theology",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "medicine",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "meditation",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "lore"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "naga_reflecting_calm",
+            "name": "Reflecting Calm",
+            "rank": 1
+          },
+          {
+            "id": "naga_arbiter",
+            "name": "Arbiter",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "naga_warrior",
+        "name": "Naga Warrior",
+        "clanid": "naga",
+        "basic": true,
+        "tags": [
+          "bushi",
+          "naga_bushi"
+        ],
+        "trait": "strength",
+        "honor": 4.5,
+        "skills": [
+          {
+            "id": "defense",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "hunting",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "kenjutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "kyujutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "spears",
+            "rank": 1,
+            "emphasis": "Naga Spear"
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "bugei"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "naga_soul_of_the_naga",
+            "name": "The Soul Of the Naga",
+            "rank": 1
+          },
+          {
+            "id": "naga_high_strike",
+            "name": "High Strike",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      }
+    ],
+    "nezumi": [
+      {
+        "id": "nezumi_warriors_ch",
+        "name": "Nezumi Warriors (\"Ch\")",
+        "clanid": "nezumi",
+        "basic": true,
+        "tags": [
+          "bushi",
+          "nezumi_bushi"
+        ],
+        "trait": "agility",
+        "honor": 3.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "defense",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "hunting",
+            "rank": 1,
+            "emphasis": "Survival"
+          },
+          {
+            "id": "jiujutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "stealth",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "weapon"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "nezumi_speed_of_the_rat",
+            "name": "Speed Of The Rat",
+            "rank": 1
+          },
+          {
+            "id": "nezumi_strength_of_the_pack",
+            "name": "Strength Of The Pack",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 1,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "nezumi_scrounger",
+        "name": "Nezumi Scrounger",
+        "clanid": "nezumi",
+        "basic": true,
+        "tags": [
+          "bushi",
+          "nezumi_bushi"
+        ],
+        "trait": "perception",
+        "honor": 2.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "defense",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "hunting",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "stealth",
+            "rank": 1,
+            "emphasis": "Sneaking"
+          },
+          {
+            "id": "sleight_of_hand",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "any"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "nezumi_scurry_scurry",
+            "name": "Scurry-Scurry Through the Darkness",
+            "rank": 1
+          },
+          {
+            "id": "nezumi_fight_and_fly",
+            "name": "Fight and Fly",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 3,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "nezumi_shaman",
+        "name": "Nezumi Shaman",
+        "clanid": "nezumi",
+        "basic": true,
+        "tags": [
+          "shugenja",
+          "nezumi_shugenja"
+        ],
+        "trait": "void",
+        "honor": 4,
+        "skills": [
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_spirit_realms",
+            "rank": 1,
+            "emphasis": "Yume-do"
+          },
+          {
+            "id": "meditation",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "perform_storytelling",
+            "rank": 1,
+            "emphasis": "Nezumi Dance"
+          },
+          {
+            "id": "stealth",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "any"
+            ]
+          },
+          {
+            "rank": 1,
+            "wildcards": [
+              "any"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "nezumi_name_magic",
+            "name": "Name Magic",
+            "rank": 1
+          }
+        ],
+        "outfit": {
+          "koku": 2,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "nezumi_rememberer",
+        "name": "Nezumi Rememberer",
+        "clanid": "nezumi",
+        "basic": true,
+        "tags": [
+          "courtier",
+          "nezumi_courtier"
+        ],
+        "trait": "intelligence",
+        "honor": 3.5,
+        "skills": [
+          {
+            "id": "lore_nonhuman_culture",
+            "rank": 1,
+            "emphasis": "Nezumi History"
+          },
+          {
+            "id": "lore_history",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_shadowlands",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "perform_storytelling",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "stealth",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "any"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "nezumi_remembering",
+            "name": "Remembering",
+            "rank": 1
+          }
+        ],
+        "outfit": {
+          "koku": 2,
+          "bu": 0,
+          "zeni": 0
+        }
+      }
+    ],
+    "tsuno": [
+      {
+        "id": "tsuno_ravager",
+        "name": "Tsuno Ravager",
+        "clanid": "tsuno",
+        "basic": true,
+        "tags": [
+          "bushi",
+          "tsuno_bushi"
+        ],
+        "trait": "agility",
+        "honor": 4.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "battle",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "defense",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "iaijutsu",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "lore_spirit_realms",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "kenjutsu",
+            "rank": 1,
+            "emphasis": "Tsuno Blade"
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "bugei"
+            ]
+          }
+        ],
+        "spells": [],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "tsuno_kill_your_weakness",
+            "name": "Kill Your Weakness",
+            "rank": 1
+          },
+          {
+            "id": "tsuno_howl_of_the_displaced",
+            "name": "Howl of the Displaced",
+            "rank": 2
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      },
+      {
+        "id": "tsuno_soultwister",
+        "name": "Tsuno Soultwister",
+        "clanid": "tsuno",
+        "basic": true,
+        "tags": [
+          "shugenja",
+          "tsuno_shugenja"
+        ],
+        "trait": "intelligence",
+        "honor": 3.5,
+        "skills": [
+          {
+            "id": "athletics",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "battle",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "defense",
+            "rank": 1,
+            "emphasis": null
+          },
+          {
+            "id": "intimidation",
+            "rank": 1,
+            "emphasis": "Torture"
+          },
+          {
+            "id": "kenjutsu",
+            "rank": 1,
+            "emphasis": "Tsuno Blade"
+          },
+          {
+            "id": "lore_spirit_realms",
+            "rank": 1,
+            "emphasis": null
+          }
+        ],
+        "skillsPC": [
+          {
+            "rank": 1,
+            "wildcards": [
+              "bugei"
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "id": "tsuno_benevolence_of_tengoku"
+          },
+          {
+            "id": "tsuno_bloodlust_of_toshigoku"
+          },
+          {
+            "id": "tsuno_dream_messages_of_yume_do"
+          },
+          {
+            "id": "tsuno_gaki_dos_grasping_hunger"
+          },
+          {
+            "id": "tsuno_meidos_lethargic_introspection"
+          },
+          {
+            "id": "tsuno_primal_senses_of_chikushudo"
+          },
+          {
+            "id": "tsuno_sakkakus_vandalism"
+          },
+          {
+            "id": "tsuno_yomis_ancestral_separation"
+          }
+        ],
+        "spellsPC": [],
+        "techs": [
+          {
+            "id": "tsuno_power_of_the_spirits",
+            "name": "The Power of the Spirits",
+            "rank": 1
+          }
+        ],
+        "outfit": {
+          "koku": 0,
+          "bu": 0,
+          "zeni": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1332 @@
+[
+  {
+    "id": "amnesia",
+    "name": "Amnesia",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "antisocial",
+    "name": "Antisocial",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "crab",
+            "value": 3
+          }
+        ]
+      },
+      "2": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crab",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ascetic",
+    "name": "Ascetic",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 3
+          },
+          {
+            "tag": "monk",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bad_eyesight",
+    "name": "Bad Eyesight",
+    "type": "physical",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "bad_fortune",
+    "name": "Bad Fortune",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "bad_health",
+    "name": "Bad Health",
+    "type": "physical",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "bentens_curse",
+    "name": "Benten's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "bishamons_curse",
+    "name": "Bishamon's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "bitter_betrothal",
+    "name": "Bitter Betrothal",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "imperial",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "black_sheep",
+    "name": "Black Sheep",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "blackmailed",
+    "name": "Blackmailed",
+    "type": "social",
+    "points": {
+      "1": 0
+    },
+    "costModel": "variable",
+    "min": 1,
+    "max": 4
+  },
+  {
+    "id": "blind",
+    "name": "Blind",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "bounty",
+    "name": "Bounty",
+    "type": "social",
+    "points": {
+      "1": 2,
+      "2": 4,
+      "3": 6
+    }
+  },
+  {
+    "id": "brash",
+    "name": "Brash",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "broken_wave_stigma",
+    "name": "Broken Wave Stigma",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "cant_lie",
+    "name": "Can't Lie",
+    "type": "mental",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "cast_out",
+    "name": "Cast Out",
+    "type": "social",
+    "points": {
+      "1": 1,
+      "2": 3
+    }
+  },
+  {
+    "id": "clear_water_stigma",
+    "name": "Clear Water Stigma",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "compulsion",
+    "name": "Compulsion",
+    "type": "mental",
+    "points": {
+      "1": 2,
+      "2": 3,
+      "3": 4
+    }
+  },
+  {
+    "id": "consumed_control",
+    "name": "Consumed (Control)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_determination",
+    "name": "Consumed (Determination)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_insight",
+    "name": "Consumed (Insight)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_knowledge",
+    "name": "Consumed (Knowledge)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_perfection",
+    "name": "Consumed (Perfection)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 6
+          },
+          {
+            "tag": "spider",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_strength",
+    "name": "Consumed (Strength)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "consumed_will",
+    "name": "Consumed (Will)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "contrary",
+    "name": "Contrary",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 4
+          },
+          {
+            "tag": "imperial",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "coward",
+    "name": "Coward",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_chikushudo",
+    "name": "Cursed by the Realm (Chikushudo)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_gakido",
+    "name": "Cursed by the Realm (Gaki-do)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_jigoku",
+    "name": "Cursed by the Realm (Jigoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_maigo_no_musha",
+    "name": "Cursed by the Realm (Maigo no Musha)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_meido",
+    "name": "Cursed by the Realm (Meido)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_sakkaku",
+    "name": "Cursed by the Realm (Sakkaku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_tengoku",
+    "name": "Cursed by the Realm (Tengoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_toshigoku",
+    "name": "Cursed by the Realm (Toshigoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_yomi",
+    "name": "Cursed by the Realm (Yomi)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cursed_by_the_realm_yumedo",
+    "name": "Cursed by the Realm (Yume-do)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "daikokus_curse",
+    "name": "Daikoku's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "dark_destiny",
+    "name": "Dark Destiny",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "dark_edge_reputation",
+    "name": "Dark Edge Reputation",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "dark_fate",
+    "name": "Dark Fate",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "dark_secret",
+    "name": "Dark Secret",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "ninja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "debt",
+    "name": "Debt",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 3
+          }
+        ]
+      },
+      "2": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 5
+          }
+        ]
+      },
+      "3": {
+        "value": 8,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dependant",
+    "name": "Dependant",
+    "type": "social",
+    "points": {
+      "1": 0
+    },
+    "costModel": "variable",
+    "min": 2,
+    "max": 6
+  },
+  {
+    "id": "disbeliever",
+    "name": "Disbeliever",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "dishonored",
+    "name": "Dishonored",
+    "type": "social",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "disloyal",
+    "name": "Disloyal",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "disturbing_countenance",
+    "name": "Disturbing Countenance",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "doubt",
+    "name": "Doubt",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "driven",
+    "name": "Driven",
+    "type": "mental",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "ebisus_curse",
+    "name": "Ebisu's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "elemental_imbalance",
+    "name": "Elemental Imbalance",
+    "type": "spiritual",
+    "points": {
+      "1": 2,
+      "2": 4,
+      "3": 6,
+      "4": 8,
+      "5": 10
+    }
+  },
+  {
+    "id": "enlightened_madness",
+    "name": "Enlightened Madness",
+    "type": "spiritual",
+    "points": {
+      "1": 4,
+      "2": 6
+    }
+  },
+  {
+    "id": "epilepsy",
+    "name": "Epilepsy",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "failure_of_bushido_compassion",
+    "name": "Failure of Bushido (Compassion)",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "failure_of_bushido_courage",
+    "name": "Failure of Bushido (Courage)",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "failure_of_bushido_courtesy",
+    "name": "Failure of Bushido (Courtesy)",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "failure_of_bushido_duty",
+    "name": "Failure of Bushido (Duty)",
+    "type": "mental",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "failure_of_bushido_honesty",
+    "name": "Failure of Bushido (Honesty)",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "failure_of_bushido_honor",
+    "name": "Failure of Bushido (Honor)",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "failure_of_bushido_sincerity",
+    "name": "Failure of Bushido (Sincerity)",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "fascination",
+    "name": "Fascination",
+    "type": "mental",
+    "points": {
+      "1": 1
+    }
+  },
+  {
+    "id": "forced_retirement",
+    "name": "Forced Retirement",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "monk",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "frail_mind",
+    "name": "Frail Mind",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "fukurokujins_curse",
+    "name": "Fukurokujin's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "gaijin_name",
+    "name": "Gaijin Name",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 1,
+        "exceptions": [
+          {
+            "tag": "unicorn",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "greedy",
+    "name": "Greedy",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "mantis",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gullible",
+    "name": "Gullible",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "haunted",
+    "name": "Haunted",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "hostage",
+    "name": "Hostage",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "hoteis_curse",
+    "name": "Hotei's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "idealistic",
+    "name": "Idealistic",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "infamous",
+    "name": "Infamous",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "insensitive",
+    "name": "Insensitive",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jealousy",
+    "name": "Jealousy",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "jurojins_curse",
+    "name": "Jurojin's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "lame",
+    "name": "Lame",
+    "type": "physical",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "lechery",
+    "name": "Lechery",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "lord_moons_curse",
+    "name": "Lord Moon's Curse",
+    "type": "spiritual",
+    "points": {
+      "1": 3,
+      "2": 5,
+      "3": 7
+    }
+  },
+  {
+    "id": "lost_love",
+    "name": "Lost Love",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "low_pain_threshold",
+    "name": "Low Pain Threshold",
+    "type": "physical",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "missing_limb",
+    "name": "Missing Limb",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "momoku",
+    "name": "Momoku",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "nemesis",
+    "name": "Nemesis",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "nikesake_stigma",
+    "name": "Nikesake Stigma",
+    "type": "social",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "obligation",
+    "name": "Obligation",
+    "type": "social",
+    "points": {
+      "1": 3,
+      "2": 6
+    }
+  },
+  {
+    "id": "obtuse",
+    "name": "Obtuse",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "bushi",
+            "value": 4
+          },
+          {
+            "tag": "crab",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "overconfident",
+    "name": "Overconfident",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 4
+          },
+          {
+            "tag": "mantis",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "permanent_wound",
+    "name": "Permanent Wound",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "bushi",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "phobia",
+    "name": "Phobia",
+    "type": "mental",
+    "points": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    }
+  },
+  {
+    "id": "ruined_city_survivor",
+    "name": "Ruined City Survivor",
+    "type": "material",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "rumormonger",
+    "name": "Rumormonger",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "shadowlands_taint",
+    "name": "Shadowlands Taint",
+    "type": "spiritual",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "sleeper_agent",
+    "name": "Sleeper Agent",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "small",
+    "name": "Small",
+    "type": "physical",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "social_disadvantage",
+    "name": "Social Disadvantage",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "softhearted",
+    "name": "Soft-Hearted",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sworn_enemy",
+    "name": "Sworn Enemy",
+    "type": "social",
+    "points": {
+      "1": 3,
+      "2": 4,
+      "3": 5,
+      "4": 6,
+      "5": 7,
+      "6": 8,
+      "7": 9,
+      "8": 10
+    }
+  },
+  {
+    "id": "sworn_enemy_kharmic",
+    "name": "Sworn Enemy (Kharmic)",
+    "type": "social",
+    "points": {
+      "1": 5,
+      "2": 6,
+      "3": 7,
+      "4": 8,
+      "5": 9,
+      "6": 10
+    }
+  },
+  {
+    "id": "torn_between_two_paths",
+    "name": "Torn Between Two Paths",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "touch_of_the_void",
+    "name": "Touch of the Void",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "true_love",
+    "name": "True Love",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "uncentered",
+    "name": "Uncentered",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "brotherhood",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "unlucky",
+    "name": "Unlucky",
+    "type": "spiritual",
+    "points": {
+      "1": 2,
+      "2": 4,
+      "3": 6
+    }
+  },
+  {
+    "id": "wanderer",
+    "name": "Wanderer",
+    "type": "varies",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "water_hammer_stigma",
+    "name": "Water Hammer Stigma",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "weakness_agility",
+    "name": "Weakness (Agility)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_awareness",
+    "name": "Weakness (Awareness)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_intelligence",
+    "name": "Weakness (Intelligence)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_perception",
+    "name": "Weakness (Perception)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_reflexes",
+    "name": "Weakness (Reflexes)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_stamina",
+    "name": "Weakness (Stamina)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_strength",
+    "name": "Weakness (Strength)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "weakness_willpower",
+    "name": "Weakness (Willpower)",
+    "type": "physical",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "wrath_of_the_kami",
+    "name": "Wrath of the Kami",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "zayako_toshi_stigma",
+    "name": "Zakyo Toshi Stigma",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  }
+]

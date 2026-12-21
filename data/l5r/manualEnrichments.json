@@ -1,0 +1,106 @@
+{
+  "clanDescriptions": {
+    "crab": "The stalwart Crab are the defenders of Rokugan, responsible for ensuring the Empire's southern border is secure against the demons of the Shadowlands. Centuries of constant warfare against inhuman foes have hardened the Crab into tremendously powerful and brutally practical warriors, but they have little sense of civility or manners. As a result they are often considered crude and barbaric by the other clans.",
+    "crane": "Known for centuries as the Left Hand of the Emperor, the Crane Clan is responsible for maintaining the balance and integrity of the Empire's courts and of Rokugani society in general. As such, the Crane excel at diplomacy and politics, and are widely regarded as the unquestioned masters of the courts, with all the resentment from others that title entails.",
+    "dragon": "Enigmatic and mysterious, the samurai of the Dragon Clan have walked their own path since the Empire was first created. More individualistic and less concerned with material wealth than other clans, the Dragon have much in common with the monks of the Brotherhood of Shinsei, despite the considerable variety among their individual families.",
+    "lion": "The Lion Clan is the Right Hand of the Emperor, the defender of his lands and his person, although many times the Seppun family and the Imperial Legions are allowed to stand as poor substitutes (or so the Lion believe). The Lion are militant to a fault and possess the greatest army in the known world. They are feared for their prowess and respect for their unflinchingly honorable natures.",
+    "mantis": "The Mantis Clan is adaptable and unpredictable, and many find the Mantis to be much like the seas on which they travel from their island holdings to the mainland Empire. The Mantis were not born a Great Clan, but seized the position during one of the greatest conflicts in history, the Clan War. Comprised of families formed from different Minor Clans, the Mantis are perhaps the most diverse and individualistic of the Great Clans.",
+    "phoenix": "With regard to the subject of shugenja, the consensus of an entire Empire is that the Phoenix possess both the largest number of shugenja and most powerful of them. The descendants of the Tribe of Isawa and those who have sworn allegiance to them command mystical power unlike anything seen in the other Clans, and the followers of the Kami Shiba have sworn to protect them for all time, no matter the cost.",
+    "scorpion": "When the Empire was first formed, the Scorpion were tasked with two sacred duties: one was to safeguard the Black Scrolls in which was bound the power of the fallen dark god Fu Leng, and the second was to serve as a villain against which the Great Clans could unite so they would never unite against the Emperor. It is the latter duty at which the Scorpion have excelled, and in which they revel.",
+    "unicorn": "The Unicorn, once known as the Ki-Rin Clan, were absent from the Empire for nearly eight centuries as they wandered the world, exploring and ensuring that there were no external threats to the Emperor that might remain unknown. Since their return, they have been regarded by many as barbarians and outsiders, due mostly to their embrace of customs that are in stark contrast to the norm for Rokugan. Still, the Unicorn are universally respected because of their cavalry. They use gaijin steeds and their horse-mounted troops are without compare in the Empire.",
+    "imperial": "The Imperial Families have sworn fealty directly to the Imperial line, and every action they take is to guarantee a functioning Empire. The Miya travel across the land as the voice of the Emperor, ensuring his decrees are heard by every person in the land. The Seppun are the shields of the Empire, serving as bodyguards and as warriors in the Imperial Legions. The Otomo are the political masterminds of the courts, fiendishly manipulating the Great Clans to serve the higher good. With access to the best teachers, unlimited funding, and higher status, the Imperial Families are truly the elite nobles of Rokugan.",
+    "badger": "The founder of the Badger Clan was a powerful Crab warrior who proved his worth in a contest of strength in front of the Emperor. The descendants of the first Badger live on the northern border of Rokugan, and are tasked with guarding the Empire from foreign invasion. The Badger take after their Great Clan cousins, embracing strength at the expense of refinement, and do not accept defeat even in the face of insurmountable odds.",
+    "bat": "The founder of the Bat Clan, Komori, had the blood of bat spirits from Chikushudo flowing within his veins. The Bat Clan is a very young clan, founded during the brief reign of Emperor Toturi III, and has not yet settled into its identity. Bat shugenja are hard at work refining their summoning abilities to provide a new resource to the Empire.",
+    "boar": "The Boar Clan was given dominion over the Twilight Mountains on the northern border of the Crab Clan's lands. The Twilight Mountains were rich with both iron and jade and the small Minor Clan's importance grew as its samurai mined the precious materials. The Twilight Mountains proved to be a dangerous home, however, as earthquakes, maddened spirits, insane maho-tsukai, and the malevolent spirit Shakoki Dogu assaulted the Boar Clan at every step.",
+    "dragonfly": "The founders of the Dragonfly incurred the wrath of the Lion Clan upon inception, and the Minor Clan has suffered greatly for that legacy. Their importance belies their size; everyone who wishes to travel to the Dragon lands must first stop at the home of the Dragonfly to seek permission. Their strong ties with the Dragon Clan and their history of tragedy have forged a serene and resilient people, ready to face the dangers of the future.",
+    "hare": "The Bloodspeaker Iuchiban was a maho-tsukai of epic power, a terrifying madman who repeatedly threatened the safety of the Empire. The ronin Reichin heroically risked his life to combat Iuchiban's rise and was rewarded for his services with permission to found the Hare Clan. His descendants have continued down the same path, fighting Bloodspeakers at every turn, and later also confronting the insidious secret conspiracy called the Kolat. The clan has tiptoed the edge of extinction several times and only survived through sheer dedication to its cause.",
+    "monkey": "Toku was a cheerful man who was determined to save the Empire in a time of great crisis. He marched in Toturi's Army with samurai who had been discarded by the Great Clans, and loyally served the Toturi Dynasty for decades, fighting always to restore peace and protect Rokugan from evil. His Minor Clan continues to uphold his vision, working as magistrates in search of a peaceful Rokugan.",
+    "oriole": "Emperors often create Minor Clans when they are overwhelmed by a feat of prowess from a single warrior. The Oriole Clan was created because of the Tsi ronin family's constant adherence to their work without recognition. The Tsi family daimyo was finally granted permission to form the Minor Clan when he created the Sword of the Righteous Emperor for the Toturi Dynasty, a blade of unrivaled craftsmanship.",
+    "ox": "The samurai Morito was cast out of the Unicorn Clan for injuring one of the precious Utaku Steeds. He gathered followers around him and trained them with the same skills he learned from decades of fending for himself on the road. This ragtag band of warriors proved their worth during the War of Spirits and was granted permission to form the Ox Minor Clan as a reward for their services. The insidious Kolat dug its manipulative roots in the Ox from the clan's inception and often used Ox warriors as defenses for the conspiracy's Hidden Temple.",
+    "sparrow": "The Sparrow Clan was founded in poverty and continues to make an existence for itself in the barren lands between the Crane and Crab territories. Their founder was a Crane who had a life of luxury before his exile into the Sparrow lands. The hardship forged him into a better man, a lesson taught to every Suzume since. The Sparrow Clan has remained tiny over the years and has made little impact on those outside its borders. Still, they do their best to uphold their principles of compassion and virtue, joining the Three Man Alliance during the Clan War to help protect their people from the ravages of war.",
+    "tiger": "The Tiger are descended from the Yotsu, a ronin family created during the eleventh century. In the Heroes of Rokugan timeline they are proclaimed the Tiger Clan and given permanent responsibility for protecting the city of Otosan Uchi and ensuring the power of Jigoku can never again be unleashed within its boundaries.",
+    "tortoise": "Founded after the Empire's first violent encounter with gaijin, the Tortoise Clan is nearly an Imperial family, yet remains distinctly separate from the rest of the families. The Kasuga family has performed crucial feats for the Emperor and is ready to commit all manner of devious acts to maintain the Emperor's power. In many ways, the samurai of the Tortoise Clan serve as the true underhand of the Emperor, with a strong tie to the criminal organizations of the land."
+  },
+  "vassalFamilies": {
+    "crab": {
+      "crab_kakeguchi": {"name": "Kakeguchi", "parent": "Hida", "trait": "agility"},
+      "crab_moshibaru": {"name": "Moshibaru", "parent": "Hida", "trait": "stamina"},
+      "crab_endo": {"name": "Endo", "parent": "Hiruma", "trait": "intelligence"},
+      "crab_raikuto": {"name": "Raikuto", "parent": "Hiruma", "trait": "intelligence"},
+      "crab_fundai": {"name": "Fundai", "parent": "Kaiu", "trait": "intelligence"},
+      "crab_maisuna": {"name": "Maisuna", "parent": "Kaiu", "trait": "strength"},
+      "crab_meishozo": {"name": "Meishozo", "parent": "Kuni", "trait": "willpower"},
+      "crab_ugawari": {"name": "Ugawari", "parent": "Kuni", "trait": "strength"},
+      "crab_kano": {"name": "Kano", "parent": "Yasuki", "trait": "awareness"},
+      "crab_nobuto": {"name": "Nobuto", "parent": "Yasuki", "trait": "strength"}
+    },
+    "crane": {
+      "crane_hiramichi": {"name": "Hiramichi", "parent": "Daidoji", "trait": "awareness"},
+      "crane_hiramori": {"name": "Hiramori", "parent": "Daidoji", "trait": "perception"},
+      "crane_katogama": {"name": "Katogama", "parent": "Doji", "trait": "perception"},
+      "crane_tsume": {"name": "Tsume", "parent": "Doji", "trait": "agility"},
+      "crane_ashidaka": {"name": "Ashidaka", "parent": "Kakita", "trait": "agility"},
+      "crane_iwasaki": {"name": "Iwasaki", "parent": "Kakita", "trait": "awareness"}
+    },
+    "dragon": {
+      "dragon_sakura": {"name": "Sakura", "parent": "Kitsuki", "trait": "willpower"},
+      "dragon_kouken": {"name": "Kouken", "parent": "Mirumoto", "trait": "perception"},
+      "dragon_zurui": {"name": "Zurui", "parent": "Mirumoto", "trait": "intelligence"},
+      "dragon_chiyu": {"name": "Chiyu", "parent": "Tamori", "trait": "perception"},
+      "dragon_hiasobi": {"name": "Hiasobi", "parent": "Tamori", "trait": "intelligence"},
+      "dragon_izaku": {"name": "Izaku", "parent": "Tamori", "trait": "intelligence"}
+    },
+    "lion": {
+      "lion_katai": {"name": "Katai", "parent": "Akodo", "trait": "agility"},
+      "lion_seizuka": {"name": "Seizuka", "parent": "Akodo", "trait": "awareness"},
+      "lion_hosokawa": {"name": "Hosokawa", "parent": "Ikoma", "trait": "intelligence"},
+      "lion_kaeru": {"name": "Kaeru", "parent": "Ikoma", "trait": "awareness"},
+      "lion_murame": {"name": "Murame", "parent": "Ikoma", "trait": "perception"},
+      "lion_ise": {"name": "Ise", "parent": "Kitsu", "trait": "strength"},
+      "lion_noroko": {"name": "Noroko", "parent": "Kitsu", "trait": "willpower"},
+      "lion_ikeda": {"name": "Ikeda", "parent": "Matsu", "trait": "agility"},
+      "lion_koritome": {"name": "Koritome", "parent": "Matsu", "trait": "reflexes"}
+    },
+    "mantis": {
+      "mantis_byako": {"name": "Byako", "parent": "Kitsune", "trait": "willpower"},
+      "mantis_shudo": {"name": "Shudo", "parent": "Kitsune", "trait": "perception"},
+      "mantis_goraiku": {"name": "Goraiku", "parent": "Moshi", "trait": "reflexes"},
+      "mantis_kagehisa": {"name": "Kagehisa", "parent": "Tsuruchi", "trait": "awareness"},
+      "mantis_suguru": {"name": "Suguru", "parent": "Tsuruchi", "trait": "perception"},
+      "mantis_hogosha": {"name": "Hogosha", "parent": "Yoritomo", "trait": "willpower"},
+      "mantis_watanabe": {"name": "Watanabe", "parent": "Yoritomo", "trait": "perception"}
+    },
+    "phoenix": {
+      "phoenix_atsumaru": {"name": "Atsumaru", "parent": "Agasha", "trait": "perception"},
+      "phoenix_izaku": {"name": "Izaku", "parent": "Agasha", "trait": "intelligence"},
+      "phoenix_chukan": {"name": "Chukan", "parent": "Asako", "trait": "intelligence"},
+      "phoenix_nani": {"name": "Nani", "parent": "Asako", "trait": "perception"},
+      "phoenix_shingon": {"name": "Shingon", "parent": "Isawa", "trait": "intelligence"},
+      "phoenix_nasu": {"name": "Nasu", "parent": "Shiba", "trait": "intelligence"},
+      "phoenix_sodona": {"name": "Sodona", "parent": "Shiba", "trait": "perception"}
+    },
+    "_modify": {
+      "phoenix_sesai": {"vassal": true, "parent": "Shiba", "name": "Sesai"}
+    }
+  ,
+    "scorpion": {
+      "scorpion_aotora": {"name": "Aotora", "parent": "Bayushi", "trait": "intelligence"},
+      "scorpion_rokugo": {"name": "Rokugo", "parent": "Bayushi", "trait": "strength"},
+      "scorpion_kochako": {"name": "Kochako", "parent": "Shosuro", "trait": "agility"},
+      "scorpion_tokagure": {"name": "Tokagure", "parent": "Shosuro", "trait": "intelligence"},
+      "scorpion_nanbu": {"name": "Nanbu", "parent": "Soshi", "trait": "perception"},
+      "scorpion_naganori": {"name": "Naganori", "parent": "Yogo", "trait": "perception"},
+      "scorpion_tansaku": {"name": "Tansaku", "parent": "Yogo", "trait": "intelligence"}
+    },
+    "unicorn": {
+      "unicorn_hateru": {"name": "Hateru", "parent": "Ide", "trait": "intelligence"},
+      "unicorn_suio": {"name": "Suio", "parent": "Ide", "trait": "intelligence"},
+      "unicorn_battue": {"name": "Battue", "parent": "Iuchi", "trait": "willpower"},
+      "unicorn_kenshin": {"name": "Kenshin", "parent": "Iuchi", "trait": "perception"},
+      "unicorn_onshigawa": {"name": "Onshigawa", "parent": "Moto", "trait": "stamina"},
+      "unicorn_marta": {"name": "Marta", "parent": "Shinjo", "trait": "awareness"},
+      "unicorn_hyuga": {"name": "Hyuga", "parent": "Utaku", "trait": "awareness"},
+      "unicorn_naoko": {"name": "Naoko", "parent": "Utaku", "trait": "perception"}
+    }
+  }
+}

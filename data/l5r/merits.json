@@ -1,0 +1,2656 @@
+[
+  {
+    "id": "absolute_direction",
+    "name": "Absolute Direction",
+    "type": "mental",
+    "points": {
+      "1": 1
+    }
+  },
+  {
+    "id": "allies",
+    "name": "Allies",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 0,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": -1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ally",
+    "name": "Allies",
+    "type": "social",
+    "points": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "ancestor_dragon_agasha_gc",
+    "name": "Ancestor, Agasha",
+    "type": "spiritual",
+    "points": {
+      "1": 6,
+      "2": 10
+    }
+  },
+  {
+    "id": "ancestor_dragon_agasha_kitsuki",
+    "name": "Ancestor, Agasha Kitsuki",
+    "type": "spiritual",
+    "points": {
+      "1": 11
+    }
+  },
+  {
+    "id": "ancestor_lion_akodo",
+    "name": "Ancestor, Akodo",
+    "type": "spiritual",
+    "points": {
+      "1": 12
+    }
+  },
+  {
+    "id": "ancestor_crane_asahina",
+    "name": "Ancestor, Asahina",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_phoenix_asako",
+    "name": "Ancestor, Asako",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ancestor_scorpion_bayushi",
+    "name": "Ancestor, Bayushi",
+    "type": "spiritual",
+    "points": {
+      "1": 12
+    }
+  },
+  {
+    "id": "ancestor_spider_chuda_bikimi",
+    "name": "Ancestor, Chuda Bikimi",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "ancestor_crane_doji",
+    "name": "Ancestor, Doji",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "ancestor_crane_doji_hayaku",
+    "name": "Ancestor, Doji Hayaku",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "ancestor_mantis_gusai",
+    "name": "Ancestor, Gusai",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ancestor_crab_hida",
+    "name": "Ancestor, Hida",
+    "type": "spiritual",
+    "points": {
+      "1": 14
+    }
+  },
+  {
+    "id": "ancestor_spider_hida_atarasi",
+    "name": "Ancestor, Hida Atarasi",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "ancestor_crab_hiruma",
+    "name": "Ancestor, Hiruma",
+    "type": "spiritual",
+    "points": {
+      "1": 11
+    }
+  },
+  {
+    "id": "ancestor_lion_ikoma",
+    "name": "Ancestor, Ikoma",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_phoenix_isawa",
+    "name": "Ancestor, Isawa",
+    "type": "spiritual",
+    "points": {
+      "1": 12
+    }
+  },
+  {
+    "id": "ancestor_unicorn_iuchi",
+    "name": "Ancestor, Iuchi",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "ancestor_mantis_kaimetsu_uo",
+    "name": "Ancestor, Kaimetsu-Uo",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_crab_kaiu",
+    "name": "Ancestor, Kaiu",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_crane_kakita",
+    "name": "Ancestor, Kakita",
+    "type": "spiritual",
+    "points": {
+      "1": 12
+    }
+  },
+  {
+    "id": "ancestor_lion_kitsu",
+    "name": "Ancestor, Kitsu",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "ancestor_crab_kuni",
+    "name": "Ancestor, Kuni",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "ancestor_spider_kuni_yori",
+    "name": "Ancestor, Kuni Yori",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ancestor_lion_matsu_hitomi",
+    "name": "Ancestor, Matsu Hitomi",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "ancestor_dragon_mirumoto",
+    "name": "Ancestor, Mirumoto",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_mantis_moshi_azami",
+    "name": "Ancestor, Moshi Azami",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "ancestor_unicorn_moto",
+    "name": "Ancestor, Moto",
+    "type": "spiritual",
+    "points": {
+      "1": 10
+    }
+  },
+  {
+    "id": "ancestor_phoenix_naka_kaeteru",
+    "name": "Ancestor, Naka Kaeteru",
+    "type": "spiritual",
+    "points": {
+      "1": 10
+    }
+  },
+  {
+    "id": "ancestor_mantis_osusuki_akomachi",
+    "name": "Ancestor, Osusuki & Akomachi",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ancestor_unicorn_otaku",
+    "name": "Ancestor, Otaku",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "ancestor_phoenix_shiba",
+    "name": "Ancestor, Shiba",
+    "type": "spiritual",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "ancestor_unicorn_shinjo",
+    "name": "Ancestor, Shinjo",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "ancestor_scorpion_shoshuro",
+    "name": "Ancestor, Shoshuro",
+    "type": "spiritual",
+    "points": {
+      "1": 8
+    }
+  },
+  {
+    "id": "ancestor_scorpion_soshi_saibankan",
+    "name": "Ancestor, Soshi Saibankan",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ancestor_dragon_togashi_yamatsu",
+    "name": "Ancestor, Togashi Yamatsu",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "ancestor_scorpion_yogo",
+    "name": "Ancestor, Yogo",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "ancestor_spider_yogo_junzo",
+    "name": "Ancestor, Yogo Junzo",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "balance",
+    "name": "Balance",
+    "type": "mental",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "bentens_blessing",
+    "name": "Benten's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bishamons_blessing",
+    "name": "Bishamon's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "crab",
+            "value": 4
+          },
+          {
+            "tag": "lion",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "blackmail",
+    "name": "Blackmail",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 1,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 0
+          }
+        ]
+      },
+      "2": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 1
+          }
+        ]
+      },
+      "3": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 2
+          }
+        ]
+      },
+      "4": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 3
+          }
+        ]
+      },
+      "5": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bland",
+    "name": "Bland",
+    "type": "physical",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "blissful_betrothal",
+    "name": "Blissful Betrothal",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "blood_of_osanowo",
+    "name": "Blood of Osano-Wo",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crab",
+            "value": 3
+          },
+          {
+            "tag": "mantis",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "broken_wave_citizen",
+    "name": "Broken Wave Citizen",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "chosen_by_the_oracles_air_",
+    "name": "Chosen by the Oracles ( Air )",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "chosen_by_the_oracles_earth_",
+    "name": "Chosen by the Oracles ( Earth )",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "chosen_by_the_oracles_fire_",
+    "name": "Chosen by the Oracles ( Fire )",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "chosen_by_the_oracles_void_",
+    "name": "Chosen by the Oracles ( Void )",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "chosen_by_the_oracles_water_",
+    "name": "Chosen by the Oracles ( Water )",
+    "type": "spiritual",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "clear_thinker",
+    "name": "Clear Thinker",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clear_water_native",
+    "name": "Clear Water Native",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "crab_hands",
+    "name": "Crab Hands",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "bushi",
+            "value": 2
+          },
+          {
+            "tag": "crab",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "crafty",
+    "name": "Crafty",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "ninja",
+            "value": 2
+          },
+          {
+            "tag": "scorpion",
+            "value": 2
+          },
+          {
+            "tag": "spider",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "daikokus_blessing",
+    "name": "Daikoku's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "mantis",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dangerous_beauty",
+    "name": "Dangerous Beauty",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "daredevil",
+    "name": "Daredevil",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "mantis",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_edge_native",
+    "name": "Dark Edge Native",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "dark_paragon_control",
+    "name": "Dark Paragon (Control)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_determination",
+    "name": "Dark Paragon (Determination)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_insight",
+    "name": "Dark Paragon (Insight)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_knowledge",
+    "name": "Dark Paragon (Knowledge)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_perfection",
+    "name": "Dark Paragon (Perfection)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_strength",
+    "name": "Dark Paragon (Strength)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark_paragon_will",
+    "name": "Dark Paragon (Will)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "darling_of_the_court",
+    "name": "Darling Of The Court",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "different_school",
+    "name": "Different School",
+    "type": "social",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "ebisus_blessing",
+    "name": "Ebisu's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "unicorn",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elemental_blessing_air",
+    "name": "Elemental Blessing (Air)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elemental_blessing_earth",
+    "name": "Elemental Blessing (Earth)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elemental_blessing_fire",
+    "name": "Elemental Blessing (Fire)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elemental_blessing_water",
+    "name": "Elemental Blessing (Water)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "enlightened",
+    "name": "Enlightened",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 5
+          },
+          {
+            "tag": "monk",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "fame",
+    "name": "Fame",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "forbidden_knowledge_gaijin_pepper",
+    "name": "Forbidden Knowledge (Gaijin Pepper)",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "forbidden_knowledge_gozoku",
+    "name": "Forbidden Knowledge (Gozoku)",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "forbidden_knowledge_kolat",
+    "name": "Forbidden Knowledge (Kolat)",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "forbidden_knowledge_lying_darkness",
+    "name": "Forbidden Knowledge (Lying Darkness)",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "forbidden_knowledge_maho",
+    "name": "Forbidden Knowledge (Maho)",
+    "type": "mental",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "friend_of_the_brotherhood",
+    "name": "Friend of the Brotherhood",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friend_of_the_elements_air",
+    "name": "Friend of the Elements (Air)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friend_of_the_elements_earth",
+    "name": "Friend of the Elements (Earth)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friend_of_the_elements_fire",
+    "name": "Friend of the Elements (Fire)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friend_of_the_elements_void",
+    "name": "Friend of the Elements (Void)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friend_of_the_elements_water",
+    "name": "Friend of the Elements (Water)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "friendly_kami_air",
+    "name": "Friendly Kami (Air)",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "friendly_kami_earth",
+    "name": "Friendly Kami (Earth)",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "friendly_kami_fire",
+    "name": "Friendly Kami (Fire)",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "friendly_kami_void",
+    "name": "Friendly Kami (Void)",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "friendly_kami_water",
+    "name": "Friendly Kami (Water)",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "fukurokujins_blessing",
+    "name": "Fukurokujin's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 3
+          },
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gaijin_gear",
+    "name": "Gaijin Gear",
+    "type": "material",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "mantis",
+            "value": 4
+          },
+          {
+            "tag": "unicorn",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "gentry",
+    "name": "Gentry",
+    "type": "material",
+    "points": {
+      "1": 0
+    },
+    "costModel": "variable",
+    "min": 1,
+    "max": 40
+  },
+  {
+    "id": "great_destiny",
+    "name": "Great Destiny",
+    "type": "spiritual",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "great_potential",
+    "name": "Great Potential",
+    "type": "varies",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "hands_of_stone",
+    "name": "Hands of Stone",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "monk",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "heart_of_vengeance",
+    "name": "Heart of Vengeance",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "heartless",
+    "name": "Heartless",
+    "type": "mental",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "hero_of_the_people",
+    "name": "Hero of the People",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "higher_purpose",
+    "name": "Higher Purpose",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "hoteis_blessing",
+    "name": "Hotei's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "dragon",
+            "value": 3
+          },
+          {
+            "tag": "phoenix",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "imperial_city_citizen",
+    "name": "Imperial City Citizen",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "imperial_city_veteran",
+    "name": "Imperial City Veteran",
+    "type": "social",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "imperial_spouse",
+    "name": "Imperial Spouse",
+    "type": "social",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "inaris_blessing",
+    "name": "Inari's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "inheritance",
+    "name": "Inheritance",
+    "type": "material",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "inheritance_asahina_blade",
+    "name": "Inheritance: Asahina Blade",
+    "type": "material",
+    "points": {
+      "1": 9
+    }
+  },
+  {
+    "id": "inheritance_kobune",
+    "name": "Inheritance: Kobune",
+    "type": "material",
+    "points": {
+      "1": 10
+    }
+  },
+  {
+    "id": "inheritance_trained_falcon",
+    "name": "Inheritance: Trained Falcon",
+    "type": "material",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "crab_toritaka",
+            "value": 1
+          },
+          {
+            "tag": "falcon_toritaka",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "inner_gift",
+    "name": "Inner Gift",
+    "type": "spiritual",
+    "points": {
+      "1": 7
+    }
+  },
+  {
+    "id": "iron_heart_native",
+    "name": "Iron Heart Native",
+    "type": "physical",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "irreproachable",
+    "name": "Irreproachable",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "imperial",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ishikendo",
+    "name": "Ishiken-do",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 8,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jurojins_blessing",
+    "name": "Jurojin's Blessing",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "scorpion",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "kharmic_tie_1",
+    "name": "Kharmic Tie 1",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 1,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "2": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "3": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "4": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 2
+          }
+        ]
+      },
+      "5": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "languages",
+    "name": "Languages",
+    "type": "mental",
+    "points": {
+      "1": 1,
+      "2": 3
+    }
+  },
+  {
+    "id": "large",
+    "name": "Large",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crab",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "laughing_plains_native",
+    "name": "Laughing Plains Native",
+    "type": "mental",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "leadership",
+    "name": "Leadership",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "luck",
+    "name": "Luck",
+    "type": "spiritual",
+    "points": {
+      "1": 3,
+      "2": 6,
+      "3": 9
+    }
+  },
+  {
+    "id": "magic_resistance",
+    "name": "Magic Resistance",
+    "type": "spiritual",
+    "points": {
+      "1": 2,
+      "2": 4,
+      "3": 6
+    }
+  },
+  {
+    "id": "multiple_schools",
+    "name": "Multiple Schools",
+    "type": "social",
+    "points": {
+      "1": 10
+    }
+  },
+  {
+    "id": "nikesake_citizen",
+    "name": "Nikesake Citizen",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "paragon_compassion",
+    "name": "Paragon (Compassion)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_courage",
+    "name": "Paragon (Courage)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_courtesy",
+    "name": "Paragon (Courtesy)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_duty",
+    "name": "Paragon (Duty)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_honesty",
+    "name": "Paragon (Honesty)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_honor",
+    "name": "Paragon (Honor)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paragon_sincerity",
+    "name": "Paragon (Sincerity)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "lion",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "perceived_honor",
+    "name": "Perceived Honor",
+    "type": "social",
+    "points": {
+      "1": 2,
+      "2": 4,
+      "3": 6,
+      "4": 8,
+      "5": 10,
+      "6": 12,
+      "7": 14,
+      "8": 16,
+      "9": 18
+    }
+  },
+  {
+    "id": "precise_memory",
+    "name": "Precise Memory",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "prodigy",
+    "name": "Prodigy",
+    "type": "physical",
+    "points": {
+      "1": 12
+    }
+  },
+  {
+    "id": "quick",
+    "name": "Quick",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "ninja",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "quick_healer",
+    "name": "Quick Healer",
+    "type": "physical",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "read_lips",
+    "name": "Read Lips",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "reincarnated",
+    "name": "Reincarnated",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "phoenix_monk",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ruined_city_shadow",
+    "name": "Ruined City Shadow",
+    "type": "physical",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "sacred_forest_native",
+    "name": "Sacred Forest Native",
+    "type": "mental",
+    "points": {
+      "1": 2
+    }
+  },
+  {
+    "id": "sacred_weapon_akodo_blade",
+    "name": "Sacred Weapon (Akodo Blade)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_black_steel_blade",
+    "name": "Sacred Weapon (Black Steel Blade)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_inquisitors_strike",
+    "name": "Sacred Weapon (Inquisitor's Strike)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_kaiu_blade",
+    "name": "Sacred Weapon (Kaiu Blade)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_kakita_blade",
+    "name": "Sacred Weapon (Kakita Blade)",
+    "type": "material",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "sacred_weapon_moto_scimitar",
+    "name": "Sacred Weapon (Moto Scimitar)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_shosuro_blade",
+    "name": "Sacred Weapon (Shosuro Blade)",
+    "type": "material",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "sacred_weapon_storm_kama_x2",
+    "name": "Sacred Weapon (Storm Kama x2)",
+    "type": "material",
+    "points": {
+      "1": 6
+    }
+  },
+  {
+    "id": "sacred_weapon_twin_sister_blades",
+    "name": "Sacred Weapon (Twin Sister Blades)",
+    "type": "material",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "sacrosanct",
+    "name": "Sacrosanct",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "imperial",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "phoenix",
+            "value": 3
+          },
+          {
+            "tag": "shugenja",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sage_of_the_sword_and_fan",
+    "name": "Sage of the Sword and Fan",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sensation",
+    "name": "Sensation",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "servant",
+    "name": "Servant",
+    "type": "material",
+    "points": {
+      "1": 0
+    },
+    "costModel": "servantTypes",
+    "base": 5,
+    "extraSkillPointCost": 3,
+    "types": [
+      {
+        "id": "artisan",
+        "name": "Artisan",
+        "ability": "One Artisan Skill at 3",
+        "discountClan": "crane"
+      },
+      {
+        "id": "attendant",
+        "name": "Attendant",
+        "ability": "Etiquette (Conversation) 3",
+        "discountClan": "scorpion"
+      },
+      {
+        "id": "budoka",
+        "name": "Budoka",
+        "ability": "One Weapon Skill at 3",
+        "discountClan": "lion"
+      },
+      {
+        "id": "craftsman",
+        "name": "Craftsman",
+        "ability": "One Craft Skill at 3",
+        "discountClan": "dragon"
+      },
+      {
+        "id": "eta_attendant",
+        "name": "Eta Attendant",
+        "ability": "Lore: Anatomy 3",
+        "discountClan": "crab"
+      },
+      {
+        "id": "groom",
+        "name": "Groom",
+        "ability": "Animal Handling (Horses) 3",
+        "discountClan": "unicorn"
+      },
+      {
+        "id": "merchant",
+        "name": "Merchant",
+        "ability": "Commerce (Appraisal) 3",
+        "discountClan": "mantis"
+      },
+      {
+        "id": "scribe",
+        "name": "Scribe",
+        "ability": "One Lore Skill at 3",
+        "discountClan": "phoenix"
+      },
+      {
+        "id": "sohei",
+        "name": "Sohei",
+        "ability": "Jiujutsu 3",
+        "discountClan": "spider"
+      }
+    ]
+  },
+  {
+    "id": "silent",
+    "name": "Silent",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "ninja",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "social_position",
+    "name": "Social Position",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "blissful_betrothal",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "soul_of_artistry_artisan",
+    "name": "Soul of Artistry (Artisan)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 3
+          },
+          {
+            "tag": "crane",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "soul_of_artistry_craft",
+    "name": "Soul of Artistry (Craft)",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 3
+          },
+          {
+            "tag": "crane",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "stolen_identity",
+    "name": "Stolen Identity",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "strategist",
+    "name": "Strategist",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "strength_of_the_earth",
+    "name": "Strength of the Earth",
+    "type": "physical",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "bushi",
+            "value": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "student_of_shourido",
+    "name": "Student of Shourido",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 9,
+        "exceptions": [
+          {
+            "tag": "spider",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tactician",
+    "name": "Tactician",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "bushi",
+            "value": 3
+          },
+          {
+            "tag": "lion",
+            "value": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "the_daiymos_path",
+    "name": "The Daimyo's Path ",
+    "type": "social",
+    "points": {
+      "1": 10
+    }
+  },
+  {
+    "id": "the_world_of_the_daiymo",
+    "name": "The World of the Daimyo",
+    "type": "social",
+    "points": {
+      "1": 5
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_chikushudo",
+    "name": "Touch of the Spirit Realms (Chikushudo)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_gakido",
+    "name": "Touch of the Spirit Realms (Gaki-do)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_jigoku",
+    "name": "Touch of the Spirit Realms (Jigoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_maigo_no_musha",
+    "name": "Touch of the Spirit Realms (Maigo no Musha)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_meido",
+    "name": "Touch of the Spirit Realms (Meido)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_sakkaku",
+    "name": "Touch of the Spirit Realms (Sakkaku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_tengoku",
+    "name": "Touch of the Spirit Realms (Tengoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_toshigoku",
+    "name": "Touch of the Spirit Realms (Toshigoku)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 8,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_yomi",
+    "name": "Touch of the Spirit Realms (Yomi)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "touch_of_the_spirit_realms_yumedo",
+    "name": "Touch of the Spirit Realms (Yume-do)",
+    "type": "spiritual",
+    "points": {
+      "1": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "shugenja",
+            "value": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "virtuous",
+    "name": "Virtuous",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "voice",
+    "name": "Voice",
+    "type": "physical",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "void_versatility",
+    "name": "Void Versatility",
+    "type": "spiritual",
+    "points": {
+      "1": 4
+    }
+  },
+  {
+    "id": "wary",
+    "name": "Wary",
+    "type": "mental",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "watanu_trained",
+    "name": "Watanu-Trained",
+    "type": "mental",
+    "points": {
+      "1": 1
+    }
+  },
+  {
+    "id": "water_hammer_armor",
+    "name": "Water Hammer Armor",
+    "type": "material",
+    "points": {
+      "1": 2,
+      "2": 7,
+      "3": 12,
+      "4": 15
+    }
+  },
+  {
+    "id": "water_hammer_citizen",
+    "name": "Water Hammer Citizen",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  },
+  {
+    "id": "way_of_the_land",
+    "name": "Way of the Land",
+    "type": "mental",
+    "points": {
+      "1": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "unicorn",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "wealthy",
+    "name": "Wealthy",
+    "type": "material",
+    "points": {
+      "1": {
+        "value": 1,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 0
+          },
+          {
+            "tag": "imperial",
+            "value": 0
+          },
+          {
+            "tag": "unicorn",
+            "value": 0
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "2": {
+        "value": 2,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 1
+          },
+          {
+            "tag": "imperial",
+            "value": 1
+          },
+          {
+            "tag": "unicorn",
+            "value": 1
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "3": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 2
+          },
+          {
+            "tag": "imperial",
+            "value": 2
+          },
+          {
+            "tag": "unicorn",
+            "value": 2
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 1
+          }
+        ]
+      },
+      "4": {
+        "value": 4,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 3
+          },
+          {
+            "tag": "imperial",
+            "value": 3
+          },
+          {
+            "tag": "unicorn",
+            "value": 3
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 2
+          }
+        ]
+      },
+      "5": {
+        "value": 5,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 4
+          },
+          {
+            "tag": "imperial",
+            "value": 4
+          },
+          {
+            "tag": "unicorn",
+            "value": 4
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 3
+          }
+        ]
+      },
+      "6": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 5
+          },
+          {
+            "tag": "imperial",
+            "value": 5
+          },
+          {
+            "tag": "unicorn",
+            "value": 5
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 4
+          }
+        ]
+      },
+      "7": {
+        "value": 7,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 6
+          },
+          {
+            "tag": "imperial",
+            "value": 6
+          },
+          {
+            "tag": "unicorn",
+            "value": 6
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 5
+          }
+        ]
+      },
+      "8": {
+        "value": 8,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 7
+          },
+          {
+            "tag": "imperial",
+            "value": 7
+          },
+          {
+            "tag": "unicorn",
+            "value": 7
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 6
+          }
+        ]
+      },
+      "9": {
+        "value": 9,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 8
+          },
+          {
+            "tag": "imperial",
+            "value": 8
+          },
+          {
+            "tag": "unicorn",
+            "value": 8
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 7
+          }
+        ]
+      },
+      "10": {
+        "value": 10,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 9
+          },
+          {
+            "tag": "imperial",
+            "value": 9
+          },
+          {
+            "tag": "unicorn",
+            "value": 9
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 8
+          }
+        ]
+      },
+      "11": {
+        "value": 11,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 10
+          },
+          {
+            "tag": "imperial",
+            "value": 10
+          },
+          {
+            "tag": "unicorn",
+            "value": 10
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 9
+          }
+        ]
+      },
+      "12": {
+        "value": 12,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 11
+          },
+          {
+            "tag": "imperial",
+            "value": 11
+          },
+          {
+            "tag": "unicorn",
+            "value": 11
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 10
+          }
+        ]
+      },
+      "13": {
+        "value": 13,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 12
+          },
+          {
+            "tag": "imperial",
+            "value": 12
+          },
+          {
+            "tag": "unicorn",
+            "value": 12
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 11
+          }
+        ]
+      },
+      "14": {
+        "value": 14,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 13
+          },
+          {
+            "tag": "imperial",
+            "value": 13
+          },
+          {
+            "tag": "unicorn",
+            "value": 13
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 12
+          }
+        ]
+      },
+      "15": {
+        "value": 15,
+        "exceptions": [
+          {
+            "tag": "crane",
+            "value": 14
+          },
+          {
+            "tag": "imperial",
+            "value": 14
+          },
+          {
+            "tag": "unicorn",
+            "value": 14
+          },
+          {
+            "tag": "blissful_betrothal",
+            "value": 13
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "well_connected",
+    "name": "Well-Connected",
+    "type": "social",
+    "points": {
+      "1": {
+        "value": 3,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 2
+          }
+        ]
+      },
+      "2": {
+        "value": 6,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 4
+          }
+        ]
+      },
+      "3": {
+        "value": 9,
+        "exceptions": [
+          {
+            "tag": "courtier",
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "zakyo_toshi_citizen",
+    "name": "Zakyo Toshi Citizen",
+    "type": "social",
+    "points": {
+      "1": 3
+    }
+  }
+]

@@ -1,0 +1,413 @@
+{
+  "description": "Skill Emphases and Mastery Abilities, sourced from http://talesofrokugan.com/skills/ (the authoritative reference).",
+  "skills": {
+    "acting": {
+      "emphases": [
+        "Clan",
+        "Gender",
+        "Profession"
+      ],
+      "mastery": {
+        "3": "The TN to create a disguise is reduced by 5.",
+        "5": "The TN to create a disguise is reduced by 10 (total).",
+        "7": "The TN to create a disguise is reduced by 15 (total)."
+      }
+    },
+    "artisan": {
+      "emphases": [
+        "Varies by sub-skill"
+      ],
+      "mastery": {}
+    },
+    "calligraphy": {
+      "emphases": [
+        "Cipher",
+        "High Rokugani"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +10 when attempting to break a code or cipher."
+      }
+    },
+    "courtier": {
+      "emphases": [
+        "Gossip",
+        "Manipulation",
+        "Rhetoric"
+      ],
+      "mastery": {
+        "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+        "5": "Gain a bonus of +1k0 to all Contested Rolls made using Courtier.",
+        "7": "Gain an additional +7 Insight above the total (in addition to Rank 3)."
+      }
+    },
+    "divination": {
+      "emphases": [
+        "Astrology",
+        "Kawaru"
+      ],
+      "mastery": {
+        "5": "A second Divination roll may be made without spending a Void Point."
+      }
+    },
+    "etiquette": {
+      "emphases": [
+        "Bureaucracy",
+        "Conversation",
+        "Courtesy"
+      ],
+      "mastery": {
+        "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+        "5": "Gain a bonus of +1k0 to all Contested Rolls made using Etiquette.",
+        "7": "Gain an additional +7 Insight above the total (in addition to Rank 3)."
+      }
+    },
+    "games": {
+      "emphases": [
+        "Varies by sub-skill"
+      ],
+      "mastery": {}
+    },
+    "investigation": {
+      "emphases": [
+        "Interrogation",
+        "Notice",
+        "Search"
+      ],
+      "mastery": {
+        "3": "A second attempt using the Search Emphasis may be made without an increase in TN.",
+        "5": "Gain a bonus of +5 to the total of any Contested Roll using Investigation.",
+        "7": "A third attempt using the Search Emphasis may be made even if the second fails."
+      }
+    },
+    "lore": {
+      "emphases": [
+        "Varies by sub-skill"
+      ],
+      "mastery": {}
+    },
+    "medicine": {
+      "emphases": [
+        "Antidotes",
+        "Disease",
+        "Herbalism",
+        "Non-Humans",
+        "Wound Treatment"
+      ],
+      "mastery": {
+        "5": "Wounds healed on a successful Medicine roll is increased by +1k0."
+      }
+    },
+    "meditation": {
+      "emphases": [
+        "Fasting",
+        "Void Recovery"
+      ],
+      "mastery": {
+        "3": "A successful Meditation roll restores up to 2 Void Points.",
+        "5": "TN for all Meditation (Fasting) rolls is reduced by 5.",
+        "7": "A successful Meditation roll restores up to 3 Void Points."
+      }
+    },
+    "perform": {
+      "emphases": [
+        "Varies by sub-skill"
+      ],
+      "mastery": {}
+    },
+    "sincerity": {
+      "emphases": [
+        "Honesty",
+        "Deceit"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +5 to the total of all Contested Rolls using Sincerity."
+      }
+    },
+    "spellcraft": {
+      "emphases": [
+        "Importune",
+        "Spell Research"
+      ],
+      "mastery": {
+        "5": "Gain a +1k0 on Spell Casting Rolls."
+      }
+    },
+    "tea_ceremony": {
+      "emphases": [],
+      "mastery": {
+        "5": "All participants regain 2 Void Points rather than 1."
+      }
+    },
+    "athletics": {
+      "emphases": [
+        "Climbing",
+        "Running",
+        "Swimming",
+        "Throwing"
+      ],
+      "mastery": {
+        "3": "Moderate Terrain no longer impedes movement; Difficult Terrain reduces Water Ring by 1 instead of 2.",
+        "5": "No longer suffers movement penalties regardless of terrain.",
+        "7": "May add 5 feet to one Move Action per Round."
+      }
+    },
+    "battle": {
+      "emphases": [
+        "Mass Combat",
+        "Skirmish"
+      ],
+      "mastery": {
+        "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+        "5": "Adds Battle Skill Rank to Initiative Score during Skirmishes."
+      }
+    },
+    "defense": {
+      "emphases": [],
+      "mastery": {
+        "3": "You may retain the result of a previous Defense / Reflexes roll rather than make a new roll if maintaining the Full Defense Stance in subsequent rounds.",
+        "5": "Your Armor TN is considered 3 higher in Defense and Full Defense Stances.",
+        "7": "One Simple Action may be taken while in the Full Defense Stance (no attacks may be made)."
+      }
+    },
+    "horsemanship": {
+      "emphases": [
+        "Horse Archery",
+        "Riding"
+      ],
+      "mastery": {
+        "3": "You may utilize the Full Attack Stance when on horseback.",
+        "5": "Mounting a horse is a Simple Action rather than a Complex Action, and dismounting is a Free Action rather than a Simple Action.",
+        "7": "Mounting a horse is a Free Action rather than a Simple Action."
+      }
+    },
+    "hunting": {
+      "emphases": [
+        "Hunting",
+        "Tracking",
+        "Wrangling"
+      ],
+      "mastery": {}
+    },
+    "iaijutsu": {
+      "emphases": [
+        "Focus",
+        "Meek",
+        "Old",
+        "Slow"
+      ],
+      "mastery": {
+        "3": "Readying a katana is a Free Action rather than a Simple Action.",
+        "5": "During an Iaijutsu Duel, gain one Free Raise on your Iaijutsu (Focus) / Void roll during the Focus Stage.",
+        "7": "During the Assessment portion of an Iaijutsu Duel, gain +2k2 to Focus Rolls if your Assessment roll exceeds your opponent's by 10 or more (instead of +1k1)."
+      }
+    },
+    "jiujutsu": {
+      "emphases": [
+        "Wrestling",
+        "Judo"
+      ],
+      "mastery": {
+        "3": "The damage of all unarmed attacks is increased by +1k0.",
+        "5": "Use of Jiujutsu confers a Free Raise toward initiating a Grapple.",
+        "7": "The damage of all unarmed attacks is increased by +0k1 (+1k1 total)."
+      }
+    },
+    "kenjutsu": {
+      "emphases": [
+        "Katana",
+        "Bokken",
+        "Tsurugi"
+      ],
+      "mastery": {
+        "3": "The total of all damage rolls made with a sword is increased by +1k0.",
+        "5": "You gain a bonus of +1k0 on attack rolls with a katana or a daisho."
+      }
+    },
+    "knives": {
+      "emphases": [
+        "Dagger",
+        "Kama",
+        "Knife"
+      ],
+      "mastery": {
+        "5": "You may attack with a knife in each hand without a penalty."
+      }
+    },
+    "kyujutsu": {
+      "emphases": [
+        "Yumi",
+        "Daikyu",
+        "Han-Kyu"
+      ],
+      "mastery": {
+        "3": "Stringing a bow for use is a Simple Action rather than a Complex Action.",
+        "5": "The maximum range of any bow is increased by 50%.",
+        "7": "When using any bow, the Strength of the bow is increased by 1."
+      }
+    },
+    "polearms": {
+      "emphases": [
+        "Naginata",
+        "Bisento",
+        "Nata"
+      ],
+      "mastery": {
+        "3": "During the first round of a skirmish, gain +5 to your Initiative Score while wielding a polearm (first round only).",
+        "5": "Damage rolls made with polearms against mounted or significantly larger opponents are increased by +1k0.",
+        "7": "Polearms may be readied as a Free Action."
+      }
+    },
+    "spears": {
+      "emphases": [
+        "Yari",
+        "Naginata",
+        "Tetsubo"
+      ],
+      "mastery": {
+        "3": "During the first round of a skirmish, ignore 3 points of Reduction when making melee attacks with a spear.",
+        "5": "Ranged attacks made using a spear increase their maximum possible range by 5 feet.",
+        "7": "Spears may be readied as a Free Action."
+      }
+    },
+    "staves": {
+      "emphases": [
+        "Bo",
+        "Jo",
+        "Hanbo"
+      ],
+      "mastery": {
+        "3": "Opponents' armor bonuses are no longer doubled against staff attacks.",
+        "5": "Use of a staff confers one Free Raise toward the Knockdown Maneuver.",
+        "7": "Large staves may be readied as a Free Action instead of a Simple Action; small staves gain +1k0 to damage rolls."
+      }
+    },
+    "animal_handling": {
+      "emphases": [
+        "Horse",
+        "Dog",
+        "Falcon"
+      ],
+      "mastery": {}
+    },
+    "commerce": {
+      "emphases": [
+        "Appraisal",
+        "Bargaining",
+        "Accounting"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +1k0 to Commerce rolls to assess value."
+      }
+    },
+    "craft": {
+      "emphases": [
+        "Varies by sub-skill"
+      ],
+      "mastery": {}
+    },
+    "engineering": {
+      "emphases": [
+        "Siege",
+        "Shipbuilding",
+        "Architecture"
+      ],
+      "mastery": {
+        "5": "Gain +5 to the total of any Engineering Skill Roll made as part of a Cooperative or Cumulative Skill Roll."
+      }
+    },
+    "sailing": {
+      "emphases": [
+        "Navigation",
+        "Weather",
+        "Boating"
+      ],
+      "mastery": {
+        "5": "Gain +5 to the total of any Sailing Skill Roll made as part of a Cooperative or Cumulative Skill Roll."
+      }
+    },
+    "forgery": {
+      "emphases": [
+        "Documents",
+        "Currency",
+        "Artwork"
+      ],
+      "mastery": {
+        "3": "Gain +1k0 to your Forgery Skill Roll result when establishing the TN of an Investigation / Perception roll to detect it.",
+        "5": "Gain +1k0 on any roll to detect a forgery made by someone else.",
+        "7": "Gain +0k1 (+1k1 total) to your Forgery Skill Roll result for establishing the detection TN."
+      }
+    },
+    "intimidation": {
+      "emphases": [
+        "Control",
+        "Interrogation",
+        "Menace"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +1k0 to Intimidation rolls."
+      }
+    },
+    "sleight_of_hand": {
+      "emphases": [
+        "Picking Pockets",
+        "Stage Magic",
+        "Switch"
+      ],
+      "mastery": {
+        "5": "Gain a Free Raise on Sleight of Hand rolls."
+      }
+    },
+    "stealth": {
+      "emphases": [
+        "Shadowing",
+        "Silence",
+        "Camouflage"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +1k0 to Stealth rolls."
+      }
+    },
+    "temptation": {
+      "emphases": [
+        "Seduction",
+        "Bribery",
+        "Persuasion"
+      ],
+      "mastery": {
+        "5": "Gain a bonus of +1k0 to Temptation rolls."
+      }
+    },
+    "chain_weapons": {
+      "emphases": [],
+      "mastery": {
+        "3": "Chain weapons may be used to initiate a Grapple.",
+        "5": "Gain +1k0 on Contested Rolls against opponents who are entangled or Grappled via your weapon.",
+        "7": "Use of a Chain weapon confers one Free Raise toward the Disarm or Knockdown Maneuver."
+      }
+    },
+    "heavy_weapons": {
+      "emphases": [],
+      "mastery": {
+        "3": "Opponents with a Reduction Rating have their rating reduced by 2 when attacked with a heavy weapon.",
+        "5": "Use of a heavy weapon confers one Free Raise toward the Knockdown Maneuver.",
+        "7": "Damage dice explode on a result of 9 and 10 when using heavy weapons."
+      }
+    },
+    "war_fan": {
+      "emphases": [],
+      "mastery": {
+        "3": "Off-handed penalties do not apply when using a war fan.",
+        "5": "When using a war fan, your Armor TN is increased by +1.",
+        "7": "When using a war fan, your Armor TN is increased by +3."
+      }
+    },
+    "ninjutsu": {
+      "emphases": [],
+      "mastery": {
+        "3": "The damage of all ninjutsu weapons is increased by +1k0.",
+        "5": "Dice on damage rolls made for ninjutsu weapons explode normally.",
+        "7": "The damage of all ninjutsu weapons is increased by +0k1 (+1k1 total)."
+      }
+    }
+  }
+}

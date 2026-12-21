@@ -1,0 +1,1030 @@
+[
+  {
+    "id": "acting",
+    "name": "Acting",
+    "trait": "awareness",
+    "type": "high",
+    "emphases": [
+      "Clan",
+      "Gender",
+      "Profession"
+    ],
+    "mastery": {
+      "3": "The TN to create a disguise is reduced by 5.",
+      "5": "The TN to create a disguise is reduced by 10 (total).",
+      "7": "The TN to create a disguise is reduced by 15 (total)."
+    }
+  },
+  {
+    "id": "animal_handling",
+    "name": "Animal Handling",
+    "trait": "awareness",
+    "type": "merchant",
+    "emphases": [
+      "Horse",
+      "Dog",
+      "Falcon"
+    ]
+  },
+  {
+    "id": "artisan_bonsai",
+    "name": "Artisan (Bonsai)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_gardening",
+    "name": "Artisan (Gardening)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_ikebana",
+    "name": "Artisan (Ikebana)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_origami",
+    "name": "Artisan (Origami)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_painting",
+    "name": "Artisan (Painting)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_poetry",
+    "name": "Artisan (Poetry)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_sculpture",
+    "name": "Artisan (Sculpture)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "artisan_tattoing",
+    "name": "Artisan (Tattoing)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "athletics",
+    "name": "Athletics",
+    "trait": "strength",
+    "type": "bugei",
+    "emphases": [
+      "Climbing",
+      "Running",
+      "Swimming",
+      "Throwing"
+    ],
+    "mastery": {
+      "3": "Moderate Terrain no longer impedes movement; Difficult Terrain reduces Water Ring by 1 instead of 2.",
+      "5": "No longer suffers movement penalties regardless of terrain.",
+      "7": "May add 5 feet to one Move Action per Round."
+    }
+  },
+  {
+    "id": "battle",
+    "name": "Battle",
+    "trait": "perception",
+    "type": "bugei",
+    "emphases": [
+      "Mass Combat",
+      "Skirmish"
+    ],
+    "mastery": {
+      "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+      "5": "Adds Battle Skill Rank to Initiative Score during Skirmishes."
+    }
+  },
+  {
+    "id": "calligraphy",
+    "name": "Calligraphy",
+    "trait": "intelligence",
+    "type": "high",
+    "emphases": [
+      "Cipher",
+      "High Rokugani"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +10 when attempting to break a code or cipher."
+    }
+  },
+  {
+    "id": "chain_weapons",
+    "name": "Chain Weapons",
+    "trait": "agility",
+    "type": "bugei",
+    "mastery": {
+      "3": "Chain weapons may be used to initiate a Grapple.",
+      "5": "Gain +1k0 on Contested Rolls against opponents who are entangled or Grappled via your weapon.",
+      "7": "Use of a Chain weapon confers one Free Raise toward the Disarm or Knockdown Maneuver."
+    }
+  },
+  {
+    "id": "commerce",
+    "name": "Commerce",
+    "trait": "intelligence",
+    "type": "merchant",
+    "emphases": [
+      "Appraisal",
+      "Bargaining",
+      "Accounting"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +1k0 to Commerce rolls to assess value."
+    }
+  },
+  {
+    "id": "courtier",
+    "name": "Courtier",
+    "trait": "awareness",
+    "type": "high",
+    "emphases": [
+      "Gossip",
+      "Manipulation",
+      "Rhetoric"
+    ],
+    "mastery": {
+      "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+      "5": "Gain a bonus of +1k0 to all Contested Rolls made using Courtier.",
+      "7": "Gain an additional +7 Insight above the total (in addition to Rank 3)."
+    }
+  },
+  {
+    "id": "craft_armorsmithing",
+    "name": "Craft (Armorsmithing)",
+    "trait": "varies",
+    "type": "high"
+  },
+  {
+    "id": "craft_blacksmithing",
+    "name": "Craft (Blacksmithing)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_bowyer",
+    "name": "Craft (Bowyer)",
+    "trait": "varies",
+    "type": "high"
+  },
+  {
+    "id": "craft_brewing",
+    "name": "Craft (Brewing)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_carpentry",
+    "name": "Craft (Carpentry)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_cartography",
+    "name": "Craft (Cartography)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_cobbling",
+    "name": "Craft (Cobbling)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_explosives",
+    "name": "Craft (Explosives)",
+    "trait": "varies",
+    "type": "low"
+  },
+  {
+    "id": "craft_farming",
+    "name": "Craft (Farming)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_fishing",
+    "name": "Craft (Fishing)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_maskmaking",
+    "name": "Craft (Maskmaking)",
+    "trait": "varies",
+    "type": "high"
+  },
+  {
+    "id": "craft_masonry",
+    "name": "Craft (Masonry)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_meishodo",
+    "name": "Craft (Meishodo)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_mining",
+    "name": "Craft (Mining)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_poison",
+    "name": "Craft (Poison)",
+    "trait": "varies",
+    "type": "low"
+  },
+  {
+    "id": "craft_pottery",
+    "name": "Craft (Pottery)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_shipbuilding",
+    "name": "Craft (Shipbuilding)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_tailoring",
+    "name": "Craft (Tailoring)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_tattooing",
+    "name": "Craft (Tattooing)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "craft_weaponsmithing",
+    "name": "Craft (Weaponsmithing)",
+    "trait": "varies",
+    "type": "high"
+  },
+  {
+    "id": "craft_weaving",
+    "name": "Craft (Weaving)",
+    "trait": "varies",
+    "type": "merchant"
+  },
+  {
+    "id": "crossbow",
+    "name": "Crossbow",
+    "trait": "agility",
+    "type": "low"
+  },
+  {
+    "id": "deceit",
+    "name": "Deceit",
+    "trait": "awareness",
+    "type": "low"
+  },
+  {
+    "id": "defense",
+    "name": "Defense",
+    "trait": "reflexes",
+    "type": "bugei",
+    "mastery": {
+      "3": "You may retain the result of a previous Defense / Reflexes roll rather than make a new roll if maintaining the Full Defense Stance in subsequent rounds.",
+      "5": "Your Armor TN is considered 3 higher in Defense and Full Defense Stances.",
+      "7": "One Simple Action may be taken while in the Full Defense Stance (no attacks may be made)."
+    }
+  },
+  {
+    "id": "divination",
+    "name": "Divination",
+    "trait": "intelligence",
+    "type": "high",
+    "emphases": [
+      "Astrology",
+      "Kawaru"
+    ],
+    "mastery": {
+      "5": "A second Divination roll may be made without spending a Void Point."
+    }
+  },
+  {
+    "id": "engineering",
+    "name": "Engineering",
+    "trait": "intelligence",
+    "type": "merchant",
+    "emphases": [
+      "Siege",
+      "Shipbuilding",
+      "Architecture"
+    ],
+    "mastery": {
+      "5": "Gain +5 to the total of any Engineering Skill Roll made as part of a Cooperative or Cumulative Skill Roll."
+    }
+  },
+  {
+    "id": "etiquette",
+    "name": "Etiquette",
+    "trait": "awareness",
+    "type": "high",
+    "emphases": [
+      "Bureaucracy",
+      "Conversation",
+      "Courtesy"
+    ],
+    "mastery": {
+      "3": "Gain an additional +3 Insight above the total normally indicated by Rings and Skill Ranks.",
+      "5": "Gain a bonus of +1k0 to all Contested Rolls made using Etiquette.",
+      "7": "Gain an additional +7 Insight above the total (in addition to Rank 3)."
+    }
+  },
+  {
+    "id": "forgery",
+    "name": "Forgery",
+    "trait": "agility",
+    "type": "low",
+    "emphases": [
+      "Documents",
+      "Currency",
+      "Artwork"
+    ],
+    "mastery": {
+      "3": "Gain +1k0 to your Forgery Skill Roll result when establishing the TN of an Investigation / Perception roll to detect it.",
+      "5": "Gain +1k0 on any roll to detect a forgery made by someone else.",
+      "7": "Gain +0k1 (+1k1 total) to your Forgery Skill Roll result for establishing the detection TN."
+    }
+  },
+  {
+    "id": "games_fortunes_winds",
+    "name": "Games (Fortunes & Winds)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "games_go",
+    "name": "Games (Go)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "games_kemari",
+    "name": "Games (Kemari)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "games_letters",
+    "name": "Games (Letters)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "games_sadane",
+    "name": "Games (Sadane)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "games_shogi",
+    "name": "Games (Shogi)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "heavy_weapons",
+    "name": "Heavy Weapons",
+    "trait": "agility",
+    "type": "bugei",
+    "mastery": {
+      "3": "Opponents with a Reduction Rating have their rating reduced by 2 when attacked with a heavy weapon.",
+      "5": "Use of a heavy weapon confers one Free Raise toward the Knockdown Maneuver.",
+      "7": "Damage dice explode on a result of 9 and 10 when using heavy weapons."
+    }
+  },
+  {
+    "id": "horsemanship",
+    "name": "Horsemanship",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Horse Archery",
+      "Riding"
+    ],
+    "mastery": {
+      "3": "You may utilize the Full Attack Stance when on horseback.",
+      "5": "Mounting a horse is a Simple Action rather than a Complex Action, and dismounting is a Free Action rather than a Simple Action.",
+      "7": "Mounting a horse is a Free Action rather than a Simple Action."
+    }
+  },
+  {
+    "id": "hunting",
+    "name": "Hunting",
+    "trait": "perception",
+    "type": "bugei",
+    "emphases": [
+      "Hunting",
+      "Tracking",
+      "Wrangling"
+    ]
+  },
+  {
+    "id": "iaijutsu",
+    "name": "Iaijutsu",
+    "trait": "reflexes",
+    "type": "bugei",
+    "emphases": [
+      "Focus",
+      "Meek",
+      "Old",
+      "Slow"
+    ],
+    "mastery": {
+      "3": "Readying a katana is a Free Action rather than a Simple Action.",
+      "5": "During an Iaijutsu Duel, gain one Free Raise on your Iaijutsu (Focus) / Void roll during the Focus Stage.",
+      "7": "During the Assessment portion of an Iaijutsu Duel, gain +2k2 to Focus Rolls if your Assessment roll exceeds your opponent's by 10 or more (instead of +1k1)."
+    }
+  },
+  {
+    "id": "intimidation",
+    "name": "Intimidation",
+    "trait": "awareness",
+    "type": "low",
+    "emphases": [
+      "Control",
+      "Interrogation",
+      "Menace"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +1k0 to Intimidation rolls."
+    }
+  },
+  {
+    "id": "investigation",
+    "name": "Investigation",
+    "trait": "perception",
+    "type": "high",
+    "emphases": [
+      "Interrogation",
+      "Notice",
+      "Search"
+    ],
+    "mastery": {
+      "3": "A second attempt using the Search Emphasis may be made without an increase in TN.",
+      "5": "Gain a bonus of +5 to the total of any Contested Roll using Investigation.",
+      "7": "A third attempt using the Search Emphasis may be made even if the second fails."
+    }
+  },
+  {
+    "id": "jiujutsu",
+    "name": "Jiujutsu",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Wrestling",
+      "Judo"
+    ],
+    "mastery": {
+      "3": "The damage of all unarmed attacks is increased by +1k0.",
+      "5": "Use of Jiujutsu confers a Free Raise toward initiating a Grapple.",
+      "7": "The damage of all unarmed attacks is increased by +0k1 (+1k1 total)."
+    }
+  },
+  {
+    "id": "kenjutsu",
+    "name": "Kenjutsu",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Katana",
+      "Bokken",
+      "Tsurugi"
+    ],
+    "mastery": {
+      "3": "The total of all damage rolls made with a sword is increased by +1k0.",
+      "5": "You gain a bonus of +1k0 on attack rolls with a katana or a daisho."
+    }
+  },
+  {
+    "id": "knives",
+    "name": "Knives",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Dagger",
+      "Kama",
+      "Knife"
+    ],
+    "mastery": {
+      "5": "You may attack with a knife in each hand without a penalty."
+    }
+  },
+  {
+    "id": "kyujutsu",
+    "name": "Kyujutsu",
+    "trait": "reflexes",
+    "type": "bugei",
+    "emphases": [
+      "Yumi",
+      "Daikyu",
+      "Han-Kyu"
+    ],
+    "mastery": {
+      "3": "Stringing a bow for use is a Simple Action rather than a Complex Action.",
+      "5": "The maximum range of any bow is increased by 50%.",
+      "7": "When using any bow, the Strength of the bow is increased by 1."
+    }
+  },
+  {
+    "id": "locksmith",
+    "name": "Locksmith",
+    "trait": "intelligence",
+    "type": "merchant"
+  },
+  {
+    "id": "lore_anatomy",
+    "name": "Lore (Anatomy)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_architecture",
+    "name": "Lore (Architecture)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_bushido",
+    "name": "Lore (Bushido)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_crab",
+    "name": "Lore (Crab)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_crane",
+    "name": "Lore (Crane)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_dragon",
+    "name": "Lore (Dragon)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_elements",
+    "name": "Lore (Elements)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_gaijin_culture",
+    "name": "Lore (Gaijin Culture)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_ghosts",
+    "name": "Lore (Ghosts)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_gozoku",
+    "name": "Lore (Gozoku)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_heraldry",
+    "name": "Lore (Heraldry)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_history",
+    "name": "Lore (History)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_kolat",
+    "name": "Lore (Kolat)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_law",
+    "name": "Lore (Law)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_lion",
+    "name": "Lore (Lion)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_lying_darkness",
+    "name": "Lore (Lying Darkness)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_maho",
+    "name": "Lore (Maho)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_mantis",
+    "name": "Lore (Mantis)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_nature",
+    "name": "Lore (Nature)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_nonhuman_culture",
+    "name": "Lore (Nonhuman Culture)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_omens",
+    "name": "Lore (Omens)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_phoenix",
+    "name": "Lore (Phoenix)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_scorpion",
+    "name": "Lore (Scorpion)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_shadowlands",
+    "name": "Lore (Shadowlands)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_shourido",
+    "name": "Lore (Shourido)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_shugenja",
+    "name": "Lore (Shugenja)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_spirit_realms",
+    "name": "Lore (Spirit Realms)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_the_sea",
+    "name": "Lore (The Sea)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_theology",
+    "name": "Lore (Theology)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_underworld",
+    "name": "Lore (Underworld)",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "lore_unicorn",
+    "name": "Lore (Unicorn)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "lore_war",
+    "name": "Lore (War)",
+    "trait": "intelligence",
+    "type": "high"
+  },
+  {
+    "id": "medicine",
+    "name": "Medicine",
+    "trait": "intelligence",
+    "type": "high",
+    "emphases": [
+      "Antidotes",
+      "Disease",
+      "Herbalism",
+      "Non-Humans",
+      "Wound Treatment"
+    ],
+    "mastery": {
+      "5": "Wounds healed on a successful Medicine roll is increased by +1k0."
+    }
+  },
+  {
+    "id": "meditation",
+    "name": "Meditation",
+    "trait": "void",
+    "type": "high",
+    "emphases": [
+      "Fasting",
+      "Void Recovery"
+    ],
+    "mastery": {
+      "3": "A successful Meditation roll restores up to 2 Void Points.",
+      "5": "TN for all Meditation (Fasting) rolls is reduced by 5.",
+      "7": "A successful Meditation roll restores up to 3 Void Points."
+    }
+  },
+  {
+    "id": "ninjutsu",
+    "name": "Ninjutsu",
+    "trait": "agility",
+    "type": "low",
+    "mastery": {
+      "3": "The damage of all ninjutsu weapons is increased by +1k0.",
+      "5": "Dice on damage rolls made for ninjutsu weapons explode normally.",
+      "7": "The damage of all ninjutsu weapons is increased by +0k1 (+1k1 total)."
+    }
+  },
+  {
+    "id": "perform_biwa",
+    "name": "Perform (Biwa)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_dance",
+    "name": "Perform (Dance)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_drums",
+    "name": "Perform (Drums)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_flute",
+    "name": "Perform (Flute)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_oratory",
+    "name": "Perform (Oratory)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "perform_poetry",
+    "name": "Perform (Poetry)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "perform_puppeteer",
+    "name": "Perform (Puppeteer)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_samisen",
+    "name": "Perform (Samisen)",
+    "trait": "agility",
+    "type": "high"
+  },
+  {
+    "id": "perform_song",
+    "name": "Perform (Song)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "perform_storytelling",
+    "name": "Perform (Storytelling)",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "polearms",
+    "name": "Polearms",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Naginata",
+      "Bisento",
+      "Nata"
+    ],
+    "mastery": {
+      "3": "During the first round of a skirmish, gain +5 to your Initiative Score while wielding a polearm (first round only).",
+      "5": "Damage rolls made with polearms against mounted or significantly larger opponents are increased by +1k0.",
+      "7": "Polearms may be readied as a Free Action."
+    }
+  },
+  {
+    "id": "sailing",
+    "name": "Sailing",
+    "trait": "agility",
+    "type": "merchant",
+    "emphases": [
+      "Navigation",
+      "Weather",
+      "Boating"
+    ],
+    "mastery": {
+      "5": "Gain +5 to the total of any Sailing Skill Roll made as part of a Cooperative or Cumulative Skill Roll."
+    }
+  },
+  {
+    "id": "sincerity",
+    "name": "Sincerity",
+    "trait": "awareness",
+    "type": "high",
+    "emphases": [
+      "Honesty",
+      "Deceit"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +5 to the total of all Contested Rolls using Sincerity."
+    }
+  },
+  {
+    "id": "sleight_of_hand",
+    "name": "Sleight of Hand",
+    "trait": "agility",
+    "type": "low",
+    "emphases": [
+      "Picking Pockets",
+      "Stage Magic",
+      "Switch"
+    ],
+    "mastery": {
+      "5": "Gain a Free Raise on Sleight of Hand rolls."
+    }
+  },
+  {
+    "id": "spears",
+    "name": "Spears",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Yari",
+      "Naginata",
+      "Tetsubo"
+    ],
+    "mastery": {
+      "3": "During the first round of a skirmish, ignore 3 points of Reduction when making melee attacks with a spear.",
+      "5": "Ranged attacks made using a spear increase their maximum possible range by 5 feet.",
+      "7": "Spears may be readied as a Free Action."
+    }
+  },
+  {
+    "id": "spellcraft",
+    "name": "Spellcraft",
+    "trait": "intelligence",
+    "type": "high",
+    "emphases": [
+      "Importune",
+      "Spell Research"
+    ],
+    "mastery": {
+      "5": "Gain a +1k0 on Spell Casting Rolls."
+    }
+  },
+  {
+    "id": "staves",
+    "name": "Staves",
+    "trait": "agility",
+    "type": "bugei",
+    "emphases": [
+      "Bo",
+      "Jo",
+      "Hanbo"
+    ],
+    "mastery": {
+      "3": "Opponents' armor bonuses are no longer doubled against staff attacks.",
+      "5": "Use of a staff confers one Free Raise toward the Knockdown Maneuver.",
+      "7": "Large staves may be readied as a Free Action instead of a Simple Action; small staves gain +1k0 to damage rolls."
+    }
+  },
+  {
+    "id": "stealth",
+    "name": "Stealth",
+    "trait": "agility",
+    "type": "low",
+    "emphases": [
+      "Shadowing",
+      "Silence",
+      "Camouflage"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +1k0 to Stealth rolls."
+    }
+  },
+  {
+    "id": "storytelling",
+    "name": "Storytelling",
+    "trait": "awareness",
+    "type": "high"
+  },
+  {
+    "id": "swordmanship",
+    "name": "Swordmanship",
+    "trait": "agility",
+    "type": "bugei"
+  },
+  {
+    "id": "swordsmanship_ring_sword",
+    "name": "Swordsmanship (Ring-Sword)",
+    "trait": "agility",
+    "type": "bugei"
+  },
+  {
+    "id": "tahaddi",
+    "name": "Tahaddi",
+    "trait": "reflexes",
+    "type": "bugei"
+  },
+  {
+    "id": "tea_ceremony",
+    "name": "Tea Ceremony",
+    "trait": "void",
+    "type": "high",
+    "mastery": {
+      "5": "All participants regain 2 Void Points rather than 1."
+    }
+  },
+  {
+    "id": "temptation",
+    "name": "Temptation",
+    "trait": "awareness",
+    "type": "low",
+    "emphases": [
+      "Seduction",
+      "Bribery",
+      "Persuasion"
+    ],
+    "mastery": {
+      "5": "Gain a bonus of +1k0 to Temptation rolls."
+    }
+  },
+  {
+    "id": "traps",
+    "name": "Traps",
+    "trait": "intelligence",
+    "type": "low"
+  },
+  {
+    "id": "war_fan",
+    "name": "War Fan",
+    "trait": "agility",
+    "type": "bugei",
+    "mastery": {
+      "3": "Off-handed penalties do not apply when using a war fan.",
+      "5": "When using a war fan, your Armor TN is increased by +1.",
+      "7": "When using a war fan, your Armor TN is increased by +3."
+    }
+  }
+]

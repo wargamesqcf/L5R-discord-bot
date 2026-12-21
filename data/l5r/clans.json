@@ -1,0 +1,150 @@
+[
+  {
+    "id": "badger",
+    "name": "Badger",
+    "description": "The founder of the Badger Clan was a powerful Crab warrior who proved his worth in a contest of strength in front of the Emperor. The descendants of the first Badger live on the northern border of Rokugan, and are tasked with guarding the Empire from foreign invasion. The Badger take after their Great Clan cousins, embracing strength at the expense of refinement, and do not accept defeat even in the face of insurmountable odds."
+  },
+  {
+    "id": "bat",
+    "name": "Bat",
+    "description": "The founder of the Bat Clan, Komori, had the blood of bat spirits from Chikushudo flowing within his veins. The Bat Clan is a very young clan, founded during the brief reign of Emperor Toturi III, and has not yet settled into its identity. Bat shugenja are hard at work refining their summoning abilities to provide a new resource to the Empire."
+  },
+  {
+    "id": "boar",
+    "name": "Boar",
+    "description": "The Boar Clan was given dominion over the Twilight Mountains on the northern border of the Crab Clan's lands. The Twilight Mountains were rich with both iron and jade and the small Minor Clan's importance grew as its samurai mined the precious materials. The Twilight Mountains proved to be a dangerous home, however, as earthquakes, maddened spirits, insane maho-tsukai, and the malevolent spirit Shakoki Dogu assaulted the Boar Clan at every step."
+  },
+  {
+    "id": "crab",
+    "name": "Crab",
+    "description": "The stalwart Crab are the defenders of Rokugan, responsible for ensuring the Empire's southern border is secure against the demons of the Shadowlands. Centuries of constant warfare against inhuman foes have hardened the Crab into tremendously powerful and brutally practical warriors, but they have little sense of civility or manners. As a result they are often considered crude and barbaric by the other clans."
+  },
+  {
+    "id": "crane",
+    "name": "Crane",
+    "description": "Known for centuries as the Left Hand of the Emperor, the Crane Clan is responsible for maintaining the balance and integrity of the Empire's courts and of Rokugani society in general. As such, the Crane excel at diplomacy and politics, and are widely regarded as the unquestioned masters of the courts, with all the resentment from others that title entails."
+  },
+  {
+    "id": "dragon",
+    "name": "Dragon",
+    "description": "Enigmatic and mysterious, the samurai of the Dragon Clan have walked their own path since the Empire was first created. More individualistic and less concerned with material wealth than other clans, the Dragon have much in common with the monks of the Brotherhood of Shinsei, despite the considerable variety among their individual families."
+  },
+  {
+    "id": "dragonfly",
+    "name": "Dragonfly",
+    "description": "The founders of the Dragonfly incurred the wrath of the Lion Clan upon inception, and the Minor Clan has suffered greatly for that legacy. Their importance belies their size; everyone who wishes to travel to the Dragon lands must first stop at the home of the Dragonfly to seek permission. Their strong ties with the Dragon Clan and their history of tragedy have forged a serene and resilient people, ready to face the dangers of the future."
+  },
+  {
+    "id": "falcon",
+    "name": "Falcon"
+  },
+  {
+    "id": "fox",
+    "name": "Fox"
+  },
+  {
+    "id": "gaijin",
+    "name": "Gaijin"
+  },
+  {
+    "id": "hare",
+    "name": "Hare",
+    "description": "The Bloodspeaker Iuchiban was a maho-tsukai of epic power, a terrifying madman who repeatedly threatened the safety of the Empire. The ronin Reichin heroically risked his life to combat Iuchiban's rise and was rewarded for his services with permission to found the Hare Clan. His descendants have continued down the same path, fighting Bloodspeakers at every turn, and later also confronting the insidious secret conspiracy called the Kolat. The clan has tiptoed the edge of extinction several times and only survived through sheer dedication to its cause."
+  },
+  {
+    "id": "imperial",
+    "name": "Imperial",
+    "description": "The Imperial Families have sworn fealty directly to the Imperial line, and every action they take is to guarantee a functioning Empire. The Miya travel across the land as the voice of the Emperor, ensuring his decrees are heard by every person in the land. The Seppun are the shields of the Empire, serving as bodyguards and as warriors in the Imperial Legions. The Otomo are the political masterminds of the courts, fiendishly manipulating the Great Clans to serve the higher good. With access to the best teachers, unlimited funding, and higher status, the Imperial Families are truly the elite nobles of Rokugan."
+  },
+  {
+    "id": "lion",
+    "name": "Lion",
+    "description": "The Lion Clan is the Right Hand of the Emperor, the defender of his lands and his person, although many times the Seppun family and the Imperial Legions are allowed to stand as poor substitutes (or so the Lion believe). The Lion are militant to a fault and possess the greatest army in the known world. They are feared for their prowess and respect for their unflinchingly honorable natures."
+  },
+  {
+    "id": "mantis",
+    "name": "Mantis",
+    "description": "The Mantis Clan is adaptable and unpredictable, and many find the Mantis to be much like the seas on which they travel from their island holdings to the mainland Empire. The Mantis were not born a Great Clan, but seized the position during one of the greatest conflicts in history, the Clan War. Comprised of families formed from different Minor Clans, the Mantis are perhaps the most diverse and individualistic of the Great Clans."
+  },
+  {
+    "id": "monkey",
+    "name": "Monkey",
+    "description": "Toku was a cheerful man who was determined to save the Empire in a time of great crisis. He marched in Toturi's Army with samurai who had been discarded by the Great Clans, and loyally served the Toturi Dynasty for decades, fighting always to restore peace and protect Rokugan from evil. His Minor Clan continues to uphold his vision, working as magistrates in search of a peaceful Rokugan."
+  },
+  {
+    "id": "monks",
+    "name": "Monks"
+  },
+  {
+    "id": "oriole",
+    "name": "Oriole",
+    "description": "Emperors often create Minor Clans when they are overwhelmed by a feat of prowess from a single warrior. The Oriole Clan was created because of the Tsi ronin family's constant adherence to their work without recognition. The Tsi family daimyo was finally granted permission to form the Minor Clan when he created the Sword of the Righteous Emperor for the Toturi Dynasty, a blade of unrivaled craftsmanship."
+  },
+  {
+    "id": "ox",
+    "name": "Ox",
+    "description": "The samurai Morito was cast out of the Unicorn Clan for injuring one of the precious Utaku Steeds. He gathered followers around him and trained them with the same skills he learned from decades of fending for himself on the road. This ragtag band of warriors proved their worth during the War of Spirits and was granted permission to form the Ox Minor Clan as a reward for their services. The insidious Kolat dug its manipulative roots in the Ox from the clan's inception and often used Ox warriors as defenses for the conspiracy's Hidden Temple."
+  },
+  {
+    "id": "peasant",
+    "name": "Peasant"
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "description": "With regard to the subject of shugenja, the consensus of an entire Empire is that the Phoenix possess both the largest number of shugenja and most powerful of them. The descendants of the Tribe of Isawa and those who have sworn allegiance to them command mystical power unlike anything seen in the other Clans, and the followers of the Kami Shiba have sworn to protect them for all time, no matter the cost."
+  },
+  {
+    "id": "ronin",
+    "name": "Ronin"
+  },
+  {
+    "id": "scorpion",
+    "name": "Scorpion",
+    "description": "When the Empire was first formed, the Scorpion were tasked with two sacred duties: one was to safeguard the Black Scrolls in which was bound the power of the fallen dark god Fu Leng, and the second was to serve as a villain against which the Great Clans could unite so they would never unite against the Emperor. It is the latter duty at which the Scorpion have excelled, and in which they revel."
+  },
+  {
+    "id": "snake",
+    "name": "Snake"
+  },
+  {
+    "id": "sparrow",
+    "name": "Sparrow",
+    "description": "The Sparrow Clan was founded in poverty and continues to make an existence for itself in the barren lands between the Crane and Crab territories. Their founder was a Crane who had a life of luxury before his exile into the Sparrow lands. The hardship forged him into a better man, a lesson taught to every Suzume since. The Sparrow Clan has remained tiny over the years and has made little impact on those outside its borders. Still, they do their best to uphold their principles of compassion and virtue, joining the Three Man Alliance during the Clan War to help protect their people from the ravages of war."
+  },
+  {
+    "id": "spider",
+    "name": "Spider"
+  },
+  {
+    "id": "tiger",
+    "name": "Tiger",
+    "description": "The Tiger are descended from the Yotsu, a ronin family created during the eleventh century. In the Heroes of Rokugan timeline they are proclaimed the Tiger Clan and given permanent responsibility for protecting the city of Otosan Uchi and ensuring the power of Jigoku can never again be unleashed within its boundaries."
+  },
+  {
+    "id": "tortoise",
+    "name": "Tortoise",
+    "description": "Founded after the Empire's first violent encounter with gaijin, the Tortoise Clan is nearly an Imperial family, yet remains distinctly separate from the rest of the families. The Kasuga family has performed crucial feats for the Emperor and is ready to commit all manner of devious acts to maintain the Emperor's power. In many ways, the samurai of the Tortoise Clan serve as the true underhand of the Emperor, with a strong tie to the criminal organizations of the land."
+  },
+  {
+    "id": "unicorn",
+    "name": "Unicorn",
+    "description": "The Unicorn, once known as the Ki-Rin Clan, were absent from the Empire for nearly eight centuries as they wandered the world, exploring and ensuring that there were no external threats to the Emperor that might remain unknown. Since their return, they have been regarded by many as barbarians and outsiders, due mostly to their embrace of customs that are in stark contrast to the norm for Rokugan. Still, the Unicorn are universally respected because of their cavalry. They use gaijin steeds and their horse-mounted troops are without compare in the Empire."
+  },
+  {
+    "id": "various",
+    "name": "Various"
+  },
+  {
+    "id": "naga",
+    "name": "Naga"
+  },
+  {
+    "id": "nezumi",
+    "name": "Nezumi"
+  },
+  {
+    "id": "tsuno",
+    "name": "Tsuno"
+  }
+]

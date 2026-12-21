@@ -1,0 +1,2000 @@
+[
+  {
+    "id": "maho_armour_of_obsidian",
+    "name": "[MAHO] Armour Of Obsidian",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_bleeding",
+    "name": "[MAHO] Bleeding",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_blood_and_darkness",
+    "name": "[MAHO] Blood And Darkness",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_blood_armor",
+    "name": "[MAHO] Blood Armor",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "maho_blood_rite",
+    "name": "[MAHO] Blood Rite",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_burning_blood",
+    "name": "[MAHO] Burning Blood",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_caress_of_fu_leng",
+    "name": "[MAHO] Caress Of Fu Leng",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_chains_of_jigoku",
+    "name": "[MAHO] Chains Of Jigoku",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_curse_of_the_clan",
+    "name": "[MAHO] Curse Of The Clan",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_curse_of_the_kansen",
+    "name": "[MAHO] Curse Of The Kansen",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_curse_of_the_unblinking_eye",
+    "name": "[MAHO] Curse Of The Unblinking Eye",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_curse_of_weakness",
+    "name": "[MAHO] Curse Of Weakness",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_dancing_with_demons",
+    "name": "[MAHO] Dancing With Demons",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_dark_wings",
+    "name": "[MAHO] Dark Wings",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_death_beyond_life",
+    "name": "[MAHO] Death Beyond Life",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_disrupt_the_limb",
+    "name": "[MAHO] Disrupt The Limb",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_drain_the_soul",
+    "name": "[MAHO] Drain The Soul",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_essence_of_undeath",
+    "name": "[MAHO] Essence Of Undeath",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_eternal_unrest",
+    "name": "[MAHO] Eternal Unrest",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_fierce_blood_of_the_earth",
+    "name": "[MAHO] Fierce Blood Of The Earth",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "maho_gift_of_the_maker",
+    "name": "[MAHO] Gift Of The Maker",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_hates_heart",
+    "name": "[MAHO] Hate's Heart",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_heart_of_the_damned",
+    "name": "[MAHO] Heart Of The Damned",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_inspire_fear",
+    "name": "[MAHO] Inspire Fear",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_legacy_of_the_dark_one",
+    "name": "[MAHO] Legacy Of The Dark One",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_mists_of_fear",
+    "name": "[MAHO] Mists Of Fear",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_no_pure_breaths",
+    "name": "[MAHO] No Pure Breaths",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_pain",
+    "name": "[MAHO] Pain",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_possession",
+    "name": "[MAHO] Possession",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "maho_puppet_master",
+    "name": "[MAHO] Puppet Master",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_purge_the_weak",
+    "name": "[MAHO] Purge The Weak",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_sinful_dreams",
+    "name": "[MAHO] Sinful Dreams",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_spreading_the_darkness",
+    "name": "[MAHO] Spreading The Darkness",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "maho_stealing_the_soul",
+    "name": "[MAHO] Stealing The Soul",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_strength_of_darkness",
+    "name": "[MAHO] Strength Of Darkness",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "maho_suck_the_marrow",
+    "name": "[MAHO] Suck The Marrow",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_summon_oni",
+    "name": "[MAHO] Summon Oni",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_summon_undead_champion",
+    "name": "[MAHO] Summon Undead Champion",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_symbol_of_blood",
+    "name": "[MAHO] Symbol Of Blood",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_symbol_of_the_bloodspeaker",
+    "name": "[MAHO] Symbol Of The Bloodspeaker",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "maho_take_the_body",
+    "name": "[MAHO] Take The Body",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "maho_tomb_of_earth",
+    "name": "[MAHO] Tomb Of Earth",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_touch_of_death",
+    "name": "[MAHO] Touch Of Death",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "maho_truth_is_a_scourge",
+    "name": "[MAHO] Truth Is A Scourge",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "maho_ward_of_divine_peace",
+    "name": "[MAHO] Ward of Divine Peace",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "maho_written_in_blood",
+    "name": "[MAHO] Written In Blood",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "agashas_shield",
+    "name": "Agasha's Shield (Tamori's Curse)",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "air_and_earth",
+    "name": "Air and Earth",
+    "element": "multi",
+    "mastery": "3"
+  },
+  {
+    "id": "air_kamis_blessing",
+    "name": "Air Kami's Blessing",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "altering_the_course",
+    "name": "Altering The Course",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "armor_of_earth",
+    "name": "Armor Of Earth",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "armor_of_the_emperor",
+    "name": "Armor Of The Emperor",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "arrows_flight",
+    "name": "Arrow's Flight",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "balance_of_elements",
+    "name": "Balance Of Elements",
+    "element": "void",
+    "mastery": "4"
+  },
+  {
+    "id": "banish_the_Void",
+    "name": "Banish the Void",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "be_the_mountain",
+    "name": "Be The Mountain",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "beam_of_the_inferno",
+    "name": "Beam Of The Inferno",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "bentens_touch",
+    "name": "Benten's Touch",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "biting_steel",
+    "name": "Biting Steel",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "blessed_wind",
+    "name": "Blessed Wind",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "blessing_of_the_sun",
+    "name": "Blessing of the Sun",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "bo_of_water",
+    "name": "Bo Of Water",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "bonds_of_ningendo",
+    "name": "Bonds Of Ningen-do",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "boundless_sight",
+    "name": "Boundless Sight",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "breath_of_mist",
+    "name": "Breath of Mist",
+    "element": "water",
+    "mastery": "6"
+  },
+  {
+    "id": "breath_of_the_fire_dragon",
+    "name": "Breath Of The Fire Dragon",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "burning_kiss_of_steel",
+    "name": "Burning Kiss Of Steel",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "by_the_light_of_the_moon",
+    "name": "By the Light of the Moon",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "call_the_spirit",
+    "name": "Call The Spirit",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "call_upon_the_wind",
+    "name": "Call Upon the Wind",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "castle_of_air",
+    "name": "Castle of Air",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "castle_of_fire",
+    "name": "Castle of Fire",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "chi_reversal",
+    "name": "Chi Reversal",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "clarity_of_purpose",
+    "name": "Clarity Of Purpose",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "cleansing_the_body",
+    "name": "Cleansing the Body",
+    "element": "multi",
+    "mastery": "2"
+  },
+  {
+    "id": "cloak_of_night",
+    "name": "Cloak of Night",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "cloak_of_the_miya",
+    "name": "Cloak Of The Miya",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "cloud_the_mind",
+    "name": "Cloud The Mind",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "commune",
+    "name": "Commune",
+    "element": "all",
+    "mastery": "1"
+  },
+  {
+    "id": "commune_with_the_void",
+    "name": "Commune with the Void",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "consumed_by_five_fires",
+    "name": "Consumed by Five Fires",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "courage_of_the_seven_thunders",
+    "name": "Courage Of The Seven Thunders",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "curse_of_the_burning_hand",
+    "name": "Curse of the Burning Hand",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "death_of_flame",
+    "name": "Death Of Flame",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "defender_from_beyond",
+    "name": "Defender from Beyond",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "defense_of_the_firestorm",
+    "name": "Defense Of The Firestorm",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "destructive_wave",
+    "name": "Destructive Wave",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "disrupt_the_aura",
+    "name": "Disrupt The Aura",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "divide_the_soul",
+    "name": "Divide The Soul",
+    "element": "void",
+    "mastery": "5"
+  },
+  {
+    "id": "dominion_of_suitengu",
+    "name": "Dominion Of Suitengu",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "draw_back_the_shadow",
+    "name": "Draw Back The Shadow",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "draw_closed_the_veil",
+    "name": "Draw Closed The Veil",
+    "element": "void",
+    "mastery": "4"
+  },
+  {
+    "id": "drawing_on_the_mountain",
+    "name": "Drawing on the Mountain",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "drawing_the_void",
+    "name": "Drawing The Void",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "drink_of_your_essence",
+    "name": "Drink Of Your Essence",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "drown_the_spirit",
+    "name": "Drown the Spirit",
+    "element": "multi",
+    "mastery": "4"
+  },
+  {
+    "id": "earth_and_fire",
+    "name": "Earth and Fire",
+    "element": "multi",
+    "mastery": "4"
+  },
+  {
+    "id": "earth_becomes_sky",
+    "name": "Earth Becomes Sky",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "earth_dragons_ward",
+    "name": "Earth Dragon's Ward",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "earth_kamis_blessing",
+    "name": "Earth Kami's Blessing",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "earths_protection",
+    "name": "Earth's Protection",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "earths_stagnation",
+    "name": "Earth's Stagnation",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "earths_touch",
+    "name": "Earth's Touch",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "earthquake",
+    "name": "Earthquake",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "ebb_and_flow_of_battle",
+    "name": "Ebb and Flow of Battle",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "ebbing_strength",
+    "name": "Ebbing Strength",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "echoes_in_the_void",
+    "name": "Echoes In The Void",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "echoes_on_the_breeze",
+    "name": "Echoes On The Breeze",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "elemental_cipher",
+    "name": "Elemental Cipher",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "elemental_ward",
+    "name": "Elemental Ward",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "embrace_of_kenrojijin",
+    "name": "Embrace Of Kenro-ji-jin",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "endless_deluge",
+    "name": "Endless Deluge",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "enticing_dance_of_the_flame",
+    "name": "Enticing Dance Of The Flame",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "envious_flames",
+    "name": "Envious Flames",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "essence_of_air",
+    "name": "Essence Of Air",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "essence_of_earth",
+    "name": "Essence Of Earth",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "essence_of_fire",
+    "name": "Essence of Fire",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "essence_of_jade",
+    "name": "Essence Of Jade",
+    "element": "earth",
+    "mastery": "6"
+  },
+  {
+    "id": "essence_of_void",
+    "name": "Essence of Void",
+    "element": "void",
+    "mastery": "4"
+  },
+  {
+    "id": "everchanging_waves",
+    "name": "Ever-changing Waves",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "everburning_rage",
+    "name": "Everburning Rage",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "extinguish",
+    "name": "Extinguish",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "eyes_of_the_phoenix",
+    "name": "Eyes of the Phoenix",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "facing_your_devils",
+    "name": "Facing Your Devils",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "false_realm",
+    "name": "False Realm",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "false_whispers",
+    "name": "False Whispers",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "fiery_wrath",
+    "name": "Fiery Wrath",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "fill_with_emptiness",
+    "name": "Fill With Emptiness",
+    "element": "void",
+    "mastery": "4"
+  },
+  {
+    "id": "fire_and_air",
+    "name": "Fire and Air",
+    "element": "multi",
+    "mastery": "3"
+  },
+  {
+    "id": "fire_and_water",
+    "name": "Fire and Water",
+    "element": "multi",
+    "mastery": "2"
+  },
+  {
+    "id": "fire_kamis_blessing",
+    "name": "Fire Kami's Blessing",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "fires_of_purity",
+    "name": "Fires Of Purity",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "flight_of_doves",
+    "name": "Flight of Doves",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "flow_through_the_void",
+    "name": "Flow Through The Void",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "follow_the_flame",
+    "name": "Follow The Flame",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "force_of_will",
+    "name": "Force Of Will",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "freedom_of_the_air",
+    "name": "Freedom of the Air",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "funeral_rites",
+    "name": "Funeral Rites",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "fury_of_osanowo",
+    "name": "Fury Of Osano-wo",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "garbled_tongue",
+    "name": "Garbled Tongue",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "gathering_swirl",
+    "name": "Gathering Swirl",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "gift_of_amaterasu",
+    "name": "Gift of Amaterasu",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "gift_of_wind",
+    "name": "Gift Of Wind",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "globe_of_the_everlasting_sun",
+    "name": "Globe Of The Everlasting Sun",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "grasp_of_earth",
+    "name": "Grasp Of Earth",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "grounding_energy",
+    "name": "Grounding Energy",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "groves_of_stone",
+    "name": "Groves of Stone",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "hands_of_clay",
+    "name": "Hands Of Clay",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "hands_of_the_tides",
+    "name": "Hands Of The Tides",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "haze_of_battle",
+    "name": "Haze Of Battle",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "heart_of_the_water_dragon",
+    "name": "Heart Of The Water Dragon",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "heavens_tears",
+    "name": "Heaven's Tears",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "hidden_visage",
+    "name": "Hidden Visage",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "howl_iof_isora",
+    "name": "Howl of Isora",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "hungry_blade",
+    "name": "Hungry Blade",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "hurried_steps",
+    "name": "Hurried Steps",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "inaris_blessing",
+    "name": "Inari's Blessing",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "jade_strike",
+    "name": "Jade Strike",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "jurojins_balm",
+    "name": "Jurojin's Balm",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "jurojins_curse",
+    "name": "Jurojin's Curse",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "katana_of_fire",
+    "name": "Katana Of Fire",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "kharmic_intent",
+    "name": "Kharmic Intent",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "know_the_mind",
+    "name": "Know The Mind",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "legacy_of_kazenokami",
+    "name": "Legacy of Kaze-no-Kami",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "legion_of_the_moon",
+    "name": "Legion Of The Moon",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "light_of_the_sun",
+    "name": "Light Of The Sun",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "look_into_the_soul",
+    "name": "Look into the Soul",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "major_binding",
+    "name": "Major Binding",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "mask_of_wind",
+    "name": "Mask Of Wind",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "master_of_the_rolling_river",
+    "name": "Master of the Rolling River",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "maw_of_the_earth",
+    "name": "Maw of the Earth",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "mental_quickness",
+    "name": "Mental Quickness",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "minor_binding",
+    "name": "Minor Binding",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "mist_of_illusion",
+    "name": "Mist of Illusion",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "moment_of_clarity",
+    "name": "Moment Of Clarity",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "murmur_of_earth",
+    "name": "Murmur of Earth",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "natures_touch",
+    "name": "Nature's Touch",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "near_to_ice",
+    "name": "Near To Ice",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "netsuke_of_wind",
+    "name": "Netsuke Of Wind",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "never_alone",
+    "name": "Never Alone",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "oath_of_the_heavens",
+    "name": "Oath of the Heavens",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "open_the_waves",
+    "name": "Open the Waves",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "opening_the_veil",
+    "name": "Opening the Veil",
+    "element": "water",
+    "mastery": "6"
+  },
+  {
+    "id": "osanowos_blessing",
+    "name": "Osano-Wo's Blessing",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "path_to_inner_peace",
+    "name": "Path To Inner Peace",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "peace_of_the_kami",
+    "name": "Peace Of The Kami",
+    "element": "water",
+    "mastery": "6"
+  },
+  {
+    "id": "piercing_the_heavens",
+    "name": "Piercing the Heavens",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "power_of_the_earth_dragon",
+    "name": "Power Of The Earth Dragon",
+    "element": "earth",
+    "mastery": "6"
+  },
+  {
+    "id": "power_of_the_ocean",
+    "name": "Power Of The Ocean",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "prison_of_earth",
+    "name": "Prison Of Earth",
+    "element": "earth",
+    "mastery": "6"
+  },
+  {
+    "id": "purge_the_taint",
+    "name": "Purge The Taint",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "purification_of_the_kami",
+    "name": "Purification of the Kami",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "purity_of_shinsei",
+    "name": "Purity of Shinsei ",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "quiescence_of_air",
+    "name": "Quiescence of Air",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "ravenous_swarms",
+    "name": "Ravenous Swarms",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "reach_through_the_void",
+    "name": "Reach Through The Void",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "read_the_essence",
+    "name": "Read The Essence",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "reflections_of_pan_ku",
+    "name": "Reflections Of Pan Ku",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "reflective_pool",
+    "name": "Reflective Pool",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "reforge",
+    "name": "Reforge",
+    "element": "void",
+    "mastery": "5"
+  },
+  {
+    "id": "regrow_the_wound",
+    "name": "Regrow The Wound",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "rejuvenating_vapors",
+    "name": "Rejuvenating Vapors",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "relentless_heat",
+    "name": "Relentless Heat",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "request_to_hatonokami",
+    "name": "Request to Hato-no-Kami",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "reversal_of_fortunes",
+    "name": "Reversal Of Fortunes",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "ring_of_the_void",
+    "name": "Ring Of The Void",
+    "element": "void",
+    "mastery": "6"
+  },
+  {
+    "id": "rise_from_the_ashes",
+    "name": "Rise From The Ashes",
+    "element": "void",
+    "mastery": "6"
+  },
+  {
+    "id": "rise_air",
+    "name": "Rise, Air",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "rise_earth",
+    "name": "Rise, Earth",
+    "element": "earth",
+    "mastery": "6"
+  },
+  {
+    "id": "rise_fire",
+    "name": "Rise, Fire",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "rise_water",
+    "name": "Rise, Water",
+    "element": "water",
+    "mastery": "6"
+  },
+  {
+    "id": "rites_of_preservation",
+    "name": "Rites of Preservation",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "sanctuary_of_the_waves",
+    "name": "Sanctuary of the Waves",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "sapphire_strike",
+    "name": "Sapphire Strike",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "secrets_on_the_wind",
+    "name": "Secrets on the Wind",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "see_through_lies",
+    "name": "See Through Lies",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "seed_of_qanan",
+    "name": "Seed of Qanan",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "seeking_the_way",
+    "name": "Seeking the Way",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "sense",
+    "name": "Sense",
+    "element": "all",
+    "mastery": "1"
+  },
+  {
+    "id": "sense_void",
+    "name": "Sense Void",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "severed_from_the_stream",
+    "name": "Severed From The Stream",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "sharing_the_strength_of_many",
+    "name": "Sharing The Strength Of Many",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "shelter_of_earth",
+    "name": "Shelter of Earth",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "shining_light",
+    "name": "Shining Light",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "silent_waters",
+    "name": "Silent Waters",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "slayers_knives",
+    "name": "Slayer's Knives",
+    "element": "air",
+    "mastery": "5"
+  },
+  {
+    "id": "soldiers_of_clay",
+    "name": "Soldiers of Clay",
+    "element": "earth",
+    "mastery": "6"
+  },
+  {
+    "id": "soul_of_kazenokami",
+    "name": "Soul of Kaze-no-Kami",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "soul_of_stone",
+    "name": "Soul Of Stone",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "soul_sword",
+    "name": "Soul Sword",
+    "element": "multi",
+    "mastery": "5"
+  },
+  {
+    "id": "speed_of_the_waterfall",
+    "name": "Speed Of The Waterfall",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "spirit_of_the_water",
+    "name": "Spirit Of The Water",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "stand_against_the_waves",
+    "name": "Stand Against The Waves",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "steed_of_the_ebbing_tides",
+    "name": "Steed of the Ebbing Tides",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "stiffling_wind",
+    "name": "Stifling Wind",
+    "element": "multi",
+    "mastery": "3"
+  },
+  {
+    "id": "stones_endurance",
+    "name": "Stone's Endurance",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "strength_of_the_crow",
+    "name": "Strength Of The Crow",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "strength_of_the_tsunami",
+    "name": "Strength of the Tsunami",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "strengthen_the_void",
+    "name": "Strengthen the Void",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "strike_as_stone",
+    "name": "Strike as Stone",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "strike_at_the_roots",
+    "name": "Strike At The Roots",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "strike_of_the_flowing_waters",
+    "name": "Strike Of The Flowing Waters",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "strike_of_the_tsunami",
+    "name": "Strike Of The Tsunami",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "striking_the_storm",
+    "name": "Striking The Storm",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "suitengus_curse",
+    "name": "Suitengu's Curse",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "suitengus_embrace",
+    "name": "Suitengu's Embrace",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "summon",
+    "name": "Summon",
+    "element": "all",
+    "mastery": "1"
+  },
+  {
+    "id": "summon_fog",
+    "name": "Summon Fog",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "summoning_the_gale",
+    "name": "Summoning The Gale",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "surging_soul",
+    "name": "Surging Soul",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "symbol_of_air",
+    "name": "Symbol Of Air",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "symbol_of_earth",
+    "name": "Symbol Of Earth",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "symbol_of_fire",
+    "name": "Symbol Of Fire",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "symbol_of_water",
+    "name": "Symbol Of Water",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "sympathetic_energies",
+    "name": "Sympathetic Energies",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "tail_of_the_fire_dragon",
+    "name": "Tail Of The Fire Dragon",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "taming_the_beast",
+    "name": "Taming the Beast",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "tempest_of_air",
+    "name": "Tempest of Air",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "tenjins_ear",
+    "name": "Tenjin's Ear",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "tetsubo_of_earth",
+    "name": "Tetsubo Of Earth",
+    "element": "earth",
+    "mastery": "1"
+  },
+  {
+    "id": "the_breath_of_battle",
+    "name": "The Breath of Battle",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "the_dragons_talon",
+    "name": "The Dragon's Talon (Kuro's Fire)",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "the_earth_flows",
+    "name": "The Earth Flows",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "the_elements_fury",
+    "name": "The Elements' Fury",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "the_emperors_road",
+    "name": "The Emperor's Road",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "the_empty_voice",
+    "name": "The Empty Voice",
+    "element": "void",
+    "mastery": "2"
+  },
+  {
+    "id": "the_eye_shall_not_see",
+    "name": "The Eye Shall Not See",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "the_false_legion",
+    "name": "The False Legion",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "the_final_bond",
+    "name": "The Final Bond",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "the_fires_from_within",
+    "name": "The Fires From Within",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "the_fires_that_cleanse",
+    "name": "The Fires That Cleanse",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "the_fist_of_osanowo",
+    "name": "The Fist Of Osano-wo",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "the_inner_ocean",
+    "name": "The Inner Ocean",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "the_kamis_strength",
+    "name": "The Kami's Strength",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "the_kamis_whisper",
+    "name": "The Kami's Whisper",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "the_kamis_will",
+    "name": "The Kami's Will",
+    "element": "earth",
+    "mastery": "5"
+  },
+  {
+    "id": "the_mending_forge",
+    "name": "The Mending Forge",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "the_mountains_feet",
+    "name": "The Mountain's Feet",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "the_mountains_wrath",
+    "name": "The Mountain's Wrath",
+    "element": "multi",
+    "mastery": "4"
+  },
+  {
+    "id": "the_path_not_taken",
+    "name": "The Path Not Taken",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "the_raging_forge",
+    "name": "The Raging Forge",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "the_rushing_wave",
+    "name": "The Rushing Wave",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "the_souls_blade",
+    "name": "The Soul's Blade",
+    "element": "fire",
+    "mastery": "6"
+  },
+  {
+    "id": "the_swell_of_the_storm",
+    "name": "The Swell of the Storm",
+    "element": "water",
+    "mastery": "1"
+  },
+  {
+    "id": "the_ties_that_bind",
+    "name": "The Ties That Bind",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "the_voids_caress",
+    "name": "The Void's Caress",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "the_wolfs_mercy",
+    "name": "The Wolf's Mercy",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "times_deadly_hand",
+    "name": "Time's Deadly Hand",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "to_seek_the_truth",
+    "name": "To Seek the Truth",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "token_of_memory",
+    "name": "Token of Memory",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "tomb_of_jade",
+    "name": "Tomb Of Jade",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "touch_of_airs_grace",
+    "name": "Touch of Air's Grace",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "touch_the_emptiness",
+    "name": "Touch The Emptiness",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "typhoons_surge",
+    "name": "Typhoon's Surge",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "unbound_essence",
+    "name": "Unbound Essence",
+    "element": "void",
+    "mastery": "5"
+  },
+  {
+    "id": "unmake_the_world",
+    "name": "Unmake The World",
+    "element": "void",
+    "mastery": "6"
+  },
+  {
+    "id": "visions_of_the_future",
+    "name": "Visions Of The Future",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "voice_of_the_wind",
+    "name": "Voice of the Wind",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "void_release",
+    "name": "Void Release",
+    "element": "void",
+    "mastery": "3"
+  },
+  {
+    "id": "void_strike",
+    "name": "Void Strike",
+    "element": "void",
+    "mastery": "4"
+  },
+  {
+    "id": "walking_upon_the_waves",
+    "name": "Walking Upon The Waves",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "wall_of_earth",
+    "name": "Wall Of Earth",
+    "element": "earth",
+    "mastery": "4"
+  },
+  {
+    "id": "wall_of_fire",
+    "name": "Wall Of Fire",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "ward_of_purity",
+    "name": "Ward Of Purity",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "ward_of_thunder",
+    "name": "Ward Of Thunder",
+    "element": "fire",
+    "mastery": "4"
+  },
+  {
+    "id": "warning_flame",
+    "name": "Warning Flame",
+    "element": "fire",
+    "mastery": "1"
+  },
+  {
+    "id": "water_and_air",
+    "name": "Water and Air",
+    "element": "multi",
+    "mastery": "2"
+  },
+  {
+    "id": "water_and_earth",
+    "name": "Water and Earth",
+    "element": "multi",
+    "mastery": "2"
+  },
+  {
+    "id": "water_kamis_blessing",
+    "name": "Water Kami's Blessing",
+    "element": "water",
+    "mastery": "3"
+  },
+  {
+    "id": "waters_sweet_clarity",
+    "name": "Water's Sweet Clarity",
+    "element": "water",
+    "mastery": "6"
+  },
+  {
+    "id": "waveborne_speed",
+    "name": "Wave-borne Speed",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "way_of_deception",
+    "name": "Way of Deception",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "whirlpool",
+    "name": "Whirlpool",
+    "element": "water",
+    "mastery": "5"
+  },
+  {
+    "id": "whispering_flames",
+    "name": "Whispering Flames",
+    "element": "fire",
+    "mastery": "3"
+  },
+  {
+    "id": "whispering_wind",
+    "name": "Whispering Wind",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "whispers_of_the_forgotten",
+    "name": "Whispers of the Forgotten",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "whispers_of_the_land",
+    "name": "Whispers of the Land",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "wholeness_of_the_world",
+    "name": "Wholeness Of The World",
+    "element": "earth",
+    "mastery": "2"
+  },
+  {
+    "id": "wind_of_the_moon",
+    "name": "Wind of the Moon",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "windborn_slumbers",
+    "name": "Wind-Born Slumbers",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "wings_of_fire",
+    "name": "Wings of Fire",
+    "element": "fire",
+    "mastery": "2"
+  },
+  {
+    "id": "wings_of_the_phoenix",
+    "name": "Wings Of The Phoenix",
+    "element": "fire",
+    "mastery": "5"
+  },
+  {
+    "id": "wisdom_and_clarity",
+    "name": "Wisdom and Clarity",
+    "element": "water",
+    "mastery": "2"
+  },
+  {
+    "id": "wisdom_of_the_kami",
+    "name": "Wisdom of the Kami",
+    "element": "air",
+    "mastery": "4"
+  },
+  {
+    "id": "within_the_waves",
+    "name": "Within the Waves",
+    "element": "water",
+    "mastery": "4"
+  },
+  {
+    "id": "witness_the_untold",
+    "name": "Witness The Untold",
+    "element": "void",
+    "mastery": "1"
+  },
+  {
+    "id": "wolfs_proposal",
+    "name": "Wolf's Proposal",
+    "element": "air",
+    "mastery": "2"
+  },
+  {
+    "id": "wooden_prison",
+    "name": "Wooden Prison",
+    "element": "earth",
+    "mastery": "3"
+  },
+  {
+    "id": "wrath_of_kazenokami_hurricane",
+    "name": "Wrath Of Kaze-no-kami (hurricane)",
+    "element": "air",
+    "mastery": "6"
+  },
+  {
+    "id": "wrath_of_the_sun",
+    "name": "Wrath of the Sun",
+    "element": "multi",
+    "mastery": "5"
+  },
+  {
+    "id": "yari_of_air",
+    "name": "Yari of Air",
+    "element": "air",
+    "mastery": "1"
+  },
+  {
+    "id": "your_hearts_enemy",
+    "name": "Your Heart's Enemy",
+    "element": "air",
+    "mastery": "3"
+  },
+  {
+    "id": "yukis_touch",
+    "name": "Yuki's Touch",
+    "element": "water",
+    "mastery": "2"
+  }
+]

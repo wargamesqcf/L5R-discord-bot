@@ -1,0 +1,27 @@
+{
+  "description": "Shugenja school Affinity/Deficiency pairs, sourced from the Core Rule Book and http://talesofrokugan.com/magic/. Affinity grants +1 effective School Rank for that element; Deficiency imposes -1 (opposing elements).",
+  "affinities": {
+    "phoenix_agasha_shugenja_school": { "affinity": "fire", "deficiency": "water" },
+    "crane_asahina_shugenja_school": { "affinity": "air", "deficiency": "earth" },
+    "snake_chuda_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "spider_chuda_shugenja_school": { "affinity": "void", "deficiency": "air" },
+    "phoenix_isawa_shugenja_school": { "affinity": "fire", "deficiency": "water" },
+    "unicorn_iuchi_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "lion_kitsu_shugenja_school": { "affinity": "water", "deficiency": "fire" },
+    "fox_kitsune_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "mantis_kitsune_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "bat_komori_shugenja_school": { "affinity": "air", "deficiency": "earth" },
+    "crab_kuni_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "unicorn_meishodo_horiuchi_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "mantis_moshi_shugenja_school": { "affinity": "fire", "deficiency": "water" },
+    "unicorn_moto_death_priests": { "affinity": "earth", "deficiency": "air" },
+    "spider_ninube_shugenja_school": { "affinity": "air", "deficiency": "earth" },
+    "imperial_seppun_shugenja_school": { "affinity": "fire", "deficiency": "water" },
+    "scorpion_soshi_shugenja_school": { "affinity": "air", "deficiency": "earth" },
+    "dragon_tamori_shugenja_school": { "affinity": "earth", "deficiency": "air" },
+    "dragonfly_tonbo_shugenja_school": { "affinity": "water", "deficiency": "fire" },
+    "ronin_void_mystic": { "affinity": "void", "deficiency": "air" },
+    "scorpion_yogo_wardmaster_school": { "affinity": "air", "deficiency": "earth" },
+    "mantis_ob_yoritomo_shugenja_school": { "affinity": "water", "deficiency": "fire" }
+  }
+}

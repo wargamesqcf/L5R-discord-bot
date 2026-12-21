@@ -1,5 +1,8 @@
 config.json
-data/
+# Runtime data stays private; the L5R data pack is tracked.
+data/*
+!data/l5r/
+!data/l5r/**
 logFile.txt
 __pycache__/
 *.pyc
