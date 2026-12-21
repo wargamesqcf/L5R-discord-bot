@@ -1,18 +1,15 @@
-const { CharacterStore } = require("../characterStore");
 const l5r = require("../characterData");
 const { resolveCharRoll } = require("../charRoll");
-
-let _sharedStore = null;
-function sharedStore() {
-    if (!_sharedStore) _sharedStore = new CharacterStore();
-    return _sharedStore;
-}
+const defaultStore = require("../store");
 
 module.exports = (robot) =>
 {
 	const prefix = robot.config.prefix;
 	let DicePool = robot.utils.DicePool;
 	const roll = robot.utils.roll;
+	// One shared store for every command module (store.js singleton). Tests may
+	// inject an isolated store via robot.store.
+	const store = robot.store || defaultStore;
 
 	// Shared roll execution: applies the Rule of 10 and rolls the pool.
 	function executePool(currPool, wordy = true)
@@ -93,7 +90,7 @@ module.exports = (robot) =>
 		// If no character name was given, fall back to the user's active character.
 		let resolvedName = charName;
 		if (!resolvedName) {
-			const active = sharedStore().activeCharacter(message.author.id);
+			const active = store.activeCharacter(message.author.id);
 			if (!active) {
 				await message.reply("❌ No active character set. Provide a name (e.g. `" + prefix + "char:Ronin:Kenjutsu`) or set one in `" + prefix + "character`.");
 				return;
@@ -101,7 +98,7 @@ module.exports = (robot) =>
 			resolvedName = active.name;
 		}
 
-		const res = resolveCharRoll(sharedStore(), d, message.author.id, resolvedName, skillToken, customTn);
+		const res = resolveCharRoll(store, d, message.author.id, resolvedName, skillToken, customTn);
 		if (!res.ok) {
 			await message.reply(`❌ ${res.error}`);
 			return;
@@ -147,7 +144,6 @@ module.exports = (robot) =>
 		const target = (syll[1] || "").trim();
 		const amount = syll[2] ? Number(syll[2]) : 1; // default 1 XP if no amount specified
 		const recipient = (syll[3] || "").trim();
-		const store = sharedStore();
 
 		// ---- allserver: grant to every character owned by a member of this server ----
 		if (target.toLowerCase() === "allserver") {
@@ -209,7 +205,15 @@ module.exports = (robot) =>
 				const recipientMember = message.guild && message.guild.members.cache.get(id);
 				targetUserId = id;
 				targetLabel = recipientMember ? `@${recipientMember.user.username}` : `user <@!${id}>`;
-				store.update(char.userId, char.id, { userId: targetUserId });
+				// Move the character to the mentioned user. This used to crash with
+				// store.update({ userId: ... }) because "userId" is not a patchable
+				// field; reparent() validates instead of throwing inside Discord.
+				try {
+					store.reparent(char.userId, char.id, id);
+				} catch (err) {
+					await message.reply(`❌ Could not reassign the character: ${(err && err.message) || err}`);
+					return;
+				}
 			}
 		}
 		try {

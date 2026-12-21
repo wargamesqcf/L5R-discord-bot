@@ -112,25 +112,74 @@ test("money: parseCurrency round-trips through breakdown/formatCurrency", () => 
     assert.equal(parseCurrency(123).ok, false); // not a string
 });
 
-test("wallet / purse: deduct, credit, refund, pay between users", () => {
-    const { store, dir } = makeStore();
+test("purse: set, deduct, credit and pay between users (active character's money)", () => {
+    const { store, dir, file } = makeStore();
     try {
         const a = "alice", b = "bob";
 
-        assert.equal(store.getBalance(a, "Alice"), 5000); // default start
-        assert.equal(store.getBalance(b, "Bob"), 5000);
+        // No active character → no purse, and every purse operation refuses.
+        assert.equal(store.purseOf(a), null);
+        assert.equal(store.deductPurseFu(a, 200).ok, false);
 
-        // Alice pays Bob 2 bu (200 fu)
-        assert.equal(store.deductBet(a, "Alice", 200), true);
-        assert.equal(store.getBalance(a, "Alice"), 4800);
-        assert.equal(store.adjustBalance(b, "Bob", 200), 5200);
+        store.add(a, { name: "Alice" });
+        store.setActive(a, store.list(a)[0].id);
+        assert.equal(store.setPurseFu(a, 5000).ok, true);
+        store.add(b, { name: "Bob" });
+        store.setActive(b, store.list(b)[0].id);
+        store.setPurseFu(b, 1000);
 
-        // Refund Alice
-        assert.equal(store.refundBet(a, "Alice", 200), 5000);
+        // Alice pays Bob 2 bu (200 fu): deduct from her purse, credit his.
+        const pay = store.deductPurseFu(a, 200);
+        assert.equal(pay.ok, true);
+        assert.equal(pay.balanceFu, 4800);
+        assert.equal(store.adjustPurseFu(b, 200).balanceFu, 1200);
 
-        // Insufficient funds rejected
-        assert.equal(store.deductBet(a, "Alice", 999999), false);
-        assert.equal(store.getBalance(a, "Alice"), 5000);
+        // Refund Alice (e.g. a pulled bet).
+        assert.equal(store.creditPurseFu(a, 200).balanceFu, 5000);
+
+        // Insufficient funds rejected, balance unchanged.
+        const over = store.deductPurseFu(a, 999999);
+        assert.equal(over.ok, false);
+        assert.equal(store.purseOf(a).fu, 5000);
+
+        // Purse money persists in the character's money field (koku/bu/zeni/fu).
+        const reloaded = new CharacterStore(file);
+        assert.equal(reloaded.purseOf(a).fu, 5000);
+        assert.deepEqual(reloaded.activeCharacter(a).money, { koku: 10, bu: 0, zeni: 0, fu: 0 });
+
+        // Leaderboard ranks active characters by purse.
+        const board = store.purseLeaderboard();
+        assert.equal(board[0].charName, "Alice");
+        assert.equal(board[0].fu, 5000);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test("reparent moves a character to a new owner and clears the old active slot", () => {
+    const { store, dir } = makeStore();
+    try {
+        const a = "alice", b = "bob";
+        store.add(a, { name: "Hero" });
+        const id = store.list(a)[0].id;
+        store.setActive(a, id);
+        assert.equal(store.activeCharacter(a).name, "Hero");
+
+        const moved = store.reparent(a, id, b);
+        assert.equal(moved.userId, b);
+        assert.equal(store.list(a).length, 0);
+        assert.equal(store.activeCharacter(a), null); // old owner lost the active slot
+        assert.equal(store.purseOf(a), null);
+
+        // The moved character is fully usable under the new owner.
+        store.add(b, { name: "Sidekick" });
+        store.setActive(b, store.list(b)[store.list(b).length - 1].id);
+        const updated = store.earnXp(b, id, 5);
+        assert.equal(updated.name, "Hero");
+        assert.equal(store.xpOf(updated), 45); // new characters start at 40 XP
+
+        // Reparenting an unknown character throws a typed error, not a crash.
+        assert.throws(() => store.reparent(a, "nope", b), { code: "NOT_FOUND" });
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -242,7 +291,7 @@ test("error reporting: self-tracked vs user-reported kinds distinguished", () =>
 // Wound tracking per talesofrokugan.com/rules/#Wounds
 // =======================================================================
 
-test("woundRanks uses net wounds (taken - healed)", () => {
+test("woundRanks uses the single wounds value", () => {
     const { store, dir } = makeStore();
     try {
         const char = store.add("p1", { name: "Hero", attributes: { stamina: 2, willpower: 2, reflexes: 2, awareness: 2, strength: 2, perception: 2, agility: 2, intelligence: 2 } });
@@ -256,31 +305,53 @@ test("woundRanks uses net wounds (taken - healed)", () => {
         assert.equal(store.netWounds(dmg), 5);
         assert.deepEqual(store.woundRanks(dmg).current.name, "Healthy");
 
-        // Inflict 6 more -> net = 11, which is Nicked (10-11)
+        // Inflict 6 more -> wounds = 11, which is Nicked (10-11)
         const dmg2 = store.inflictDamage("p1", char.id, 6);
         assert.equal(store.netWounds(dmg2), 11);
         assert.deepEqual(store.woundRanks(dmg2).current.name, "Nicked");
         assert.equal(store.woundRanks(dmg2).current.tnPenalty, 3);
 
-        // Heal 5 -> net = 6, back to Healthy
+        // Heal 5 -> wounds = 6, back to Healthy
         const healed = store.healDamage("p1", char.id, 5);
         assert.equal(store.netWounds(healed), 6);
+        assert.equal(healed.wounds, 6);
+        assert.equal("woundsHealed" in healed, false);
         assert.deepEqual(store.woundRanks(healed).current.name, "Healthy");
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
 
-test("healDamage never lets healed exceed wounds taken", () => {
+test("healDamage never takes wounds below 0", () => {
     const { store, dir } = makeStore();
     try {
         const char = store.add("p1", { name: "Hero", attributes: { stamina: 2, willpower: 2, reflexes: 2, awareness: 2, strength: 2, perception: 2, agility: 2, intelligence: 2 } });
         store.inflictDamage("p1", char.id, 5);
 
-        // Try to heal 100 when only 5 wounds taken
+        // Try to heal 100 when only 5 wounds
         const healed = store.healDamage("p1", char.id, 100);
         assert.equal(store.netWounds(healed), 0);
-        assert.equal(healed.woundsHealed, 5); // capped at wounds taken
+        assert.equal(healed.wounds, 0); // floored at 0
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test("legacy wounds/woundsHealed records combine into one wounds value on load", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "char-legacy-wounds-"));
+    const file = path.join(dir, "characters.json");
+    try {
+        fs.writeFileSync(file, JSON.stringify({
+            characters: { p1: [{ id: "legacy-1", userId: "p1", name: "loto", wounds: 24, woundsHealed: 10, attributes: { stamina: 3, willpower: 3, reflexes: 3, awareness: 3, strength: 2, perception: 2, agility: 2, intelligence: 2 } }] },
+        }));
+        const store = new CharacterStore(file);
+        const loaded = store.get("p1", "legacy-1");
+        assert.equal(loaded.wounds, 14);
+        assert.equal("woundsHealed" in loaded, false);
+        assert.equal(store.netWounds(loaded), 14);
+        store.save();
+        assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).characters.p1[0].wounds, 14);
+        assert.equal("woundsHealed" in JSON.parse(fs.readFileSync(file, "utf8")).characters.p1[0], false);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

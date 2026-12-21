@@ -7,6 +7,7 @@ const {
 } = require("discord.js");
 const FortuneAndWinds = require("./fortuneandwinds");
 const { formatCurrency } = require("./currency");
+const { stripMarkdown } = require("./characterStore");
 
 const SIDE_BET_INFO = {
     win: {
@@ -128,9 +129,9 @@ class FortuneAndWindsTable
         const table = new FortuneAndWindsTable(channelId, store);
         if (!snap || typeof snap !== "object") return table;
         if (snap.shooter && snap.shooter.id)
-            table.shooter = { id: String(snap.shooter.id), name: String(snap.shooter.name || snap.shooter.id) };
+            table.shooter = { id: String(snap.shooter.id), name: stripMarkdown(String(snap.shooter.name || snap.shooter.id)) || String(snap.shooter.id) };
         for (const p of Array.isArray(snap.players) ? snap.players : [])
-            if (p && p.id) table.players.set(String(p.id), { id: String(p.id), name: String(p.name || p.id) });
+            if (p && p.id) table.players.set(String(p.id), { id: String(p.id), name: stripMarkdown(String(p.name || p.id)) || String(p.id) });
         const phase = snap.phase;
         // A turn caught mid-roll is not resumable without the dice state, so
         // it restarts at betting. Pending wagers are refunded by the caller.
@@ -157,7 +158,7 @@ class FortuneAndWindsTable
             const amt = (Number(bet.amountFu) || 0) + (Number(bet.lordMoonFu) || 0);
             if (amt > 0)
             {
-                this.store.refundBet(bet.userId, bet.name, amt);
+                this.store.creditPurseFu(bet.userId, amt);
                 total += amt;
             }
         }
@@ -168,7 +169,7 @@ class FortuneAndWindsTable
                 const amt = Number(bet.amountFu) || 0;
                 if (amt > 0)
                 {
-                    this.store.refundBet(bet.userId, bet.name, amt);
+                    this.store.creditPurseFu(bet.userId, amt);
                     total += amt;
                 }
             }
@@ -179,7 +180,7 @@ class FortuneAndWindsTable
 
     joinSeat(userId, name)
     {
-        this.store.ensureUser(userId, name);
+        name = stripMarkdown(name) || String(userId);
         this.players.set(userId, { id: userId, name });
         if (!this.shooter)
         {
@@ -220,6 +221,7 @@ class FortuneAndWindsTable
 
     placeStandardBet(userId, name, amountFu)
     {
+        name = stripMarkdown(name) || String(userId);
         if (this.phase !== "betting")
         {
             return { ok: false, error: "Bets can only be placed before the shooter's first roll." };
@@ -238,7 +240,12 @@ class FortuneAndWindsTable
         // Check affordability BEFORE refunding the old bet, so a failed
         // re-stake can never leave the refunded amount in the purse (free
         // money if the balance changed in between).
-        const balance = this.store.getBalance(userId, name);
+        const purse = this.store.purseOf(userId);
+        if (!purse)
+        {
+            return { ok: false, error: "You need a character with money to bet. Create one and select it as active first." };
+        }
+        const balance = purse.fu;
         const available = balance + oldTotal;
         if (available < newTotal)
         {
@@ -250,14 +257,15 @@ class FortuneAndWindsTable
 
         if (oldTotal > 0)
         {
-            this.store.refundBet(userId, name, oldTotal);
+            this.store.creditPurseFu(userId, oldTotal);
         }
-        if (!this.store.deductBet(userId, name, newTotal))
+        const deduct = this.store.deductPurseFu(userId, newTotal);
+        if (!deduct.ok)
         {
             // Should not happen after the check above, but keep the old bet
             // intact if it ever does.
-            if (oldTotal > 0) this.store.deductBet(userId, name, oldTotal);
-            return { ok: false, error: "Insufficient funds." };
+            if (oldTotal > 0) this.store.deductPurseFu(userId, oldTotal);
+            return { ok: false, error: deduct.error || "Insufficient funds." };
         }
 
         this.bets.standard.set(userId, {
@@ -272,6 +280,7 @@ class FortuneAndWindsTable
 
     placeSideBet(zone, userId, name, amountFu)
     {
+        name = stripMarkdown(name) || String(userId);
         if (!SIDE_BET_INFO[zone])
         {
             return { ok: false, error: "Unknown side bet zone." };
@@ -285,7 +294,6 @@ class FortuneAndWindsTable
             return { ok: false, error: "Bet amount must be greater than 0 Fu." };
         }
 
-        this.store.ensureUser(userId, name);
         this.players.set(userId, { id: userId, name });
 
         if (this.shooter && this.shooter.id === userId)
@@ -314,7 +322,12 @@ class FortuneAndWindsTable
         const oldAmount = existing ? existing.amountFu : 0;
 
         // Check affordability before refunding the old bet (see placeStandardBet).
-        const balance = this.store.getBalance(userId, name);
+        const purse = this.store.purseOf(userId);
+        if (!purse)
+        {
+            return { ok: false, error: "You need a character with money to bet. Create one and select it as active first." };
+        }
+        const balance = purse.fu;
         const available = balance + oldAmount;
         if (available < amountFu)
         {
@@ -326,13 +339,14 @@ class FortuneAndWindsTable
 
         if (oldAmount > 0)
         {
-            this.store.refundBet(userId, name, oldAmount);
+            this.store.creditPurseFu(userId, oldAmount);
         }
 
-        if (!this.store.deductBet(userId, name, amountFu))
+        const deduct = this.store.deductPurseFu(userId, amountFu);
+        if (!deduct.ok)
         {
-            if (oldAmount > 0) this.store.deductBet(userId, name, oldAmount);
-            return { ok: false, error: "Insufficient funds." };
+            if (oldAmount > 0) this.store.deductPurseFu(userId, oldAmount);
+            return { ok: false, error: deduct.error || "Insufficient funds." };
         }
 
         betMap.set(userId, { userId, name, amountFu });
@@ -351,7 +365,7 @@ class FortuneAndWindsTable
         if (std)
         {
             const total = std.amountFu + std.lordMoonFu;
-            this.store.refundBet(userId, name, total);
+            this.store.creditPurseFu(userId, total);
             refunded += total;
             this.bets.standard.delete(userId);
         }
@@ -361,7 +375,7 @@ class FortuneAndWindsTable
             const sb = this.bets[zone].get(userId);
             if (sb)
             {
-                this.store.refundBet(userId, name, sb.amountFu);
+                this.store.creditPurseFu(userId, sb.amountFu);
                 refunded += sb.amountFu;
                 this.bets[zone].delete(userId);
             }
@@ -377,27 +391,13 @@ class FortuneAndWindsTable
 
     refundAllPendingBets()
     {
+        // Only refund while a betting phase is live; restart recovery uses the
+        // unsafely variant, which refunds regardless of phase.
         if (this.phase !== "betting")
         {
             return 0;
         }
-        let totalRefunded = 0;
-        for (const bet of this.bets.standard.values())
-        {
-            const total = bet.amountFu + bet.lordMoonFu;
-            this.store.refundBet(bet.userId, bet.name, total);
-            totalRefunded += total;
-        }
-        for (const zone of ["win", "lose", "threeRolls", "fewer"])
-        {
-            for (const bet of this.bets[zone].values())
-            {
-                this.store.refundBet(bet.userId, bet.name, bet.amountFu);
-                totalRefunded += bet.amountFu;
-            }
-        }
-        this.bets = this.createEmptyBets();
-        return totalRefunded;
+        return this.refundAllPendingBetsUnsafely();
     }
 
     rollDice(userId, name)
@@ -424,7 +424,7 @@ class FortuneAndWindsTable
             this.phase = "rolling";
         }
 
-        this.shooter.name = name || this.shooter.name;
+        this.shooter.name = stripMarkdown(name) || this.shooter.name;
         this.game.roll();
 
         if (this.game.finished)
@@ -483,7 +483,7 @@ class FortuneAndWindsTable
                 const multiplier = isFirstRoll ? basePayout * 2 : basePayout;
                 const profitFu = bet.amountFu * multiplier;
                 const totalReturnFu = bet.amountFu + bet.lordMoonFu + profitFu;
-                this.store.creditPayout(bet.userId, bet.name, totalReturnFu, profitFu);
+                this.store.creditPurseFu(bet.userId, totalReturnFu);
                 bankerPaidFu += profitFu;
                 entries.push({
                     userId: bet.userId,
@@ -511,7 +511,7 @@ class FortuneAndWindsTable
             }
             else
             {
-                this.store.creditPayout(bet.userId, bet.name, bet.lordMoonFu, 0);
+                this.store.creditPurseFu(bet.userId, bet.lordMoonFu);
                 bankerCollectedFu += bet.amountFu;
                 entries.push({
                     userId: bet.userId,
@@ -530,7 +530,7 @@ class FortuneAndWindsTable
             if (shooterWon)
             {
                 const profitFu = (bet.amountFu * 3) / 2;
-                this.store.creditPayout(bet.userId, bet.name, bet.amountFu + profitFu, profitFu);
+                this.store.creditPurseFu(bet.userId, bet.amountFu + profitFu);
                 bankerPaidFu += profitFu;
                 entries.push({
                     userId: bet.userId,
@@ -561,7 +561,7 @@ class FortuneAndWindsTable
             if (!shooterWon)
             {
                 const profitFu = (bet.amountFu * 2) / 3;
-                this.store.creditPayout(bet.userId, bet.name, bet.amountFu + profitFu, profitFu);
+                this.store.creditPurseFu(bet.userId, bet.amountFu + profitFu);
                 bankerPaidFu += profitFu;
                 entries.push({
                     userId: bet.userId,
@@ -592,7 +592,7 @@ class FortuneAndWindsTable
             if (rollsMade === 3)
             {
                 const profitFu = bet.amountFu;
-                this.store.creditPayout(bet.userId, bet.name, bet.amountFu + profitFu, profitFu);
+                this.store.creditPurseFu(bet.userId, bet.amountFu + profitFu);
                 bankerPaidFu += profitFu;
                 entries.push({
                     userId: bet.userId,
@@ -622,7 +622,7 @@ class FortuneAndWindsTable
         {
             if (rollsMade < 3 && handName === "Fortunes and Winds")
             {
-                this.store.creditPayout(bet.userId, bet.name, bet.amountFu, 0);
+                this.store.creditPurseFu(bet.userId, bet.amountFu);
                 entries.push({
                     userId: bet.userId,
                     name: bet.name,
@@ -635,7 +635,7 @@ class FortuneAndWindsTable
             else if (rollsMade < 3)
             {
                 const profitFu = bet.amountFu;
-                this.store.creditPayout(bet.userId, bet.name, bet.amountFu + profitFu, profitFu);
+                this.store.creditPurseFu(bet.userId, bet.amountFu + profitFu);
                 bankerPaidFu += profitFu;
                 entries.push({
                     userId: bet.userId,
@@ -781,7 +781,6 @@ class FortuneAndWindsTable
             this.refundAllPendingBets();
         }
 
-        this.store.ensureUser(userId, name);
         this.players.set(userId, { id: userId, name });
         this.shooter = { id: userId, name };
         this.game = new FortuneAndWinds();
@@ -856,8 +855,9 @@ class FortuneAndWindsTable
         const lines = [];
         for (const bet of this.bets.standard.values())
         {
-            const bal = formatCurrency(this.store.getBalance(bet.userId, bet.name));
-            lines.push(`• **${bet.name}**: Standard ${formatCurrency(bet.amountFu)} + Lord Moon ${formatCurrency(bet.lordMoonFu)} *(Purse: ${bal})*`);
+            const purse = this.store.purseOf(bet.userId);
+            const balText = purse ? formatCurrency(purse.fu) : "—";
+            lines.push(`• **${bet.name}**: Standard ${formatCurrency(bet.amountFu)} + Lord Moon ${formatCurrency(bet.lordMoonFu)} *(Purse: ${balText})*`);
         }
 
         for (const zone of ["win", "lose", "threeRolls", "fewer"])
@@ -865,8 +865,9 @@ class FortuneAndWindsTable
             const info = SIDE_BET_INFO[zone];
             for (const bet of this.bets[zone].values())
             {
-                const bal = formatCurrency(this.store.getBalance(bet.userId, bet.name));
-                lines.push(`• **${bet.name}**: ${info.shortName} — ${formatCurrency(bet.amountFu)} *(Purse: ${bal})*`);
+                const purse = this.store.purseOf(bet.userId);
+                const balText = purse ? formatCurrency(purse.fu) : "—";
+                lines.push(`• **${bet.name}**: ${info.shortName} — ${formatCurrency(bet.amountFu)} *(Purse: ${balText})*`);
             }
         }
 
@@ -909,8 +910,9 @@ class FortuneAndWindsTable
             const settlementLines = [this.lastSettlement.outcomeLabel];
             for (const entry of this.lastSettlement.entries)
             {
-                const bal = formatCurrency(this.store.getBalance(entry.userId, entry.name));
-                settlementLines.push(`• **${entry.name}** (${entry.betType}): ${entry.status} *(Purse: ${bal})*`);
+                const purse = this.store.purseOf(entry.userId);
+                const balText = purse ? formatCurrency(purse.fu) : "—";
+                settlementLines.push(`• **${entry.name}** (${entry.betType}): ${entry.status} *(Purse: ${balText})*`);
             }
             const bankerStats = this.store.getBankerStats();
             settlementLines.push(`• **Banker Net (House Total):** ${formatCurrency(bankerStats.netFu, { showSign: true })}`);

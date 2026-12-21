@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { FU_PER_KOKU, FU_PER_BU, FU_PER_ZENI, breakdown } = require("./currency");
 
 /**
  * Character persistence for the `~character` command.
@@ -33,7 +34,12 @@ const STARTING_ATTRIBUTE = 2;
 const STARTING_VOID = 2;
 const MAX_ATTRIBUTE = 10;
 const MAX_CHARACTERS_PER_USER = 10;
-const DEFAULT_STARTING_BALANCE_FU = 5000; // wallet/betting starting balance in Fu
+const DEFAULT_STARTING_BALANCE_FU = 5000; // `~purse reset` default (10 Koku) in Fu
+
+// --- Money helpers -----------------------------------------------------------
+// Every purse is a character's `money` field, stored as integer Fu
+// (1 Koku = 500 Fu, 1 Bu = 100 Fu, 1 Zeni = 10 Fu). characters.json is the
+// single source of truth — there are no separate wallet records.
 const EMPHASIS_XP_COST = 2; // L5R 4e: a skill emphasis costs a flat 2 XP
 
 // Attribute pairs that form each ring (L5R 4e). Void is stored, not derived.
@@ -98,13 +104,34 @@ function clone(obj)
     return JSON.parse(JSON.stringify(obj));
 }
 
+function moneyToFu(money)
+{
+    const m = money || {};
+    return (Math.max(0, Number(m.koku) || 0)) * FU_PER_KOKU
+         + (Math.max(0, Number(m.bu) || 0)) * FU_PER_BU
+         + (Math.max(0, Number(m.zeni) || 0)) * FU_PER_ZENI
+         + (Math.max(0, Number(m.fu) || 0));
+}
+
+function fuToMoney(fu)
+{
+    const b = breakdown(Math.max(0, Math.trunc(fu)));
+    return { koku: b.koku, bu: b.bu, zeni: b.zeni, fu: b.fu };
+}
+
 // --- Value cleaners -------------------------------------------------------------
+
+/** Strip Discord markdown control chars so a user-chosen name can't mangle other players' formatting. */
+function stripMarkdown(v)
+{
+    return typeof v === "string" ? v.replace(/[*_~`]/g, "").trim() : "";
+}
 
 function cleanName(v)
 {
     if (typeof v !== "string")
         fail("INVALID", "Character name must be a string");
-    const name = v.trim();
+    const name = stripMarkdown(v);
     if (name.length < 1 || name.length > 32)
         fail("INVALID", "Character name must be 1-32 characters");
     return name;
@@ -265,7 +292,6 @@ function defaultCharacter(userId)
         status: 0,
         taint: 0,
         wounds: 0,
-        woundsHealed: 0,
         money: { koku: 0, bu: 0, zeni: 0, fu: 0 },
         xp: 40,              // unspent experience points (L5R 4e: 40 XP for customization)
         skills: {},
@@ -330,9 +356,6 @@ function applyPatch(char, patch)
             case "wounds":
                 char.wounds = cleanInt(v, "wounds");
                 break;
-            case "woundsHealed":
-                char.woundsHealed = cleanInt(v, "woundsHealed");
-                break;
             case "money":
                 char.money = cleanMoney(v);
                 break;
@@ -394,20 +417,13 @@ class CharacterStore
     constructor(filePath = path.join(__dirname, "data", "characters.json"))
     {
         this.filePath = filePath;
-        this.data = { characters: {}, active: {}, wallets: {} };
-        /**
-         * Optional resolver: (userId, store) => number|null.
-         * When set, a brand-new wallet is created with the returned starting
-         * balance (Fu) instead of DEFAULT_STARTING_BALANCE_FU.
-         * Returning null/undefined falls back to the default.
-         */
-        this.walletStartingFu = null;
+        this.data = { characters: {}, active: {} };
         this.load();
     }
 
     load()
     {
-        this.data = { characters: {}, active: {}, wallets: {} };
+        this.data = { characters: {}, active: {} };
         this.loadFailed = false;
         try
         {
@@ -423,14 +439,24 @@ class CharacterStore
                         this.data.characters[userId] = Array.isArray(list)
                             ? list
                             : (list && typeof list === "object" ? [list] : []);
+                        // Combine legacy taken/healed into the single `wounds`
+                        // variable (net wounds); persisted on next save().
+                        for (const c of this.data.characters[userId])
+                        {
+                            // Legacy data may hold markdown-mangled names; clean on load.
+                            if (c && typeof c === "object" && typeof c.name === "string")
+                                c.name = stripMarkdown(c.name) || c.name;
+                            if (c && typeof c === "object" && "woundsHealed" in c)
+                            {
+                                c.wounds = Math.max(0, (Number(c.wounds) || 0) - (Number(c.woundsHealed) || 0));
+                                delete c.woundsHealed;
+                            }
+                        }
                     }
                 }
                 const act = parsed && typeof parsed === "object" ? parsed.active : null;
                 if (act && typeof act === "object")
                     this.data.active = { ...act };
-                const w = parsed && typeof parsed === "object" ? parsed.wallets : null;
-                if (w && typeof w === "object")
-                    this.data.wallets = { ...w };
                 const b = parsed && typeof parsed === "object" ? parsed.banker : null;
                 if (b && typeof b === "object")
                     this.data.banker = { ...b };
@@ -666,16 +692,15 @@ class CharacterStore
     }
 
     /**
-     * Net wounds actually on the character: wounds taken minus wounds healed.
-     * A character's wound rank is determined by net wounds, not raw wounds.
+     * Wounds on the character (the single `wounds` variable: damage adds
+     * to it, healing subtracts from it). A character's wound rank is
+     * determined by this value.
      * @param {object} char any character object from this store
-     * @returns {number} net wounds (>= 0)
+     * @returns {number} wounds (>= 0)
      */
     netWounds(char)
     {
-        const wounds = Math.max(0, Number(char && char.wounds) || 0);
-        const healed = Math.max(0, Number(char && char.woundsHealed) || 0);
-        return Math.max(0, wounds - healed);
+        return Math.max(0, Number(char && char.wounds) || 0);
     }
 
     /**
@@ -689,7 +714,7 @@ class CharacterStore
     }
 
     /**
-     * Inflict damage on a character (delta-based). Adds to wounds taken.
+     * Inflict damage on a character (delta-based). Adds to wounds.
      * @param {string} userId owner of the character
      * @param {string} id character id
      * @param {number} amount damage to inflict (must be >= 0)
@@ -708,8 +733,8 @@ class CharacterStore
     }
 
     /**
-     * Heal damage on a character (delta-based). Adds to wounds healed,
-     * but never lets healed exceed wounds taken.
+     * Heal damage on a character (delta-based). Subtracts from wounds,
+     * but never below 0.
      * @param {string} userId owner of the character
      * @param {string} id character id
      * @param {number} amount healing to apply (must be >= 0)
@@ -722,9 +747,7 @@ class CharacterStore
         if (!raw) fail("NOT_FOUND", "Character not found");
         const heal = cleanInt(amount, "healing");
         if (heal < 0) fail("INVALID", "Healing must be non-negative");
-        const net = this.netWounds(raw);
-        const newHealed = Math.min((Number(raw.woundsHealed) || 0) + heal, Number(raw.wounds) || 0);
-        raw.woundsHealed = newHealed;
+        raw.wounds = Math.max(0, this.netWounds(raw) - heal);
         this.save();
         return clone(raw);
     }
@@ -736,8 +759,7 @@ class CharacterStore
      * Earth*5 wounds; every subsequent rank holds Earth*2 wounds. Each rank has
      * a TN penalty when the character is within that rank.
      *
-     * Wound ranks are determined by NET wounds (wounds taken - wounds healed),
-     * not raw wounds taken.
+     * Wound ranks are determined by the character's `wounds` value.
      *
      * @param {object} char
      * @returns {{
@@ -1206,81 +1228,119 @@ class CharacterStore
         return { ok: true, character: clone(raw), applied };
     }
 
-    // --- Wallet & betting (Fortune & Winds) -------------------------------------
+    // --- Money & betting (Fortune & Winds) -------------------------------------
+    // A user's purse is their ACTIVE CHARACTER's money field. Bets are drawn
+    // from and paid back to that character; there is no separate wallet.
 
-    rawWallet(userId)
+    /** The user's active character as a LIVE reference (or null). Internal mutation hook only — reads should use the cloning accessors. */
+    rawActiveCharacter(userId)
     {
-        const key = String(userId);
-        if (!this.data.wallets[key])
+        const id = this.getActive(userId);
+        if (!id) return null;
+        const list = this.data.characters[String(userId)];
+        if (!Array.isArray(list)) return null;
+        return list.find((c) => c && c.id === id) || null;
+    }
+
+    /** The user's purse, or null when they have no active character. */
+    purseOf(userId)
+    {
+        const char = this.activeCharacter(userId);
+        if (!char) return null;
+        return { userId: String(userId), charId: char.id, charName: char.name, fu: moneyToFu(char.money) };
+    }
+
+    /** Set the active character's purse to exactly `fu` Fu. */
+    setPurseFu(userId, fu)
+    {
+        const char = this.rawActiveCharacter(userId);
+        if (!char) return { ok: false, error: "No active character — create and select one first." };
+        if (!Number.isSafeInteger(fu) || fu < 0) return { ok: false, error: "Purse amount must be a non-negative whole number of Fu." };
+        char.money = fuToMoney(fu);
+        this.save();
+        return { ok: true, balanceFu: fu };
+    }
+
+    /** Add `deltaFu` Fu to the active character's purse (never below 0). */
+    adjustPurseFu(userId, deltaFu)
+    {
+        const char = this.rawActiveCharacter(userId);
+        if (!char) return { ok: false, error: "No active character — create and select one first." };
+        if (!Number.isSafeInteger(deltaFu)) return { ok: false, error: "Purse amount must be a whole number of Fu." };
+        const fu = Math.max(0, moneyToFu(char.money) + deltaFu);
+        char.money = fuToMoney(fu);
+        this.save();
+        return { ok: true, balanceFu: fu };
+    }
+
+    /** Deduct `amountFu` from the active character's purse. */
+    deductPurseFu(userId, amountFu)
+    {
+        const char = this.rawActiveCharacter(userId);
+        if (!char) return { ok: false, error: "No active character — create and select one first." };
+        const balance = moneyToFu(char.money);
+        if (!Number.isSafeInteger(amountFu) || amountFu <= 0 || balance < amountFu)
+            return { ok: false, error: "Insufficient funds.", balanceFu: balance };
+        char.money = fuToMoney(balance - amountFu);
+        this.save();
+        return { ok: true, balanceFu: balance - amountFu };
+    }
+
+    /** Credit `amountFu` to the active character's purse (payouts / refunds). */
+    creditPurseFu(userId, amountFu)
+    {
+        const char = this.rawActiveCharacter(userId);
+        if (!char) return { ok: false, error: "NO_CHARACTER", balanceFu: 0 }; // e.g. character deleted mid-game
+        if (!Number.isSafeInteger(amountFu) || amountFu <= 0) return { ok: true, balanceFu: moneyToFu(char.money) };
+        const fu = moneyToFu(char.money) + amountFu;
+        char.money = fuToMoney(fu);
+        this.save();
+        return { ok: true, balanceFu: fu };
+    }
+
+    /** Purses of every user's active character, richest first. */
+    purseLeaderboard(limit = 10)
+    {
+        const rows = [];
+        for (const [userId, list] of Object.entries(this.data.characters))
         {
-            let startingFu = DEFAULT_STARTING_BALANCE_FU;
-            if (typeof this.walletStartingFu === "function")
-            {
-                try
-                {
-                    const custom = this.walletStartingFu(key, this);
-                    if (Number.isFinite(custom) && custom >= 0) startingFu = Math.trunc(custom);
-                }
-                catch { /* keep the default on resolver errors */ }
-            }
-            this.data.wallets[key] = { name: key, balanceFu: startingFu, wageredFu: 0, wonFu: 0 };
+            if (!Array.isArray(list)) continue;
+            const activeId = this.data.active[userId];
+            const ch = activeId ? list.find((c) => c && c.id === activeId) : null;
+            if (!ch) continue; // no active character → no purse to rank
+            rows.push({ userId, charName: ch.name, fu: moneyToFu(ch.money) });
         }
-        return this.data.wallets[key];
+        rows.sort((a, b) => b.fu - a.fu);
+        return limit > 0 ? rows.slice(0, limit) : rows;
     }
 
-    ensureUser(userId, displayName)
+    /** Move a character from one user to another (used by ~xpgrant reassignment). */
+    reparent(fromUserId, id, toUserId)
     {
-        const w = this.rawWallet(userId);
-        if (displayName && w.name !== displayName) w.name = displayName;
-        this.save();
-        return w;
-    }
+        const fromKey = String(fromUserId || "");
+        const toKey = String(toUserId || "");
+        if (!fromKey || !toKey)
+            fail("INVALID", "Both the current owner's and the new owner's user id are required.");
 
-    getUser(userId, displayName) { return { ...this.ensureUser(userId, displayName) }; }
-    getBalance(userId, displayName) { return this.ensureUser(userId, displayName).balanceFu; }
+        const list = this.data.characters[fromKey];
+        if (!Array.isArray(list))
+            fail("NOT_FOUND", `No characters found for user ${fromKey}.`);
 
-    setBalance(userId, displayName, balanceFu)
-    {
-        const w = this.ensureUser(userId, displayName);
-        w.balanceFu = Math.max(0, Math.trunc(balanceFu));
-        this.save();
-        return w.balanceFu;
-    }
+        const idx = list.findIndex((c) => c && c.id === id);
+        if (idx === -1)
+            fail("NOT_FOUND", `Character ${id} not found for user ${fromKey}.`);
 
-    adjustBalance(userId, displayName, deltaFu)
-    {
-        const w = this.ensureUser(userId, displayName);
-        w.balanceFu = Math.max(0, Math.trunc(w.balanceFu + deltaFu));
-        this.save();
-        return w.balanceFu;
-    }
+        const char = list[idx];
+        list.splice(idx, 1);
+        const target = this.rawList(toKey);
+        char.userId = toKey;
+        target.push(char);
 
-    deductBet(userId, displayName, amountFu)
-    {
-        const w = this.ensureUser(userId, displayName);
-        if (amountFu <= 0 || w.balanceFu < amountFu) return false;
-        w.balanceFu -= amountFu;
-        w.wageredFu += amountFu;
-        this.save();
-        return true;
-    }
+        // A character that was the actor's active one is no longer theirs.
+        if (this.data.active[fromKey] === id) delete this.data.active[fromKey];
 
-    refundBet(userId, displayName, amountFu)
-    {
-        const w = this.ensureUser(userId, displayName);
-        w.balanceFu += amountFu;
-        w.wageredFu = Math.max(0, w.wageredFu - amountFu);
         this.save();
-        return w.balanceFu;
-    }
-
-    creditPayout(userId, displayName, totalReturnFu, profitFu)
-    {
-        const w = this.ensureUser(userId, displayName);
-        w.balanceFu += totalReturnFu;
-        if (profitFu > 0) w.wonFu += profitFu;
-        this.save();
-        return w.balanceFu;
+        return clone(char);
     }
 
     recordBankerSettlement(collectedFromPlayersFu, paidToPlayersFu)
@@ -1293,14 +1353,6 @@ class CharacterStore
     }
 
     getBankerStats() { return { ...(this.data.banker || { netFu: 0, collectedFu: 0, paidFu: 0 }) }; }
-
-    getLeaderboard(limit = 10)
-    {
-        return Object.entries(this.data.wallets)
-            .map(([id, record]) => ({ id, ...record }))
-            .sort((a, b) => b.balanceFu - a.balanceFu)
-            .slice(0, limit);
-    }
 
     // --- Active table snapshots (Fortunes & Winds persistence) -----------------
 
@@ -1336,6 +1388,7 @@ class CharacterStore
 module.exports = {
     CharacterStore,
     CharacterStoreError,
+    stripMarkdown,
     ATTRIBUTE_KEYS,
     RING_TRAIT_PAIRS,
     STARTING_ATTRIBUTE,

@@ -17,7 +17,6 @@ class Robot extends EventEmitter
 		this.helpLine = new Set();
 		this.helpTopic = new Map();
 		this.guideMap = new Map();
-		this.schoolMap = new Map();
 		this.battleMap = new Map();
 		this.rollMap = new Map();
 		{
@@ -88,7 +87,22 @@ class Robot extends EventEmitter
 					}
 				});
 
-				command( message, test );
+				// Never let a command throw out of the event loop: sync throws are
+				// caught here, and async handlers get a .catch() so a failed send
+				// (e.g. DMs closed) logs instead of crashing the bot.
+				let result;
+				try
+				{
+					result = command( message, test );
+				}
+				catch ( err )
+				{
+					console.error( `Command handler error for "${message.content}":`, err );
+				}
+				if ( result && typeof result.then === "function" )
+				{
+					result.catch( err => console.error( `Async command error:`, err ) );
+				}
 			}
 		})
 	}
@@ -138,14 +152,6 @@ class Robot extends EventEmitter
 		this.guideMap.set( topic, content );
 		//console.log (`guide: ${topic}` );
 	}
- 
- 	registerSchool ( topic, content )
-	{
-		//add type checks
-		this.schoolMap.set( topic, content );
-		//console.log (`guide: ${topic}` );
-	}
- 
 	registerBattle ( topic, content )
     {
         //add type checks

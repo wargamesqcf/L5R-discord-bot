@@ -122,7 +122,9 @@ async function withErrorHandling(interaction, userId, handler, context = "")
 
 module.exports = (robot) => {
     const prefix = robot.config.prefix;
-    const store = new CharacterStore();
+    // One shared store for every command module (store.js singleton); tests may
+    // inject an isolated one via robot.store.
+    const store = robot.store || require("../store");
 
     const pending = new Map();
     const panelMessages = new Map(); // userId -> { msg, name } the original ~character Message object + owner name
@@ -205,6 +207,12 @@ module.exports = (robot) => {
         try {
             if (msg) {
                 await msg.edit(next);
+            } else if (!interaction.replied && !interaction.deferred && typeof interaction.reply === "function") {
+                // The tracked panel message is gone (e.g. the bot restarted and
+                // the in-memory map was cleared). Re-render ephemerally instead of
+                // posting a public duplicate next to the user's stale panel.
+                const sent = await interaction.reply({ ...next, ephemeral: true });
+                panelMessages.set(String(userId), { msg: sent, name: (entry && entry.name) || String(userId) });
             } else if (interaction.channel && interaction.channel.send) {
                 const m = await interaction.channel.send({ ...next, flags: undefined });
                 panelMessages.set(String(userId), { msg: m, name: (entry && entry.name) || String(userId) });
@@ -836,6 +844,24 @@ module.exports = (robot) => {
         }).join("\n");
     }
 
+    // Fit a multi-line block into Discord's 1024-char field limit on line
+    // boundaries and tell the reader how many lines were dropped — instead of
+    // slicing mid-word (Skills used to) or letting the whole embed get
+    // rejected for an over-long field (Mastery/Paths used to).
+    function fitField(text, limit = 1024) {
+        if (typeof text !== "string" || text.length <= limit) return text;
+        const lines = text.split("\n");
+        const kept = [];
+        let len = 0;
+        for (const line of lines) {
+            if (len + line.length + 1 > limit - 24) break; // reserve room for the suffix
+            kept.push(line);
+            len += line.length + 1;
+        }
+        if (!kept.length) return `${text.slice(0, limit - 1)}…`;
+        return `${kept.join("\n")}\n… (+${lines.length - kept.length} more)`;
+    }
+
     function charSheet(char) {
         const a = char.attributes || {};
         const rings = store.ringsOf(char);
@@ -850,25 +876,25 @@ module.exports = (robot) => {
                 { name: "Attributes", value: `Sta ${a.stamina ?? 0} · Will ${a.willpower ?? 0} · Ref ${a.reflexes ?? 0} · Awa ${a.awareness ?? 0}\nStr ${a.strength ?? 0} · Per ${a.perception ?? 0} · Agi ${a.agility ?? 0} · Int ${a.intelligence ?? 0}`, inline: true },
                 { name: "Rings", value: `Earth ${rings.earth} · Air ${rings.air} · Water ${rings.water} · Fire ${rings.fire} · Void ${rings.void}`, inline: true },
                 { name: "Insight", value: `Insight ${insight} (Rank ${iRank}) · **XP ${store.xpOf(char)}**`, inline: true },
-                { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0}\nWounds: ${store.netWounds(char)} taken (rank: ${store.woundRanks(char).current.name}, TN penalty: +${store.woundRanks(char).current.tnPenalty}) / ${char.woundsHealed ?? 0} healed`, inline: true },
+                { name: "Stats", value: `Honor ${char.honor ?? 0} · Glory ${char.glory ?? 0} · Infamy ${char.infamy ?? 0}\nStatus ${char.status ?? 0} · Taint ${char.taint ?? 0}\nWounds: ${store.netWounds(char)} (rank: ${store.woundRanks(char).current.name}, TN penalty: +${store.woundRanks(char).current.tnPenalty})`, inline: true },
                 { name: "Money", value: `${m.koku ?? 0} koku · ${m.bu ?? 0} bu · ${m.zeni ?? 0} zeni · ${m.fu ?? 0} fu`, inline: true },
-                { name: "Skills", value: skillsSummary(char, data()).slice(0, 1024), inline: false },
+                { name: "Skills", value: fitField(skillsSummary(char, data())), inline: false },
                 ...(() => {
                     const mi = magicInfo(char, data());
-                    return mi ? [{ name: "Magic", value: mi, inline: false }] : [];
+                    return mi ? [{ name: "Magic", value: fitField(mi), inline: false }] : [];
                 })(),
                 ...(() => {
                     const mast = masterySummary(char, data());
                     return mast.length
-                        ? [{ name: "Mastery Abilities", value: mast.slice(0, 25).join("\n"), inline: false }]
+                        ? [{ name: "Mastery Abilities", value: fitField(mast.join("\n")), inline: false }]
                         : [];
                 })(),
                 ...(() => {
                     const ps = pathsSummary(char, data());
-                    return ps ? [{ name: "Paths", value: ps, inline: false }] : [];
+                    return ps ? [{ name: "Paths", value: fitField(ps), inline: false }] : [];
                 })(),
                 ...(Object.keys(char.xpDiscounts || {}).length
-                    ? [{ name: "XP Discounts", value: Object.entries(char.xpDiscounts).map(([a, p]) => `${a} (−${p} XP)`).join("\n"), inline: false }]
+                    ? [{ name: "XP Discounts", value: fitField(Object.entries(char.xpDiscounts).map(([a, p]) => `${a} (−${p} XP)`).join("\n")), inline: false }]
                     : [])
             );
     }
@@ -1112,15 +1138,17 @@ module.exports = (robot) => {
     }
 
     // Apply an add: push the picked id into the owned field, optionally spend XP, re-render.
-    async function applyAddItem(interaction, userId, r, charId, d, cfg) {
+    // costOverride lets variable-cost assets (Gentry, Servant types, etc.)
+    // charge exactly the cost they displayed.
+    async function applyAddItem(interaction, userId, r, charId, d, cfg, costOverride = null, itemIdOverride = null) {
         const owned = r.character[cfg.ownedField] || (cfg.ownedIsMap ? {} : []);
-        const item = (d[cfg.listField] || []).find(x => x.id === (interaction.values && interaction.values[0]));
-        const idv = interaction.values && interaction.values[0];
+        const idv = itemIdOverride || (interaction.values && interaction.values[0]);
+        const item = (d[cfg.listField] || []).find(x => x.id === idv);
         if (!item && !cfg.allowUnknown) {
             await editPanel(interaction, userId, { content: `${cfg.label} not found.` });
             return null;
         }
-        const cost = cfg.costFn ? cfg.costFn(r.character, item) : 0;
+        const cost = costOverride !== null ? costOverride : (cfg.costFn ? cfg.costFn(r.character, item, d) : 0);
         if (cost > store.xpOf(r.character)) {
             await editPanel(interaction, userId, { content: `Not enough XP to learn this ${cfg.label.toLowerCase()} (${cost} XP needed).` });
             return null;
@@ -1137,12 +1165,13 @@ module.exports = (robot) => {
         }
         try {
             let updated = store.update(r.userId, charId, { [cfg.ownedField]: next });
-            if (cost) updated = store.spendXp(r.userId, charId, cost);
+            if (cost > 0) updated = store.spendXp(r.userId, charId, cost);
+            else if (cost < 0) updated = store.earnXp(r.userId, charId, -cost);
             await editPanel(interaction, userId, {
                 embeds: [new EmbedBuilder()
                     .setColor(0x7a1f1f)
                     .setTitle(`${updated.name} — ${cfg.title}`)
-                    .setDescription(`✅ Gained **${item ? item.name : idv}**${cost ? ` for ${cost} XP` : ""}.\n\n${cfg.sheet(updated, d)}`)],
+                    .setDescription(`✅ Gained **${item ? item.name : idv}**${cost > 0 ? ` for ${cost} XP` : cost < 0 ? ` (+${-cost} XP)` : ""}.\n\n${cfg.sheet(updated, d)}`)],
                 components: rowAfterEdit(charId, updated),
             });
             return updated;
@@ -1178,10 +1207,74 @@ module.exports = (robot) => {
         }
     }
 
+    // --- Advantage/disadvantage XP costs -----------------------------------
+    // Base cost is points["1"] (characters take advantages/flaws at rank 1).
+    // An exception applies when its tag matches the character's clan, family,
+    // school type, or an advantage already owned (e.g. blissful_betrothal);
+    // when several match, the cheapest applies. Heritage xpDiscounts reduce
+    // the cost (floor 0). Flaws grant XP, so their cost is negative.
+    function assetTagSet(char, d) {
+        const tags = new Set();
+        const clan = (d.clans || []).find(c => c.name === char.clan);
+        if (clan) tags.add(clan.id);
+        const fam = (d.families || []).find(f => f.name === char.family);
+        if (fam) tags.add(fam.id);
+        const school = (d.schools || []).find(s => s.name === char.school);
+        for (const t of (school && school.tags) || []) tags.add(t);
+        for (const mid of char.merits || []) tags.add(mid);
+        if (clan && clan.id === "phoenix" && tags.has("monk")) tags.add("phoenix_monk");
+        return tags;
+    }
+    function assetBasePoints(char, d, item) {
+        const entry = item && item.points && item.points["1"];
+        if (typeof entry === "number") return entry;
+        if (!entry || typeof entry !== "object") return 0;
+        const tags = assetTagSet(char, d);
+        // An exception overrides the base value when its tag matches
+        // (first match wins; exceptions can be higher or lower).
+        for (const ex of entry.exceptions || [])
+            if (tags.has(ex.tag)) return ex.value;
+        return entry.value || 0;
+    }
+    function meritCost(char, d, item) {
+        if (!item || item.costModel === "variable" || item.costModel === "servantTypes") return 0;
+        const discount = (char.xpDiscounts || {})[item.id] || 0;
+        return Math.max(0, assetBasePoints(char, d, item) - discount);
+    }
+    function flawCost(char, d, item) {
+        if (!item || item.costModel === "variable" || item.costModel === "servantTypes") return 0;
+        const discount = (char.xpDiscounts || {})[item.id] || 0;
+        return -Math.max(0, assetBasePoints(char, d, item) - discount);
+    }
+    function servantCost(char, item, typeId) {
+        const t = ((item && item.types) || []).find(x => x.id === typeId);
+        if (!t) return (item && item.base) || 0;
+        const clanId = ((data().clans || []).find(c => c.name === char.clan) || {}).id;
+        const discount = clanId && t.discountClan === clanId ? 2 : 0;
+        return Math.max(0, ((item && item.base) || 0) - discount);
+    }
+    function assetCostLabel(char, d, item, kind) {
+        if (item && item.costModel === "variable") {
+            const label = `variable ${item.min}-${item.max} XP`;
+            return kind === "flaw" ? `+${label}` : label;
+        }
+        if (item && item.costModel === "servantTypes") {
+            const clanId = ((d.clans || []).find(c => c.name === char.clan) || {}).id;
+            const disc = (item.types || []).some(t => t.discountClan === clanId);
+            return disc ? `${item.base - 2} XP (clan type)` : `${item.base} XP`;
+        }
+        if (kind === "flaw") {
+            const grant = -flawCost(char, d, item);
+            return grant ? `+${grant} XP` : "0 XP";
+        }
+        const cost = meritCost(char, d, item);
+        return cost ? `${cost} XP` : "0 XP (free)";
+    }
+
     // --- Asset-manager configs (listField, ownedField, sheet, cost) ---
     const listCfg = {
-        merits: { listField: "merits", ownedField: "merits", title: "Merits", label: "Advantage", sheet: (c, d) => charSheet(c), titleFor: (n) => `${n} — Merits`, desc: (n) => `Gained ${n}.` },
-        flaws: { listField: "flaws", ownedField: "flaws", title: "Flaws", label: "Disadvantage", sheet: (c, d) => charSheet(c) },
+        merits: { listField: "merits", ownedField: "merits", title: "Merits", label: "Advantage", sheet: (c, d) => charSheet(c), titleFor: (n) => `${n} — Merits`, desc: (n) => `Gained ${n}.`, costFn: (c, m, d) => meritCost(c, d, m) },
+        flaws: { listField: "flaws", ownedField: "flaws", title: "Flaws", label: "Disadvantage", sheet: (c, d) => charSheet(c), costFn: (c, f, d) => flawCost(c, d, f) },
         katas: { listField: "katas", ownedField: "katas", title: "Kata", label: "Kata", sheet: kataSheet, costFn: (c, k) => Math.max(0, Number(k && k.mastery) || 0) },
         kiho: { listField: "kiho", ownedField: "kiho", title: "Kiho", label: "Kiho", sheet: kihoSheet, costFn: (c, k) => kihoCost(c, k) },
         spells: { listField: "spells", ownedField: "spells", title: "Spells", label: "Spell", sheet: spellSheet, costFn: (c, s) => spellCost(s), addEntry: (idv, item) => ({ spell: item ? item.name : idv, element: item ? item.element : null, rank: item ? item.mastery : 1, id: idv }), entryKey: (x) => x.spell },
@@ -1465,8 +1558,7 @@ module.exports = (robot) => {
             .setCustomId(`${NS}:editdetails:${char.id}`)
             .setTitle(`Edit ${char.name} — Wounds & Money`);
         const inputs = [
-            { id: `${NS}:edit:wounds`, label: "Wounds taken", value: String(char.wounds ?? 0), style: TextInputStyle.Short },
-            { id: `${NS}:edit:woundsHealed`, label: "Wounds healed", value: String(char.woundsHealed ?? 0), style: TextInputStyle.Short },
+            { id: `${NS}:edit:wounds`, label: "Wounds", value: String(char.wounds ?? 0), style: TextInputStyle.Short },
             { id: `${NS}:edit:money`, label: "koku:bu:zeni:fu", value: `${m.koku ?? 0}:${m.bu ?? 0}:${m.zeni ?? 0}:${m.fu ?? 0}`, style: TextInputStyle.Short },
         ];
         for (const i of inputs) {
@@ -1583,9 +1675,9 @@ Form: \`${prefix}character\`
 \t8. **Ready to save** — review and press **Save Character**. **Cancel** at any step aborts creation.
 
 **Character sheet buttons** (Manage → pick a character):
-\t• **Edit** — modal 1: attributes (\`sta 4 wil 3 ref 2 ...\`), honor, glory, infamy, taint; modal 2: wounds taken/healed and money (\`koku:bu:zeni:fu\`).
+\t• **Edit** — modal 1: attributes (\`sta 4 wil 3 ref 2 ...\`), honor, glory, infamy, taint; modal 2: wounds and money (\`koku:bu:zeni:fu\`).
 \t• **Skills** — view every skill with rank, emphasis and mastery abilities; **+ Add Skill** (rank 1), **Edit Rank / Remove** (rank 0 removes it), and **+ Emphasis (2 XP)** — pick a skill then type the emphasis; costs a flat **2 XP** (L5R 4e).
-\t• **Advantages/Disadvantages** — **+ Advantage**, **+ Disadvantage**, **Remove…**.
+\t• **Advantages/Disadvantages** — **+ Advantage**, **+ Disadvantage**, **Remove…**. Pickers show each option's XP cost after clan/school-type/heritage modifiers; taking an advantage spends it, taking a disadvantage grants its XP.
 \t• **Kata** — **+ Add Kata** (eligible only: ring + school checked; costs XP = Mastery Level) and **Remove…**.
 \t• **Kiho** — **+ Add Kiho** (Brotherhood monks use School Rank + Ring; others use Ring only; costs XP = Mastery × by school type) and **Remove…**.
 \t• **Spells** — **+ Add Spell** (filtered by the school's element affinity/deficiency; costs XP = Mastery Level) and **Remove…**.
@@ -2283,8 +2375,8 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     if (!r) return;
                     const c = r.character;
                     const d = data();
-                    const meritName = (i2) => { const m = (d.merits || []).find(x => x.id === i2); return m ? m.name : l5r.humanizeId(i2); };
-                    const flawName = (i2) => { const m = (d.flaws || []).find(x => x.id === i2); return m ? m.name : l5r.humanizeId(i2); };
+                    const meritName = (i2) => { const m = (d.merits || []).find(x => x.id === i2); return m ? `${m.name} (${assetCostLabel(c, d, m, "merit")})` : l5r.humanizeId(i2); };
+                    const flawName = (i2) => { const m = (d.flaws || []).find(x => x.id === i2); return m ? `${m.name} (${assetCostLabel(c, d, m, "flaw")})` : l5r.humanizeId(i2); };
                     const lines = [];
                     lines.push(`**Merits (${(c.merits || []).length}):** ${(c.merits || []).length ? c.merits.map(meritName).join(", ") : "none"}`);
                     lines.push(`**Flaws (${(c.flaws || []).length}):** ${(c.flaws || []).length ? c.flaws.map(flawName).join(", ") : "none"}`);
@@ -2304,14 +2396,15 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const parts = id.split(":");
                     const cid = parts[3];
                     const page = Number(parts[4]) || 1;
+                    const r = await resolveFor(interaction, userId, { charId: cid });
                     await renderAddMenu(
                         interaction,
-                        (await resolveFor(interaction, userId, { charId: cid })),
+                        r,
                         data(),
                         listCfg.merits,
                         `${NS}:assets:pickMerit:${cid}`,
                         "**Add Advantage** — pick one to add.",
-                        (m) => `${m.name} (${m.type})`,
+                        (m) => `${m.name} (${m.type}) — ${assetCostLabel(r && r.character, data(), m, "merit")}`,
                         page,
                         `${NS}:assets:merits:${cid}`
                     );
@@ -2324,14 +2417,15 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     const parts = id.split(":");
                     const cid = parts[3];
                     const page = Number(parts[4]) || 1;
+                    const r = await resolveFor(interaction, userId, { charId: cid });
                     await renderAddMenu(
                         interaction,
-                        (await resolveFor(interaction, userId, { charId: cid })),
+                        r,
                         data(),
                         listCfg.flaws,
                         `${NS}:assets:pickFlaw:${cid}`,
                         "**Add Disadvantage** — pick one to add.",
-                        (f) => `${f.name} (${f.type})`,
+                        (f) => `${f.name} (${f.type}) — ${assetCostLabel(r && r.character, data(), f, "flaw")}`,
                         page,
                         `${NS}:assets:flaws:${cid}`
                     );
@@ -2571,6 +2665,38 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
             if (interaction.isStringSelectMenu()) {
                 // Modal-open selects must respond with showModal() as the initial
                 // response — they cannot be deferred first. Handle them here.
+                // Variable-cost advantages/disadvantages open a cost modal — must
+                // respond with showModal() before any defer.
+                if (id.startsWith(`${NS}:assets:pickMerit:`) || id.startsWith(`${NS}:assets:pickFlaw:`)) {
+                    const cid = id.split(":")[3];
+                    try {
+                        const r = await resolveFor(interaction, userId, { charId: cid });
+                        if (!r) return;
+                        const d = data();
+                        const isMerit = id.startsWith(`${NS}:assets:pickMerit:`);
+                        const item = ((isMerit ? d.merits : d.flaws) || []).find(x => x.id === (interaction.values && interaction.values[0]));
+                        if (item && item.costModel === "variable") {
+                            const modal = new ModalBuilder()
+                                .setCustomId(`${NS}:assets:varCost:${cid}:${item.id}`)
+                                .setTitle(`${item.name} — ${isMerit ? "Cost" : "XP granted"} (${item.min}-${item.max})`);
+                            const input = new TextInputBuilder()
+                                .setCustomId(`${NS}:assets:varCost:value`)
+                                .setLabel(`Points (${item.min}-${item.max})`)
+                                .setStyle(TextInputStyle.Short)
+                                .setPlaceholder(String(item.min))
+                                .setRequired(true);
+                            modal.addComponents(new ActionRowBuilder().addComponents(input));
+                            await interaction.showModal(modal);
+                            return;
+                        }
+                        // Not variable: fall through to the deferred handler below.
+                    } catch (err) {
+                        console.error("assets pick error:", err);
+                        await safeRespond(interaction, { content: "Something went wrong. Please try again." });
+                        return;
+                    }
+                }
+
                 if (id.startsWith(`${NS}:skills:pickEdit:`)) {
                     const charId = id.split(":")[3];
                     try {
@@ -2755,16 +2881,40 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     return;
                 }
 
-                if (id.startsWith(`${NS}:assets:pickMerit:`)) {
+                // Normal (fixed-cost) advantage/disadvantage picks; servant
+                // shows its type menu. Variable items were handled pre-defer.
+                if (id.startsWith(`${NS}:assets:pickMerit:`) || id.startsWith(`${NS}:assets:pickFlaw:`)) {
                     const cid = id.split(":")[3];
-                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.merits);
+                    const r = await resolveFor(interaction, userId, { charId: cid });
+                    if (!r) return;
+                    const d = data();
+                    const isMerit = id.startsWith(`${NS}:assets:pickMerit:`);
+                    const item = ((isMerit ? d.merits : d.flaws) || []).find(x => x.id === (interaction.values && interaction.values[0]));
+                    if (isMerit && item && item.costModel === "servantTypes") {
+                        const menu = new StringSelectMenuBuilder()
+                            .setCustomId(`${NS}:assets:servantType:${cid}`)
+                            .setPlaceholder("Pick a servant type…")
+                            .addOptions((item.types || []).map(t => {
+                                const cost = servantCost(r.character, item, t.id);
+                                return { value: t.id, label: `${t.name} — ${cost} XP`.slice(0, 100), description: `${t.ability}${cost < item.base ? " (clan discount)" : ""}`.slice(0, 100) };
+                            }));
+                        await editPanel(interaction, userId, { content: `**${item.name}** — pick a servant type.`, components: [new ActionRowBuilder().addComponents(menu)] });
+                        return;
+                    }
+                    await applyAddItem(interaction, userId, r, cid, d, isMerit ? listCfg.merits : listCfg.flaws);
                     return;
                 }
 
-                // Add a chosen disadvantage.
-                if (id.startsWith(`${NS}:assets:pickFlaw:`)) {
+                // Servant type chosen: charge base minus clan discount.
+                if (id.startsWith(`${NS}:assets:servantType:`)) {
                     const cid = id.split(":")[3];
-                    await applyAddItem(interaction, userId, (await resolveFor(interaction, userId, { charId: cid })), cid, data(), listCfg.flaws);
+                    const r = await resolveFor(interaction, userId, { charId: cid });
+                    if (!r) return;
+                    const d = data();
+                    const item = (d.merits || []).find(x => x.id === "servant");
+                    const typeId = interaction.values && interaction.values[0];
+                    const cost = servantCost(r.character, item, typeId);
+                    await applyAddItem(interaction, userId, r, cid, d, listCfg.merits, cost, "servant");
                     return;
                 }
 
@@ -2938,6 +3088,28 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
             }
 
             if (interaction.isModalSubmit()) {
+                // Variable-cost advantage/disadvantage: charge/grant the entered XP.
+                if (id.startsWith(`${NS}:assets:varCost:`)) {
+                    await interaction.deferUpdate();
+                    const parts = id.split(":");
+                    const cid = parts[3];
+                    const itemId = parts[4];
+                    const r = await resolveFor(interaction, userId, { charId: cid });
+                    if (!r) return;
+                    const d = data();
+                    const item = (d.merits || []).find(x => x.id === itemId) || (d.flaws || []).find(x => x.id === itemId);
+                    if (!item) { await editPanel(interaction, userId, { content: "Unknown advantage/disadvantage." }); return; }
+                    const rawVal = Number(String(interaction.fields.getTextInputValue(`${NS}:assets:varCost:value`) || "").trim());
+                    if (!Number.isInteger(rawVal) || rawVal < item.min || rawVal > item.max) {
+                        await editPanel(interaction, userId, { content: `Cost must be a whole number from ${item.min} to ${item.max}.` });
+                        return;
+                    }
+                    const cfg = (d.merits || []).some(x => x.id === itemId) ? listCfg.merits : listCfg.flaws;
+                    const cost = cfg === listCfg.flaws ? -rawVal : rawVal;
+                    await applyAddItem(interaction, userId, r, cid, d, cfg, cost, itemId);
+                    return;
+                }
+
                 // Free-text custom skill submitted from a post-creation skill slot.
                 if (id === `${NS}:post:custom:skill`) {
                     await interaction.deferUpdate();
@@ -3176,7 +3348,7 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     return;
                 }
 
-                // Wounds/money modal submit: apply wounds taken/healed and money.
+                // Wounds/money modal submit: apply wounds and money.
                 if (id.startsWith(`${NS}:editdetails:`)) {
                     await interaction.deferUpdate();
                     const charId = charIdOf(id);
@@ -3184,11 +3356,9 @@ Notes: creation asks Name → Clan → Heritage → Family → School → skills
                     if (!r) return;
                     const f = interaction.fields;
                     const wounds = Number(f.getTextInputValue(`${NS}:edit:wounds`));
-                    const woundsHealed = Number(f.getTextInputValue(`${NS}:edit:woundsHealed`));
                     const money = String(f.getTextInputValue(`${NS}:edit:money`) || "").trim().split(":").map(Number);
                     const patch = {};
                     if (Number.isInteger(wounds) && wounds >= 0) patch.wounds = wounds;
-                    if (Number.isInteger(woundsHealed) && woundsHealed >= 0) patch.woundsHealed = woundsHealed;
                     if (money.length && Number.isInteger(money[0])) patch.money = { koku: money[0] || 0, bu: money[1] || 0, zeni: money[2] || 0, fu: money[3] || 0 };
 
                     let updated;

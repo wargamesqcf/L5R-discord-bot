@@ -22,6 +22,13 @@ if ( !config || !config.token || !config.prefix )
 	process.exit( 1 );
 }
 
+// Last-resort safety net: log unhandled promise rejections instead of letting
+// Node's default policy crash the whole bot (audit finding #3).
+process.on( 'unhandledRejection', ( reason ) =>
+{
+	console.error( 'Unhandled promise rejection:', reason );
+} );
+
 const Robot = require( './robot' );
 
 // Initialize Bot

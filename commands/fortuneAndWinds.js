@@ -4,10 +4,9 @@ const {
     TextInputStyle,
     ActionRowBuilder,
 } = require("discord.js");
-const { parseCurrency, formatCurrency, FU_PER_KOKU, FU_PER_BU, FU_PER_ZENI } = require("../currency");
-const { CharacterStore, DEFAULT_STARTING_BALANCE_FU } = require("../characterStore");
+const { parseCurrency, formatCurrency } = require("../currency");
+const { DEFAULT_STARTING_BALANCE_FU } = require("../characterStore");
 const { FortuneAndWindsTable, SIDE_BET_INFO } = require("../fortuneTable");
-const { loadL5RData } = require("../characterData");
 
 const RULES_TEXT = [
     "**Fortunes and Winds — Rules & Payouts**",
@@ -61,38 +60,15 @@ function getDisplayName(user, member)
 module.exports = (robot) =>
 {
     const prefix = robot.config.prefix;
-    const store = new CharacterStore();
+    // One shared store for every command module (store.js singleton); tests may
+    // inject an isolated one via robot.store.
+    const store = robot.store || require("../store");
     const tables = new Map(); // channelId -> FortuneAndWindsTable
 
-    // --- Starting purse = starting money (outfit) of their school -------------
-    // When a wallet is first created (~purse / ~fw), seed it with the starting
-    // money of the user's character's school (active character first, otherwise
-    // their first character). Falls back to DEFAULT_STARTING_BALANCE_FU when the
-    // user has no character, or the school has no outfit money data.
-    let cachedL5R = null;
-    function l5rData()
-    {
-        if (!cachedL5R || !cachedL5R.ok) cachedL5R = loadL5RData();
-        return cachedL5R;
-    }
-
-    store.walletStartingFu = (userId) =>
-    {
-        const chars = store.list(userId);
-        if (!chars.length) return null;
-        const ch = store.activeCharacter(userId) || chars[0];
-        if (!ch) return null;
-
-        const school = (l5rData().schools || []).find(s =>
-            (ch.schoolId && s.id === ch.schoolId) || (ch.school && s.name === ch.school));
-        const outfit = (school && school.outfit) || null;
-        if (!outfit) return null;
-
-        const fu = (Number(outfit.koku) || 0) * FU_PER_KOKU
-                 + (Number(outfit.bu) || 0) * FU_PER_BU
-                 + (Number(outfit.zeni) || 0) * FU_PER_ZENI;
-        return fu > 0 ? fu : null;
-    };
+    // --- Money -----------------------------------------------------------------
+    // A player's purse IS their active character's money field; bets are drawn
+    // from and paid back to that character. Starting money comes from the
+    // school outfit at character creation (see commands/character.js).
 
     robot.utils.fortuneAndWinds = {
         store,
@@ -112,6 +88,18 @@ module.exports = (robot) =>
             try { member = await message.guild.members.fetch(message.author.id); } catch { /* ignore */ }
         }
         return !!(member && member.permissions && member.permissions.has("Administrator"));
+    }
+
+    // Shared rendering for the purse leaderboard (used by ~purse and the board button).
+    function renderPurseLeaderboard(limit = 10)
+    {
+        const top = store.purseLeaderboard(limit);
+        const banker = store.getBankerStats();
+        const lines = top.length > 0
+            ? top.map((u, idx) => `${idx + 1}. **${u.charName}** — ${formatCurrency(u.fu)}`)
+            : ["*No players with an active character yet.*"];
+        lines.push(`\n**Banker Net (House):** ${formatCurrency(banker.netFu, { showSign: true })}`);
+        return lines.join("\n");
     }
 
     function getOrCreateTable(channelId)
@@ -267,12 +255,13 @@ Function: Track and manage your Koku, Bu, Zeni, and Fu for Fortunes and Winds.
 Conversion: 1 Koku = 5 Bu = 50 Zeni = 500 Fu (1 Bu = 10 Zeni = 100 Fu, 1 Zeni = 10 Fu).
 Form: \`${prefix}purse\` or \`${prefix}purse {subcommand}\`
 Subcommands:
-\t\`${prefix}purse\` - Check your current balance and stats
-\t\`${prefix}purse set {amount}\` - Set your purse (e.g. \`${prefix}purse set 10 koku\`)
-\t\`${prefix}purse add {amount}\` - Add coins to your purse
+\t\`${prefix}purse\` - Check your active character's purse (money)
+\t\`${prefix}purse set {amount}\` - Set your purse (e.g. \`${prefix}purse set 10 koku\`) [admin/boss only]
+\t\`${prefix}purse add {amount}\` - Add coins to your purse [admin/boss only]
 \t\`${prefix}purse pay @user {amount}\` - Pay another player
-\t\`${prefix}purse reset\` - Reset your purse to the default 10 Koku
-\t\`${prefix}purse leaderboard\` - View top purses and Banker house net`;
+\t\`${prefix}purse reset\` - Reset your purse to the default 10 Koku [admin/boss only]
+\t\`${prefix}purse leaderboard\` - View top purses and Banker house net
+Note: your purse is your active character's money — create a character first.`;
 
     robot.registerHelpTopic(/^(?:fw|fortune(?:sandwinds)?)$/i, fwHelpTopic);
     robot.registerHelpTopic(/^(?:purse|wallet|money)$/i, purseHelpTopic);
@@ -492,11 +481,13 @@ Subcommands:
 
                 if (sub === "show" || sub === "bal" || sub === "balance")
                 {
-                    const user = store.getUser(message.author.id, displayName);
-                    await message.reply(
-                        `**${user.name}'s Purse:** ${formatCurrency(user.balanceFu)} (${user.balanceFu} Fu)\n` +
-                        `Total Wagered: ${formatCurrency(user.wageredFu)} | Total Profit Won: ${formatCurrency(user.wonFu)}`
-                    );
+                    const purse = store.purseOf(message.author.id);
+                    if (!purse)
+                    {
+                        await message.reply("You have no active character, so you have no purse. Create one with your character command first.");
+                        return;
+                    }
+                    await message.reply(`**${purse.charName}'s Purse:** ${formatCurrency(purse.fu)} (${purse.fu} Fu)`);
                     return;
                 }
 
@@ -513,8 +504,13 @@ Subcommands:
                         await message.reply(parsed.error);
                         return;
                     }
-                    const newBal = store.setBalance(message.author.id, displayName, parsed.fu);
-                    await message.reply(`Set **${displayName}'s** purse to **${formatCurrency(newBal)}**.`);
+                    const res = store.setPurseFu(message.author.id, parsed.fu);
+                    if (!res.ok)
+                    {
+                        await message.reply(res.error);
+                        return;
+                    }
+                    await message.reply(`Set **${displayName}**'s active character's purse to **${formatCurrency(res.balanceFu)}**.`);
                     return;
                 }
 
@@ -531,8 +527,13 @@ Subcommands:
                         await message.reply(parsed.ok ? "Amount must be greater than 0." : parsed.error);
                         return;
                     }
-                    const newBal = store.adjustBalance(message.author.id, displayName, parsed.fu);
-                    await message.reply(`Added ${formatCurrency(parsed.fu)} to **${displayName}'s** purse. New balance: **${formatCurrency(newBal)}**.`);
+                    const res = store.adjustPurseFu(message.author.id, parsed.fu);
+                    if (!res.ok)
+                    {
+                        await message.reply(res.error);
+                        return;
+                    }
+                    await message.reply(`Added ${formatCurrency(parsed.fu)} to **${displayName}**'s active character's purse. New balance: **${formatCurrency(res.balanceFu)}**.`);
                     return;
                 }
 
@@ -543,8 +544,13 @@ Subcommands:
                         await message.reply("Only an admin (Server Administrator permission) or boss can reset a purse.");
                         return;
                     }
-                    const newBal = store.setBalance(message.author.id, displayName, DEFAULT_STARTING_BALANCE_FU);
-                    await message.reply(`Reset **${displayName}'s** purse to **${formatCurrency(newBal)}**.`);
+                    const res = store.setPurseFu(message.author.id, DEFAULT_STARTING_BALANCE_FU);
+                    if (!res.ok)
+                    {
+                        await message.reply(res.error);
+                        return;
+                    }
+                    await message.reply(`Reset **${displayName}**'s active character's purse to **${formatCurrency(res.balanceFu)}**.`);
                     return;
                 }
 
@@ -563,32 +569,30 @@ Subcommands:
                         await message.reply(parsed.ok ? "Amount must be greater than 0." : parsed.error);
                         return;
                     }
-                    if (!store.deductBet(message.author.id, displayName, parsed.fu))
+                    const senderPurse = store.purseOf(message.author.id);
+                    const recipientPurse = store.purseOf(recipient.id);
+                    if (!senderPurse || !recipientPurse)
                     {
-                        const bal = store.getBalance(message.author.id, displayName);
-                        await message.reply(`Insufficient funds. Your purse has ${formatCurrency(bal)}.`);
+                        await message.reply(`Both players need an active character with a purse to trade. ${senderPurse ? "" : "You have none — create and select one first."}`);
                         return;
                     }
-                    const recipientMember = message.guild ? message.guild.members.cache.get(recipient.id) : null;
-                    const recipientName = getDisplayName(recipient, recipientMember);
-                    const recBal = store.adjustBalance(recipient.id, recipientName, parsed.fu);
-                    const senderBal = store.getBalance(message.author.id, displayName);
+                    const pay = store.deductPurseFu(message.author.id, parsed.fu);
+                    if (!pay.ok)
+                    {
+                        await message.reply(`Insufficient funds. ${senderPurse.charName}'s purse has ${formatCurrency(pay.balanceFu)}.`);
+                        return;
+                    }
+                    const recBal = store.adjustPurseFu(recipient.id, parsed.fu);
                     await message.reply(
-                        `**${displayName}** paid **${formatCurrency(parsed.fu)}** to **${recipientName}**.\n` +
-                        `${displayName}: ${formatCurrency(senderBal)} | ${recipientName}: ${formatCurrency(recBal)}`
+                        `**${senderPurse.charName}** paid **${formatCurrency(parsed.fu)}** to **${recipientPurse.charName}**.\n` +
+                        `${senderPurse.charName}: ${formatCurrency(pay.balanceFu)} | ${recipientPurse.charName}: ${formatCurrency(recBal.balanceFu)}`
                     );
                     return;
                 }
 
                 if (sub === "leaderboard" || sub === "lb" || sub === "top")
                 {
-                    const top = store.getLeaderboard(10);
-                    const banker = store.getBankerStats();
-                    const lines = top.length > 0
-                        ? top.map((u, idx) => `${idx + 1}. **${u.name}** — ${formatCurrency(u.balanceFu)}`)
-                        : ["*No players recorded yet.*"];
-                    lines.push(`\n**Banker Net (House):** ${formatCurrency(banker.netFu, { showSign: true })}`);
-                    await message.channel.send(`**Rokugan Purse Leaderboard**\n${lines.join("\n")}`);
+                    await message.channel.send(`**Rokugan Purse Leaderboard**\n${renderPurseLeaderboard()}`);
                     return;
                 }
 
@@ -625,13 +629,7 @@ Subcommands:
 
                 if (interaction.customId === "fw:purses")
                 {
-                    const top = store.getLeaderboard(10);
-                    const banker = store.getBankerStats();
-                    const lines = top.length > 0
-                        ? top.map((u, idx) => `${idx + 1}. **${u.name}** — ${formatCurrency(u.balanceFu)}`)
-                        : ["*No players recorded yet.*"];
-                    lines.push(`\n**Banker Net (House):** ${formatCurrency(banker.netFu, { showSign: true })}`);
-                    await interaction.reply({ content: `**Rokugan Purses**\n${lines.join("\n")}`, ephemeral: true });
+                    await interaction.reply({ content: `**Rokugan Purses**\n${renderPurseLeaderboard()}`, ephemeral: true });
                     return;
                 }
 
@@ -654,12 +652,13 @@ Subcommands:
                         await interaction.reply({ content: "Bets can only be placed before the shooter rolls.", ephemeral: true });
                         return;
                     }
-                    const bal = formatCurrency(store.getBalance(interaction.user.id, displayName));
+                    const purse = store.purseOf(interaction.user.id);
+                    const balText = purse ? formatCurrency(purse.fu) : "no character yet";
                     const modal = buildBetModal(
                         "standard",
                         "Standard Bet (+ Lord Moon)",
                         `Amount (also puts equal bet for Lord Moon)`,
-                        `Purse: ${bal} — e.g. 1 koku, 3 bu, 5 zeni`
+                        `Purse: ${balText} — e.g. 1 koku, 3 bu, 5 zeni`
                     );
                     await interaction.showModal(modal);
                     return;
@@ -683,12 +682,13 @@ Subcommands:
                         await interaction.reply({ content: "The shooter throwing the dice may not make side bets.", ephemeral: true });
                         return;
                     }
-                    const bal = formatCurrency(store.getBalance(interaction.user.id, displayName));
+                    const purse2 = store.purseOf(interaction.user.id);
+                    const balText2 = purse2 ? formatCurrency(purse2.fu) : "no character yet";
                     const modal = buildBetModal(
                         zone,
                         info.name,
                         "Bet amount (e.g. 1 koku, 3 bu, 5 zeni)",
-                        `${info.oddsText} | Purse: ${bal}`
+                        `${info.oddsText} | Purse: ${balText2}`
                     );
                     await interaction.showModal(modal);
                     return;

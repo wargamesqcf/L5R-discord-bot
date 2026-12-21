@@ -13,7 +13,7 @@ If that doesn't put you off, then by all means click [here](https://discord.com/
 
 If you are a developer feel free to download the project and tinker, or contact me with questions/suggestions. Panku is written in Javascript.
 
-If you are not a developer, I could always use people dedicated and/or crazy enough to make some of the weirdest rolls possible and try to break the bot, point out where I've gotten the rules wrong and give feedback and suggestions about every aspect of it.
+If you are not a developer, I could always use people dedicated and/or crazy enough to make some of the weirdest rolls possible and try to break the bot, point out where I've gotten the rules wrong and give suggestions about every aspect of it.
 
 
 
